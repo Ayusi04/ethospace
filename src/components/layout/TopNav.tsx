@@ -70,6 +70,21 @@ export function TopNav({
 
           <button
             type="button"
+            onClick={() => handleNav('hidden-corners')}
+            className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6] ${
+              activeSection === 'hidden-corners' && !hasActiveDetail
+                ? 'text-[#5CE1E6]'
+                : 'text-[#B8B2D8] hover:text-[#F5EFE6]'
+            }`}
+          >
+            Hidden Corners
+            {activeSection === 'hidden-corners' && !hasActiveDetail && (
+              <span className="absolute inset-x-0 -bottom-[15px] h-0.5 bg-[#5CE1E6]" />
+            )}
+          </button>
+
+          <button
+            type="button"
             onClick={() => handleNav('map')}
             className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6] ${
               activeSection === 'map' && !hasActiveDetail
@@ -148,6 +163,15 @@ export function TopNav({
               }`}
             >
               Explore Places
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNav('hidden-corners')}
+              className={`rounded-md px-3 py-2.5 text-left text-sm font-medium ${
+                activeSection === 'hidden-corners' ? 'bg-[#10172B] text-[#5CE1E6]' : 'text-[#F5EFE6]'
+              }`}
+            >
+              Hidden Corners
             </button>
             <button
               type="button"

@@ -18,7 +18,7 @@ export type SentimentTier = 'positive' | 'neutral' | 'negative';
 
 export type SortOption = 'pei-desc' | 'pei-asc' | 'experiences-desc' | 'name-asc';
 
-export type ActiveSection = 'explore' | 'map' | 'visualize' | 'share';
+export type ActiveSection = 'explore' | 'hidden-corners' | 'map' | 'visualize' | 'share';
 
 export interface EmotionCategoryMeta {
   id: EmotionCategory;

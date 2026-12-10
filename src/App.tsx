@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { EmotionalIntelligencePanel } from './components/charts/EmotionalIntelligencePanel';
 import { LocationDetailView } from './components/detail/LocationDetailView';
 import { ExplorePlacesSection } from './components/explore/ExplorePlacesSection';
+import { HiddenCornersSection } from './components/hiddenCorners/HiddenCornersSection';
 import { ObservatoryHero } from './components/layout/ObservatoryHero';
 import { TopNav } from './components/layout/TopNav';
 import { ExperienceMapSection } from './components/map/ExperienceMapSection';
@@ -158,6 +159,8 @@ export function App() {
                 </div>
               )}
 
+              {activeSection === 'hidden-corners' && <HiddenCornersSection />}
+
               {activeSection === 'share' && (
                 <ShareExperienceSection
                   places={allPlaces}
@@ -184,6 +187,13 @@ export function App() {
               className="hover:text-[#F5EFE6] transition-colors"
             >
               Explore
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateToSection('hidden-corners')}
+              className="hover:text-[#F5EFE6] transition-colors"
+            >
+              Hidden Corners
             </button>
             <button
               type="button"
