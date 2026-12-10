@@ -77,11 +77,11 @@ export function HiddenCornerCard({
               rotateY,
             }
       }
-      className="group flex flex-col justify-between border border-[#FBF7F0]/14 bg-[#1D162B] overflow-hidden transition-colors hover:border-[#F7D97E]/50"
+      className="group flex flex-col justify-between border border-[#F5EFE2]/14 bg-[#143025] overflow-hidden transition-colors hover:border-[#D8FF4B]/50"
     >
       <div>
         {/* Editorial Photo with Reveal Scale */}
-        <div className="relative h-48 w-full overflow-hidden bg-[#130E1E]">
+        <div className="relative h-48 w-full overflow-hidden bg-[#0E231B]">
           {coverPhoto ? (
             <img
               src={coverPhoto}
@@ -90,20 +90,20 @@ export function HiddenCornerCard({
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
             />
           ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#1D162B] to-[#130E1E] p-4 text-center">
-              <span className="text-2xl text-[#C7B8E8]" aria-hidden="true">
+            <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#143025] to-[#0E231B] p-4 text-center">
+              <span className="text-2xl text-[#C6B7E2]" aria-hidden="true">
                 ◇
               </span>
-              <p className="mt-2 font-editorial italic text-sm text-[#FBF7F0]/85">
+              <p className="mt-2 font-editorial italic text-sm text-[#F5EFE2]/85">
                 {place.name}
               </p>
-              <p className="mt-0.5 text-[11px] text-[#C7B8E8]">
+              <p className="mt-0.5 text-[11px] text-[#C6B7E2]">
                 Community-contributed corner
               </p>
             </div>
           )}
 
-          <div className="absolute inset-0 bg-gradient-to-t from-[#130E1E]/88 via-transparent to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0E231B]/88 via-transparent to-transparent pointer-events-none" />
 
           {/* Save to My Hidden Places Button */}
           <button
@@ -117,20 +117,20 @@ export function HiddenCornerCard({
             aria-pressed={isSaved}
             className={`absolute right-3 top-3 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-md border p-2 backdrop-blur-sm transition-colors ${
               isSaved
-                ? 'border-[#FF6B5A] bg-[#FF6B5A] text-[#130E1E]'
-                : 'border-[#FBF7F0]/25 bg-[#130E1E]/75 text-[#FBF7F0] hover:border-[#F7D97E]'
+                ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
+                : 'border-[#F5EFE2]/25 bg-[#0E231B]/75 text-[#F5EFE2] hover:border-[#D8FF4B]'
             }`}
           >
             <Bookmark className="h-4 w-4" fill={isSaved ? 'currentColor' : 'none'} />
           </button>
 
           <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2 text-[11px]">
-            <span className="text-[#FBF7F0]/90 font-medium">
+            <span className="text-[#F5EFE2]/90 font-medium">
               {place.placeKind} · {place.city}
             </span>
             <span
               className={
-                isVerified ? 'text-[#F7D97E] font-medium' : 'text-[#F6AE8D] font-medium'
+                isVerified ? 'text-[#D8FF4B] font-medium' : 'text-[#C6B7E2] font-medium'
               }
             >
               {isVerified ? 'Verified OSM' : 'Community'}
@@ -141,21 +141,21 @@ export function HiddenCornerCard({
         {/* Body */}
         <div className="p-5 space-y-3">
           <div>
-            <h3 className="font-display text-lg font-semibold text-[#FBF7F0] group-hover:text-[#F7D97E] transition-colors">
+            <h3 className="font-display text-lg font-semibold text-[#F5EFE2] group-hover:text-[#D8FF4B] transition-colors">
               {place.name}
             </h3>
-            <p className="mt-0.5 text-xs text-[#C7B8E8] truncate">{place.address}</p>
+            <p className="mt-0.5 text-xs text-[#C6B7E2] truncate">{place.address}</p>
           </div>
 
-          <p className="font-editorial italic text-sm leading-relaxed text-[#FBF7F0]/90">
+          <p className="font-editorial italic text-sm leading-relaxed text-[#F5EFE2]/90">
             &ldquo;{place.personality}&rdquo;
           </p>
 
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#C7B8E8]">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#C6B7E2]">
             {place.categories.map((cat, idx) => (
               <span key={cat} className="inline-flex items-center gap-1.5">
                 {idx > 0 && (
-                  <span aria-hidden="true" className="text-[#FBF7F0]/25">
+                  <span aria-hidden="true" className="text-[#F5EFE2]/25">
                     ·
                   </span>
                 )}
@@ -165,14 +165,14 @@ export function HiddenCornerCard({
           </div>
 
           {matchedTraits.length > 0 && (
-            <p className="text-[11px] text-[#F7D97E]">
+            <p className="text-[11px] text-[#D8FF4B]">
               Matched atmosphere: {matchedTraits.join(' · ')}
             </p>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#FBF7F0]/10 pt-3 text-xs text-[#C7B8E8]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F5EFE2]/10 pt-3 text-xs text-[#C6B7E2]">
             <span className="inline-flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5 text-[#F7D97E]" aria-hidden="true" />
+              <Clock className="h-3.5 w-3.5 text-[#D8FF4B]" aria-hidden="true" />
               <span>
                 {place.openingHours ? place.openingHours : 'Hours not listed in OSM'}
               </span>
@@ -183,24 +183,24 @@ export function HiddenCornerCard({
       </div>
 
       {/* Footer Actions */}
-      <div className="flex items-center justify-between gap-2 border-t border-[#FBF7F0]/10 px-5 py-3.5 bg-[#130E1E]">
+      <div className="flex items-center justify-between gap-2 border-t border-[#F5EFE2]/10 px-5 py-3.5 bg-[#0E231B]">
         {onLocateOnMap ? (
           <button
             type="button"
             onClick={() => onLocateOnMap(place.id)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#C7B8E8] hover:text-[#F7D97E] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#C6B7E2] hover:text-[#D8FF4B] transition-colors"
           >
             <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Map Pin</span>
           </button>
         ) : (
-          <span className="text-xs text-[#C7B8E8]">{place.neighbourhood}</span>
+          <span className="text-xs text-[#C6B7E2]">{place.neighbourhood}</span>
         )}
 
         <button
           type="button"
           onClick={() => onOpenDetail(place.id)}
-          className="inline-flex items-center gap-1.5 rounded-md border border-[#F7D97E]/45 bg-[#F7D97E]/12 px-3 py-1.5 text-xs font-medium text-[#F7D97E] hover:bg-[#F7D97E] hover:text-[#130E1E] transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-md border border-[#D8FF4B]/45 bg-[#D8FF4B]/12 px-3 py-1.5 text-xs font-medium text-[#D8FF4B] hover:bg-[#D8FF4B] hover:text-[#0E231B] transition-colors whitespace-nowrap"
         >
           <span>Open Corner</span>
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

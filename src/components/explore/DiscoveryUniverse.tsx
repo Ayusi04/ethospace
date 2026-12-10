@@ -41,7 +41,7 @@ const UNIVERSE_NODES: UniverseNodeConfig[] = [
     id: 'cafes',
     label: 'Cafés',
     tagline: 'Slow pour-overs, ceramic cups, quiet morning corners.',
-    accentHex: '#F6AE8D',
+    accentHex: '#C6B7E2',
     x: 20,
     y: 22,
     icon: Coffee,
@@ -51,7 +51,7 @@ const UNIVERSE_NODES: UniverseNodeConfig[] = [
     id: 'gardens',
     label: 'Gardens',
     tagline: 'Canopy shade, conservatory mist, restorative lawns.',
-    accentHex: '#A9DFC9',
+    accentHex: '#9BE0B8',
     x: 50,
     y: 14,
     icon: Trees,
@@ -61,7 +61,7 @@ const UNIVERSE_NODES: UniverseNodeConfig[] = [
     id: 'bookstores',
     label: 'Bookstores',
     tagline: 'Weathered paper, window reading perches, quiet browsing.',
-    accentHex: '#C7B8E8',
+    accentHex: '#C6B7E2',
     x: 80,
     y: 22,
     icon: BookOpen,
@@ -71,7 +71,7 @@ const UNIVERSE_NODES: UniverseNodeConfig[] = [
     id: 'art-spaces',
     label: 'Art Spaces',
     tagline: 'Sculptural courtyards, independent print studios, hushed galleries.',
-    accentHex: '#FF6B5A',
+    accentHex: '#D8FF4B',
     x: 84,
     y: 62,
     icon: Palette,
@@ -81,7 +81,7 @@ const UNIVERSE_NODES: UniverseNodeConfig[] = [
     id: 'libraries',
     label: 'Libraries',
     tagline: 'Oak tables, deep focus, acoustic shelter from the street.',
-    accentHex: '#FBF7F0',
+    accentHex: '#F5EFE2',
     x: 66,
     y: 84,
     icon: Library,
@@ -91,7 +91,7 @@ const UNIVERSE_NODES: UniverseNodeConfig[] = [
     id: 'bakeries',
     label: 'Bakeries',
     tagline: 'Cardamom steam, warm sourdough crusts, pocket-sized hideouts.',
-    accentHex: '#F7D97E',
+    accentHex: '#D8FF4B',
     x: 34,
     y: 84,
     icon: Wheat,
@@ -101,7 +101,7 @@ const UNIVERSE_NODES: UniverseNodeConfig[] = [
     id: 'hidden-corners',
     label: 'Hidden Corners',
     tagline: 'Underrated rooms with big personalities tucked off main avenues.',
-    accentHex: '#F6AE8D',
+    accentHex: '#C6B7E2',
     x: 16,
     y: 62,
     icon: Sparkles,
@@ -252,18 +252,18 @@ export function DiscoveryUniverse({
   const ActiveIcon = activeNode.icon;
 
   return (
-    <section className="mb-10 border border-[#FBF7F0]/14 bg-[#1D162B] p-5 sm:p-8">
-      <div className="flex flex-col gap-3 border-b border-[#FBF7F0]/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <section className="mb-10 border border-[#F5EFE2]/14 bg-[#143025] p-5 sm:p-8">
+      <div className="flex flex-col gap-3 border-b border-[#F5EFE2]/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-xs font-medium tracking-widest text-[#F7D97E] uppercase">
+          <p className="inline-flex items-center gap-1.5 text-xs font-medium tracking-widest text-[#D8FF4B] uppercase">
             <Compass className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Discovery Universe</span>
           </p>
-          <h3 className="mt-1 font-editorial text-2xl font-normal text-[#FBF7F0] sm:text-3xl">
+          <h3 className="mt-1 font-editorial text-2xl font-normal text-[#F5EFE2] sm:text-3xl">
             Explore interconnected spatial worlds
           </h3>
         </div>
-        <p className="max-w-md text-xs leading-relaxed text-[#C7B8E8]">
+        <p className="max-w-md text-xs leading-relaxed text-[#C6B7E2]">
           Select any category node in orbit to trace animated filaments across cafés,
           gardens, bookstores, libraries, bakeries, art spaces, and hidden corners.
         </p>
@@ -272,9 +272,9 @@ export function DiscoveryUniverse({
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
         {/* Orbital Interactive Node Canvas */}
         <div
-          className="relative lg:col-span-7 h-[350px] sm:h-[400px] overflow-hidden border border-[#FBF7F0]/12 bg-[#130E1E]"
+          className="relative lg:col-span-7 h-[350px] sm:h-[400px] overflow-hidden border border-[#F5EFE2]/12 bg-[#0E231B]"
           style={{
-            backgroundImage: `radial-gradient(circle at ${activeNode.x}% ${activeNode.y}%, ${activeNode.accentHex}24, transparent 52%), radial-gradient(circle at 50% 50%, rgba(199, 184, 232, 0.08), transparent 62%)`,
+            backgroundImage: `radial-gradient(circle at ${activeNode.x}% ${activeNode.y}%, ${activeNode.accentHex}24, transparent 52%), radial-gradient(circle at 50% 50%, rgba(198, 183, 226, 0.08), transparent 62%)`,
           }}
         >
           <svg
@@ -288,7 +288,7 @@ export function DiscoveryUniverse({
               cy="50"
               rx="36"
               ry="34"
-              stroke="rgba(199, 184, 232, 0.16)"
+              stroke="rgba(198, 183, 226, 0.16)"
               strokeWidth="0.28"
               strokeDasharray="1.4 1.4"
               fill="none"
@@ -298,7 +298,7 @@ export function DiscoveryUniverse({
               cy="50"
               rx="20"
               ry="19"
-              stroke="rgba(247, 217, 126, 0.14)"
+              stroke="rgba(216, 255, 75, 0.14)"
               strokeWidth="0.22"
               fill="none"
             />
@@ -312,7 +312,7 @@ export function DiscoveryUniverse({
                 <motion.path
                   key={`${node.id}-${isSelected ? 'active' : 'idle'}`}
                   d={`M 50 50 Q ${ctrlX} ${ctrlY} ${node.x} ${node.y}`}
-                  stroke={isSelected ? node.accentHex : 'rgba(251, 247, 240, 0.14)'}
+                  stroke={isSelected ? node.accentHex : 'rgba(245, 239, 226, 0.14)'}
                   strokeWidth={isSelected ? '0.65' : '0.25'}
                   fill="none"
                   initial={prefersReduced ? undefined : { pathLength: 0 }}
@@ -325,12 +325,12 @@ export function DiscoveryUniverse({
 
           {/* Central Orbital Hub */}
           <div
-            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-20 w-20 flex-col items-center justify-center rounded-full border border-[#F7D97E]/40 bg-[#1D162B]/95 text-center shadow-xl"
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-20 w-20 flex-col items-center justify-center rounded-full border border-[#D8FF4B]/40 bg-[#143025]/95 text-center shadow-xl"
           >
-            <span className="font-display text-[10px] font-bold tracking-[0.2em] text-[#F7D97E] uppercase">
+            <span className="font-display text-[10px] font-bold tracking-[0.2em] text-[#D8FF4B] uppercase">
               ETHOSPACE
             </span>
-            <span className="font-editorial italic text-[11px] text-[#C7B8E8]">
+            <span className="font-editorial italic text-[11px] text-[#C6B7E2]">
               Atlas
             </span>
           </div>
@@ -354,12 +354,12 @@ export function DiscoveryUniverse({
                     : { scale: isSelected ? 1.12 : 1 }
                 }
                 whileTap={prefersReduced ? undefined : { scale: 0.96 }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7D97E] rounded-full p-1"
+                className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B] rounded-full p-1"
               >
                 <span
-                  className="flex h-10 w-10 items-center justify-center rounded-full border bg-[#1D162B] transition-shadow"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border bg-[#143025] transition-shadow"
                   style={{
-                    borderColor: isSelected ? node.accentHex : 'rgba(251, 247, 240, 0.24)',
+                    borderColor: isSelected ? node.accentHex : 'rgba(245, 239, 226, 0.24)',
                     color: node.accentHex,
                     boxShadow: isSelected ? `0 0 24px ${node.accentHex}55` : 'none',
                   }}
@@ -369,8 +369,8 @@ export function DiscoveryUniverse({
                 <span
                   className={`mt-1.5 rounded-sm px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${
                     isSelected
-                      ? 'bg-[#261E3A] text-[#FBF7F0]'
-                      : 'text-[#C7B8E8]'
+                      ? 'bg-[#1B3D30] text-[#F5EFE2]'
+                      : 'text-[#C6B7E2]'
                   }`}
                 >
                   {node.label}
@@ -381,7 +381,7 @@ export function DiscoveryUniverse({
         </div>
 
         {/* Selected Node Specimen & Portal Card */}
-        <div className="lg:col-span-5 flex flex-col justify-between border border-[#FBF7F0]/14 bg-[#130E1E] p-5">
+        <div className="lg:col-span-5 flex flex-col justify-between border border-[#F5EFE2]/14 bg-[#0E231B] p-5">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeNode.id}
@@ -391,7 +391,7 @@ export function DiscoveryUniverse({
               transition={{ duration: 0.24 }}
               className="space-y-4"
             >
-              <div className="flex items-start justify-between gap-3 border-b border-[#FBF7F0]/10 pb-3.5">
+              <div className="flex items-start justify-between gap-3 border-b border-[#F5EFE2]/10 pb-3.5">
                 <div>
                   <p
                     className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider"
@@ -400,7 +400,7 @@ export function DiscoveryUniverse({
                     <ActiveIcon className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{activeNode.label} Realm</span>
                   </p>
-                  <p className="mt-1 font-editorial italic text-sm text-[#C7B8E8]">
+                  <p className="mt-1 font-editorial italic text-sm text-[#C6B7E2]">
                     {activeNode.tagline}
                   </p>
                 </div>
@@ -410,24 +410,24 @@ export function DiscoveryUniverse({
                 {items.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center gap-3 border border-[#FBF7F0]/10 bg-[#1D162B] p-3"
+                    className="flex items-center gap-3 border border-[#F5EFE2]/10 bg-[#143025] p-3"
                   >
                     {item.photo && (
                       <img
                         src={item.photo}
                         alt={item.title}
                         referrerPolicy="no-referrer"
-                        className="h-12 w-12 object-cover border border-[#FBF7F0]/15 shrink-0"
+                        className="h-12 w-12 object-cover border border-[#F5EFE2]/15 shrink-0"
                       />
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-[#FBF7F0] truncate">
+                      <p className="text-sm font-medium text-[#F5EFE2] truncate">
                         {item.title}
                       </p>
-                      <p className="text-xs text-[#C7B8E8] truncate">
+                      <p className="text-xs text-[#C6B7E2] truncate">
                         {item.subtitle}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#FBF7F0]/75 line-clamp-1">
+                      <p className="mt-0.5 text-[11px] text-[#F5EFE2]/75 line-clamp-1">
                         {item.feeling}
                       </p>
                     </div>
@@ -443,7 +443,7 @@ export function DiscoveryUniverse({
                         }
                       }}
                       aria-label={`Explore ${item.title}`}
-                      className="rounded-sm border border-[#FBF7F0]/18 p-1.5 text-[#F7D97E] hover:bg-[#261E3A] shrink-0"
+                      className="rounded-sm border border-[#F5EFE2]/18 p-1.5 text-[#D8FF4B] hover:bg-[#1B3D30] shrink-0"
                     >
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -453,12 +453,12 @@ export function DiscoveryUniverse({
             </motion.div>
           </AnimatePresence>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#FBF7F0]/10 pt-4 text-xs">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#F5EFE2]/10 pt-4 text-xs">
             {onOpenHiddenCorners && (
               <button
                 type="button"
                 onClick={onOpenHiddenCorners}
-                className="inline-flex items-center gap-1.5 font-medium text-[#F6AE8D] hover:underline underline-offset-4"
+                className="inline-flex items-center gap-1.5 font-medium text-[#C6B7E2] hover:underline underline-offset-4"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Open Hidden Corners Gallery</span>
@@ -468,7 +468,7 @@ export function DiscoveryUniverse({
               <button
                 type="button"
                 onClick={onOpenVibeRadar}
-                className="inline-flex items-center gap-1.5 font-medium text-[#F7D97E] hover:underline underline-offset-4"
+                className="inline-flex items-center gap-1.5 font-medium text-[#D8FF4B] hover:underline underline-offset-4"
               >
                 <Radar className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Scan Nearby on VibeRadar</span>

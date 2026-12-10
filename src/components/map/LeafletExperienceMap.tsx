@@ -134,7 +134,7 @@ export function LeafletExperienceMap({
   };
 
   return (
-    <div className="relative h-[500px] sm:h-[600px] w-full overflow-hidden border border-[#FBF7F0]/15 bg-[#130E1E]">
+    <div className="relative h-[500px] sm:h-[600px] w-full overflow-hidden border border-[#F5EFE2]/15 bg-[#0E231B]">
       <div
         ref={containerRef}
         className="h-full w-full"
@@ -145,18 +145,18 @@ export function LeafletExperienceMap({
         <button
           type="button"
           onClick={handleFitAll}
-          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-md border border-[#FBF7F0]/20 bg-[#130E1E]/92 px-3 py-1.5 text-xs font-medium text-[#FBF7F0] hover:border-[#F7D97E] backdrop-blur-sm transition-colors whitespace-nowrap shrink-0"
+          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-md border border-[#F5EFE2]/20 bg-[#0E231B]/92 px-3 py-1.5 text-xs font-medium text-[#F5EFE2] hover:border-[#D8FF4B] backdrop-blur-sm transition-colors whitespace-nowrap shrink-0"
         >
-          <Maximize2 className="h-3.5 w-3.5 text-[#F7D97E]" aria-hidden="true" />
+          <Maximize2 className="h-3.5 w-3.5 text-[#D8FF4B]" aria-hidden="true" />
           <span>Fit Atlas ({places.length})</span>
         </button>
 
         <button
           type="button"
           onClick={() => setDarkTone((prev) => !prev)}
-          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-md border border-[#FBF7F0]/20 bg-[#130E1E]/92 px-3 py-1.5 text-xs font-medium text-[#FBF7F0] hover:border-[#F7D97E] backdrop-blur-sm transition-colors whitespace-nowrap shrink-0"
+          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-md border border-[#F5EFE2]/20 bg-[#0E231B]/92 px-3 py-1.5 text-xs font-medium text-[#F5EFE2] hover:border-[#D8FF4B] backdrop-blur-sm transition-colors whitespace-nowrap shrink-0"
         >
-          <SunMoon className="h-3.5 w-3.5 text-[#FF6B5A]" aria-hidden="true" />
+          <SunMoon className="h-3.5 w-3.5 text-[#D8FF4B]" aria-hidden="true" />
           <span>{darkTone ? 'Natural OSM' : 'Midnight Atlas'}</span>
         </button>
       </div>

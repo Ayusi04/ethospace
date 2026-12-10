@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Compass } from 'lucide-react';
+import { useEffect } from 'react';
 import { useHiddenCorners } from '../../hooks/useHiddenCorners';
 import { CommunityCornerForm } from './CommunityCornerForm';
 import { DiscoveryCategoriesGrid } from './DiscoveryCategoriesGrid';
@@ -11,7 +12,15 @@ import { HiddenCornersMap } from './HiddenCornersMap';
 import { MyHiddenPlacesView } from './MyHiddenPlacesView';
 import { PolaroidGalleryRail } from './PolaroidGalleryRail';
 
-export function HiddenCornersSection() {
+interface HiddenCornersSectionProps {
+  initialCornerId?: string | null;
+  onConsumeInitialCorner?: () => void;
+}
+
+export function HiddenCornersSection({
+  initialCornerId,
+  onConsumeInitialCorner,
+}: HiddenCornersSectionProps) {
   const {
     subTab,
     setSubTab,
@@ -44,6 +53,14 @@ export function HiddenCornersSection() {
     submitCafeExperience,
     clearHiddenCornerFilters,
   } = useHiddenCorners();
+
+  useEffect(() => {
+    if (initialCornerId) {
+      setDetailCornerId(initialCornerId);
+      onConsumeInitialCorner?.();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [initialCornerId, onConsumeInitialCorner, setDetailCornerId]);
 
   const matchedTraitsById = matchedResults.reduce<Record<string, string[]>>(
     (acc, item) => {
@@ -117,19 +134,19 @@ export function HiddenCornersSection() {
               />
 
               {displayedCorners.length === 0 ? (
-                <div className="flex flex-col items-center justify-center border border-[#FBF7F0]/12 bg-[#1D162B] px-6 py-14 text-center">
-                  <Compass className="h-9 w-9 text-[#C7B8E8]" aria-hidden="true" />
-                  <h3 className="mt-3 font-display text-lg font-medium text-[#FBF7F0]">
+                <div className="flex flex-col items-center justify-center border border-[#F5EFE2]/12 bg-[#143025] px-6 py-14 text-center">
+                  <Compass className="h-9 w-9 text-[#C6B7E2]" aria-hidden="true" />
+                  <h3 className="mt-3 font-display text-lg font-medium text-[#F5EFE2]">
                     No hidden corners matched those cues
                   </h3>
-                  <p className="mt-1 max-w-md text-sm text-[#C7B8E8]">
+                  <p className="mt-1 max-w-md text-sm text-[#C6B7E2]">
                     Try another emotional description, switch category, or clear active
                     filters.
                   </p>
                   <button
                     type="button"
                     onClick={clearHiddenCornerFilters}
-                    className="mt-5 rounded-md bg-[#F7D97E] px-4 py-2 text-xs font-semibold text-[#130E1E] hover:bg-[#fae29c] transition-colors"
+                    className="mt-5 rounded-md bg-[#D8FF4B] px-4 py-2 text-xs font-semibold text-[#0E231B] hover:bg-[#e5ff78] transition-colors"
                   >
                     Reset filters
                   </button>
@@ -153,12 +170,12 @@ export function HiddenCornersSection() {
 
                   {viewMode === 'map' && (
                     <section className="space-y-5 pt-2">
-                      <div className="flex items-end justify-between border-b border-[#FBF7F0]/10 pb-3">
+                      <div className="flex items-end justify-between border-b border-[#F5EFE2]/10 pb-3">
                         <div>
-                          <p className="text-xs font-medium tracking-widest text-[#C7B8E8] uppercase">
+                          <p className="text-xs font-medium tracking-widest text-[#C6B7E2] uppercase">
                             Curated &amp; Discovered Listings
                           </p>
-                          <h3 className="mt-1 font-display text-xl font-semibold text-[#FBF7F0]">
+                          <h3 className="mt-1 font-display text-xl font-semibold text-[#F5EFE2]">
                             All Matching Corners ({displayedCorners.length})
                           </h3>
                         </div>

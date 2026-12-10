@@ -68,9 +68,9 @@ export function LocationDetailView({
     ringCircumference - (place.metrics.peiScore / 100) * ringCircumference;
 
   const emotionDistribution = [
-    { name: 'Positive', value: place.emotions.positive, color: '#F7D97E' },
-    { name: 'Neutral', value: place.emotions.neutral, color: '#C7B8E8' },
-    { name: 'Sensory Load', value: place.emotions.negative, color: '#FF6B5A' },
+    { name: 'Positive', value: place.emotions.positive, color: '#D8FF4B' },
+    { name: 'Neutral', value: place.emotions.neutral, color: '#C6B7E2' },
+    { name: 'Sensory Load', value: place.emotions.negative, color: '#F09B8C' },
   ];
 
   const emotionSpectrumData = EMOTION_CATEGORIES.map((meta) => ({
@@ -104,22 +104,22 @@ export function LocationDetailView({
       className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6 lg:px-8"
     >
       {/* Breadcrumb + Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#FBF7F0]/10 pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#F5EFE2]/10 pb-5">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 rounded-md border border-[#FBF7F0]/15 bg-[#1D162B] px-3.5 py-2 text-xs font-medium text-[#FBF7F0] hover:border-[#F7D97E] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 rounded-md border border-[#F5EFE2]/15 bg-[#143025] px-3.5 py-2 text-xs font-medium text-[#F5EFE2] hover:border-[#D8FF4B] transition-colors whitespace-nowrap shrink-0"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back to Atlas</span>
           </button>
-          <div className="flex items-center gap-2 text-xs text-[#C7B8E8]">
+          <div className="flex items-center gap-2 text-xs text-[#C6B7E2]">
             <span>{place.category}</span>
             <span aria-hidden="true">/</span>
             <span>{place.city}</span>
             <span aria-hidden="true">/</span>
-            <span className="text-[#FBF7F0] font-medium">{place.name}</span>
+            <span className="text-[#F5EFE2] font-medium">{place.name}</span>
           </div>
         </div>
 
@@ -127,7 +127,7 @@ export function LocationDetailView({
           <button
             type="button"
             onClick={() => onShareForPlace(place.id)}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#FF6B5A] px-3.5 py-2 text-xs font-semibold text-[#130E1E] hover:bg-[#ff8374] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#D8FF4B] px-3.5 py-2 text-xs font-semibold text-[#0E231B] hover:bg-[#e5ff78] transition-colors whitespace-nowrap shrink-0"
           >
             <Feather className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Share Your Experience</span>
@@ -135,7 +135,7 @@ export function LocationDetailView({
           <button
             type="button"
             onClick={() => onOpenOnMap(place.id)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#F7D97E]/45 bg-[#F7D97E]/10 px-3.5 py-2 text-xs font-medium text-[#F7D97E] hover:bg-[#F7D97E] hover:text-[#130E1E] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#D8FF4B]/45 bg-[#D8FF4B]/10 px-3.5 py-2 text-xs font-medium text-[#D8FF4B] hover:bg-[#D8FF4B] hover:text-[#0E231B] transition-colors whitespace-nowrap shrink-0"
           >
             <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Locate on Map</span>
@@ -146,13 +146,13 @@ export function LocationDetailView({
       {/* Place Hero + Overall Place Experience Index (PEI) */}
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
         <div
-          className="lg:col-span-8 border border-[#FBF7F0]/15 bg-[#1D162B] p-6 sm:p-8 flex flex-col justify-between"
+          className="lg:col-span-8 border border-[#F5EFE2]/15 bg-[#143025] p-6 sm:p-8 flex flex-col justify-between"
           style={{
             backgroundImage: `radial-gradient(circle at 86% 14%, ${primaryEmotionMeta.atmosphereBg}, transparent 55%)`,
           }}
         >
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#C7B8E8]">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#C6B7E2]">
               <span>{place.location}</span>
               <span aria-hidden="true">·</span>
               <span>{place.district} District, West Bengal</span>
@@ -160,32 +160,32 @@ export function LocationDetailView({
               <span className="font-mono-tabular">{formatCoordinates(place.coordinates)}</span>
             </div>
 
-            <h1 className="mt-2.5 font-display text-2xl font-semibold text-[#FBF7F0] sm:text-3xl lg:text-4xl text-balance">
+            <h1 className="mt-2.5 font-display text-2xl font-semibold text-[#F5EFE2] sm:text-3xl lg:text-4xl text-balance">
               {place.name}
             </h1>
 
-            <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#FBF7F0]/85">
+            <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#F5EFE2]/85">
               {place.overview}
             </p>
           </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-5 border-t border-[#FBF7F0]/10 pt-5 sm:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-5 border-t border-[#F5EFE2]/10 pt-5 sm:grid-cols-2">
             <div>
-              <p className="text-xs font-medium text-[#C7B8E8]">Physical Identity</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#FBF7F0]/90">
+              <p className="text-xs font-medium text-[#C6B7E2]">Physical Identity</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#F5EFE2]/90">
                 {place.physicalIdentity}
               </p>
             </div>
             <div>
-              <p className="text-xs font-medium text-[#F7D97E]">Emotional Identity</p>
-              <p className="mt-1.5 font-editorial italic text-base leading-relaxed text-[#FBF7F0]">
+              <p className="text-xs font-medium text-[#D8FF4B]">Emotional Identity</p>
+              <p className="mt-1.5 font-editorial italic text-base leading-relaxed text-[#F5EFE2]">
                 &ldquo;{place.emotionalIdentity}&rdquo;
               </p>
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[#FBF7F0]/10 pt-4 text-xs text-[#C7B8E8]">
-            <span className="text-[#FBF7F0] font-medium">Related Impressions:</span>
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[#F5EFE2]/10 pt-4 text-xs text-[#C6B7E2]">
+            <span className="text-[#F5EFE2] font-medium">Related Impressions:</span>
             {place.relatedImpressions.map((imp, idx) => (
               <span key={imp} className="inline-flex items-center gap-2">
                 {idx > 0 && <span aria-hidden="true">/</span>}
@@ -196,8 +196,8 @@ export function LocationDetailView({
         </div>
 
         {/* PEI Radial Score Panel */}
-        <div className="lg:col-span-4 border border-[#FBF7F0]/15 bg-[#191227] p-6 sm:p-7 flex flex-col items-center justify-between text-center">
-          <div className="w-full flex items-center justify-between text-xs text-[#C7B8E8]">
+        <div className="lg:col-span-4 border border-[#F5EFE2]/15 bg-[#122A20] p-6 sm:p-7 flex flex-col items-center justify-between text-center">
+          <div className="w-full flex items-center justify-between text-xs text-[#C6B7E2]">
             <span>Place Experience Index (PEI)</span>
             <span className="font-mono-tabular">{formatCount(place.experienceCount)} logs</span>
           </div>
@@ -209,7 +209,7 @@ export function LocationDetailView({
                 cy="60"
                 r={ringRadius}
                 fill="none"
-                stroke="rgba(251, 247, 240, 0.12)"
+                stroke="rgba(245, 239, 226, 0.12)"
                 strokeWidth="8"
               />
               <circle
@@ -225,25 +225,25 @@ export function LocationDetailView({
               />
             </svg>
             <div className="absolute flex flex-col items-center">
-              <span className="font-mono-tabular text-4xl font-semibold text-[#FBF7F0]">
+              <span className="font-mono-tabular text-4xl font-semibold text-[#F5EFE2]">
                 {place.metrics.peiScore}
               </span>
-              <span className="font-mono-tabular text-xs text-[#C7B8E8]">out of 100</span>
+              <span className="font-mono-tabular text-xs text-[#C6B7E2]">out of 100</span>
             </div>
           </div>
 
           <div className="space-y-2">
-            <p className="text-sm font-semibold text-[#FBF7F0]">
+            <p className="text-sm font-semibold text-[#F5EFE2]">
               <span style={{ color: primaryEmotionMeta.hex }} aria-hidden="true">
                 {primaryEmotionMeta.glyph}{' '}
               </span>
               {place.primaryEmotion} ·{' '}
               <span className={sentiment.textClass}>{sentiment.label}</span>
             </p>
-            <p className="text-xs leading-relaxed text-[#C7B8E8]">
+            <p className="text-xs leading-relaxed text-[#C6B7E2]">
               {sentiment.description}
             </p>
-            <p className="pt-2 text-[11px] text-[#F6AE8D]">
+            <p className="pt-2 text-[11px] text-[#C6B7E2]">
               Demonstration baseline + browser-saved reflections
             </p>
           </div>
@@ -252,77 +252,77 @@ export function LocationDetailView({
 
       {/* Spatial Metrics Row */}
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <div className="border border-[#FBF7F0]/12 bg-[#1D162B] p-4">
-          <div className="flex items-center gap-2 text-xs text-[#C7B8E8]">
-            <Accessibility className="h-4 w-4 text-[#F7D97E]" aria-hidden="true" />
+        <div className="border border-[#F5EFE2]/12 bg-[#143025] p-4">
+          <div className="flex items-center gap-2 text-xs text-[#C6B7E2]">
+            <Accessibility className="h-4 w-4 text-[#D8FF4B]" aria-hidden="true" />
             <span>Accessibility Rating</span>
           </div>
-          <p className="mt-2 font-mono-tabular text-2xl font-semibold text-[#FBF7F0]">
+          <p className="mt-2 font-mono-tabular text-2xl font-semibold text-[#F5EFE2]">
             {formatRating(place.metrics.accessibilityRating)}{' '}
-            <span className="text-xs text-[#C7B8E8]/60">/ 5.0</span>
+            <span className="text-xs text-[#C6B7E2]/60">/ 5.0</span>
           </p>
-          <p className="mt-1 text-xs text-[#C7B8E8]">
+          <p className="mt-1 text-xs text-[#C6B7E2]">
             {getAccessibilityLabel(place.metrics.accessibilityRating)}
           </p>
         </div>
 
-        <div className="border border-[#FBF7F0]/12 bg-[#1D162B] p-4">
-          <div className="flex items-center gap-2 text-xs text-[#C7B8E8]">
-            <Building2 className="h-4 w-4 text-[#F7D97E]" aria-hidden="true" />
+        <div className="border border-[#F5EFE2]/12 bg-[#143025] p-4">
+          <div className="flex items-center gap-2 text-xs text-[#C6B7E2]">
+            <Building2 className="h-4 w-4 text-[#D8FF4B]" aria-hidden="true" />
             <span>Infrastructure Rating</span>
           </div>
-          <p className="mt-2 font-mono-tabular text-2xl font-semibold text-[#FBF7F0]">
+          <p className="mt-2 font-mono-tabular text-2xl font-semibold text-[#F5EFE2]">
             {formatRating(place.metrics.infrastructureRating)}{' '}
-            <span className="text-xs text-[#C7B8E8]/60">/ 5.0</span>
+            <span className="text-xs text-[#C6B7E2]/60">/ 5.0</span>
           </p>
-          <p className="mt-1 text-xs text-[#C7B8E8]">Seating, lighting &amp; shelter</p>
+          <p className="mt-1 text-xs text-[#C6B7E2]">Seating, lighting &amp; shelter</p>
         </div>
 
-        <div className="border border-[#FBF7F0]/12 bg-[#1D162B] p-4">
-          <div className="flex items-center gap-2 text-xs text-[#C7B8E8]">
-            <Navigation className="h-4 w-4 text-[#F7D97E]" aria-hidden="true" />
+        <div className="border border-[#F5EFE2]/12 bg-[#143025] p-4">
+          <div className="flex items-center gap-2 text-xs text-[#C6B7E2]">
+            <Navigation className="h-4 w-4 text-[#D8FF4B]" aria-hidden="true" />
             <span>Navigation Clarity</span>
           </div>
-          <p className="mt-2 font-mono-tabular text-2xl font-semibold text-[#FBF7F0]">
+          <p className="mt-2 font-mono-tabular text-2xl font-semibold text-[#F5EFE2]">
             {formatRating(place.metrics.navigationRating)}{' '}
-            <span className="text-xs text-[#C7B8E8]/60">/ 5.0</span>
+            <span className="text-xs text-[#C6B7E2]/60">/ 5.0</span>
           </p>
-          <p className="mt-1 text-xs text-[#C7B8E8]">Wayfinding &amp; legibility</p>
+          <p className="mt-1 text-xs text-[#C6B7E2]">Wayfinding &amp; legibility</p>
         </div>
 
-        <div className="border border-[#FBF7F0]/12 bg-[#1D162B] p-4">
-          <div className="flex items-center gap-2 text-xs text-[#C7B8E8]">
-            <Volume2 className="h-4 w-4 text-[#FF6B5A]" aria-hidden="true" />
+        <div className="border border-[#F5EFE2]/12 bg-[#143025] p-4">
+          <div className="flex items-center gap-2 text-xs text-[#C6B7E2]">
+            <Volume2 className="h-4 w-4 text-[#D8FF4B]" aria-hidden="true" />
             <span>Sensory Comfort</span>
           </div>
-          <p className="mt-2 font-mono-tabular text-2xl font-semibold text-[#FBF7F0]">
+          <p className="mt-2 font-mono-tabular text-2xl font-semibold text-[#F5EFE2]">
             {formatRating(place.metrics.sensoryComfort)}{' '}
-            <span className="text-xs text-[#C7B8E8]/60">/ 5.0</span>
+            <span className="text-xs text-[#C6B7E2]/60">/ 5.0</span>
           </p>
-          <p className="mt-1 text-xs text-[#C7B8E8]">Noise, thermal &amp; crowd load</p>
+          <p className="mt-1 text-xs text-[#C6B7E2]">Noise, thermal &amp; crowd load</p>
         </div>
 
-        <div className="border border-[#FBF7F0]/12 bg-[#1D162B] p-4">
-          <div className="flex items-center gap-2 text-xs text-[#C7B8E8]">
-            <ShieldCheck className="h-4 w-4 text-[#A9DFC9]" aria-hidden="true" />
+        <div className="border border-[#F5EFE2]/12 bg-[#143025] p-4">
+          <div className="flex items-center gap-2 text-xs text-[#C6B7E2]">
+            <ShieldCheck className="h-4 w-4 text-[#9BE0B8]" aria-hidden="true" />
             <span>Safety Perception</span>
           </div>
-          <p className="mt-2 font-mono-tabular text-2xl font-semibold text-[#FBF7F0]">
+          <p className="mt-2 font-mono-tabular text-2xl font-semibold text-[#F5EFE2]">
             {formatRating(place.metrics.safetyPerception)}{' '}
-            <span className="text-xs text-[#C7B8E8]/60">/ 5.0</span>
+            <span className="text-xs text-[#C6B7E2]/60">/ 5.0</span>
           </p>
-          <p className="mt-1 text-xs text-[#C7B8E8]">Perceived comfort &amp; visibility</p>
+          <p className="mt-1 text-xs text-[#C6B7E2]">Perceived comfort &amp; visibility</p>
         </div>
       </div>
 
       {/* Charts Grid */}
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7 border border-[#FBF7F0]/12 bg-[#1D162B] p-5 sm:p-6 space-y-6">
+        <div className="lg:col-span-7 border border-[#F5EFE2]/12 bg-[#143025] p-5 sm:p-6 space-y-6">
           <div>
-            <h2 className="font-display text-lg font-semibold text-[#FBF7F0]">
+            <h2 className="font-display text-lg font-semibold text-[#F5EFE2]">
               7-Emotion Footprint &amp; Valence Distribution
             </h2>
-            <p className="mt-1 text-xs text-[#C7B8E8]">
+            <p className="mt-1 text-xs text-[#C6B7E2]">
               How this place resonates across all seven emotional dimensions and overall
               sentiment share.
             </p>
@@ -350,11 +350,11 @@ export function LocationDetailView({
                   <Tooltip
                     formatter={(value) => `${value}%`}
                     contentStyle={{
-                      backgroundColor: '#130E1E',
-                      borderColor: 'rgba(251, 247, 240, 0.22)',
+                      backgroundColor: '#0E231B',
+                      borderColor: 'rgba(245, 239, 226, 0.22)',
                       borderRadius: '6px',
                       fontSize: '12px',
-                      color: '#FBF7F0',
+                      color: '#F5EFE2',
                     }}
                   />
                 </PieChart>
@@ -365,9 +365,9 @@ export function LocationDetailView({
               {emotionDistribution.map((item) => (
                 <div
                   key={item.name}
-                  className="flex items-center justify-between border border-[#FBF7F0]/10 bg-[#130E1E] px-4 py-2.5 text-sm"
+                  className="flex items-center justify-between border border-[#F5EFE2]/10 bg-[#0E231B] px-4 py-2.5 text-sm"
                 >
-                  <span className="flex items-center gap-2.5 text-[#FBF7F0]">
+                  <span className="flex items-center gap-2.5 text-[#F5EFE2]">
                     <span
                       className="h-2.5 w-2.5 rounded-full"
                       style={{ backgroundColor: item.color }}
@@ -375,7 +375,7 @@ export function LocationDetailView({
                     />
                     {item.name}
                   </span>
-                  <span className="font-mono-tabular font-semibold text-[#FBF7F0]">
+                  <span className="font-mono-tabular font-semibold text-[#F5EFE2]">
                     {item.value}%
                   </span>
                 </div>
@@ -383,8 +383,8 @@ export function LocationDetailView({
             </div>
           </div>
 
-          <div className="border-t border-[#FBF7F0]/10 pt-5">
-            <h3 className="text-xs font-medium text-[#C7B8E8] uppercase tracking-wider mb-3">
+          <div className="border-t border-[#F5EFE2]/10 pt-5">
+            <h3 className="text-xs font-medium text-[#C6B7E2] uppercase tracking-wider mb-3">
               Emotional Signature Across 7 Categories
             </h3>
             <div className="h-52 w-full">
@@ -394,11 +394,11 @@ export function LocationDetailView({
                   layout="vertical"
                   margin={{ top: 4, right: 20, left: 6, bottom: 4 }}
                 >
-                  <CartesianGrid stroke="rgba(199, 184, 232, 0.09)" horizontal={false} />
+                  <CartesianGrid stroke="rgba(198, 183, 226, 0.09)" horizontal={false} />
                   <XAxis
                     type="number"
                     domain={[0, 100]}
-                    tick={{ fill: '#C7B8E8', fontSize: 11 }}
+                    tick={{ fill: '#C6B7E2', fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                     unit="%"
@@ -407,18 +407,18 @@ export function LocationDetailView({
                     type="category"
                     dataKey="label"
                     width={96}
-                    tick={{ fill: '#FBF7F0', fontSize: 12 }}
+                    tick={{ fill: '#F5EFE2', fontSize: 12 }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <Tooltip
                     formatter={(value) => `${value}% intensity`}
                     contentStyle={{
-                      backgroundColor: '#130E1E',
-                      borderColor: 'rgba(251, 247, 240, 0.22)',
+                      backgroundColor: '#0E231B',
+                      borderColor: 'rgba(245, 239, 226, 0.22)',
                       borderRadius: '6px',
                       fontSize: '12px',
-                      color: '#FBF7F0',
+                      color: '#F5EFE2',
                     }}
                   />
                   <Bar dataKey="intensity" radius={[0, 3, 3, 0]}>
@@ -433,12 +433,12 @@ export function LocationDetailView({
         </div>
 
         {/* Spatial & Experiential Radar Profile */}
-        <div className="lg:col-span-5 border border-[#FBF7F0]/12 bg-[#1D162B] p-5 sm:p-6 flex flex-col justify-between">
+        <div className="lg:col-span-5 border border-[#F5EFE2]/12 bg-[#143025] p-5 sm:p-6 flex flex-col justify-between">
           <div>
-            <h2 className="font-display text-lg font-semibold text-[#FBF7F0]">
+            <h2 className="font-display text-lg font-semibold text-[#F5EFE2]">
               Spatial Experience Profile
             </h2>
-            <p className="mt-1 text-xs text-[#C7B8E8]">
+            <p className="mt-1 text-xs text-[#C6B7E2]">
               Normalized 0–100 profile across physical comfort and wayfinding.
             </p>
           </div>
@@ -446,45 +446,45 @@ export function LocationDetailView({
           <div className="h-72 w-full my-2">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="72%" data={radarData}>
-                <PolarGrid stroke="rgba(199, 184, 232, 0.22)" />
+                <PolarGrid stroke="rgba(198, 183, 226, 0.22)" />
                 <PolarAngleAxis
                   dataKey="dimension"
-                  tick={{ fill: '#FBF7F0', fontSize: 11 }}
+                  tick={{ fill: '#F5EFE2', fontSize: 11 }}
                 />
                 <PolarRadiusAxis
                   angle={90}
                   domain={[0, 100]}
-                  tick={{ fill: '#C7B8E8', fontSize: 10 }}
+                  tick={{ fill: '#C6B7E2', fontSize: 10 }}
                   axisLine={false}
                 />
                 <Radar
                   name={place.name}
                   dataKey="score"
-                  stroke="#F7D97E"
-                  fill="#F7D97E"
+                  stroke="#D8FF4B"
+                  fill="#D8FF4B"
                   fillOpacity={0.22}
                   strokeWidth={2}
                 />
                 <Tooltip
                   formatter={(value) => `${value} / 100`}
                   contentStyle={{
-                    backgroundColor: '#130E1E',
-                    borderColor: 'rgba(251, 247, 240, 0.22)',
+                    backgroundColor: '#0E231B',
+                    borderColor: 'rgba(245, 239, 226, 0.22)',
                     borderRadius: '6px',
                     fontSize: '12px',
-                    color: '#FBF7F0',
+                    color: '#F5EFE2',
                   }}
                 />
               </RadarChart>
             </ResponsiveContainer>
           </div>
 
-          <div className="border border-[#FBF7F0]/10 bg-[#130E1E] p-4">
-            <div className="flex items-center gap-2 text-xs font-medium text-[#F7D97E]">
+          <div className="border border-[#F5EFE2]/10 bg-[#0E231B] p-4">
+            <div className="flex items-center gap-2 text-xs font-medium text-[#D8FF4B]">
               <Compass className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Navigation Experience</span>
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#C7B8E8]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#C6B7E2]">
               {place.navigationExperienceSummary}
             </p>
           </div>
@@ -493,11 +493,11 @@ export function LocationDetailView({
 
       {/* Diurnal Rhythm + Community Feedback */}
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-6 border border-[#FBF7F0]/12 bg-[#1D162B] p-5 sm:p-6">
-          <h2 className="font-display text-lg font-semibold text-[#FBF7F0]">
+        <div className="lg:col-span-6 border border-[#F5EFE2]/12 bg-[#143025] p-5 sm:p-6">
+          <h2 className="font-display text-lg font-semibold text-[#F5EFE2]">
             Diurnal Emotional Rhythm
           </h2>
-          <p className="mt-1 text-xs text-[#C7B8E8]">
+          <p className="mt-1 text-xs text-[#C6B7E2]">
             How perceived PEI score shifts from morning calm through evening crowds.
           </p>
 
@@ -509,37 +509,37 @@ export function LocationDetailView({
               >
                 <defs>
                   <linearGradient id="ethoPeiGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#F7D97E" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#F7D97E" stopOpacity={0.02} />
+                    <stop offset="5%" stopColor="#D8FF4B" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#D8FF4B" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="rgba(199, 184, 232, 0.09)" vertical={false} />
+                <CartesianGrid stroke="rgba(198, 183, 226, 0.09)" vertical={false} />
                 <XAxis
                   dataKey="period"
-                  tick={{ fill: '#FBF7F0', fontSize: 12 }}
-                  axisLine={{ stroke: 'rgba(199, 184, 232, 0.16)' }}
+                  tick={{ fill: '#F5EFE2', fontSize: 12 }}
+                  axisLine={{ stroke: 'rgba(198, 183, 226, 0.16)' }}
                   tickLine={false}
                 />
                 <YAxis
                   domain={[0, 100]}
-                  tick={{ fill: '#C7B8E8', fontSize: 11 }}
+                  tick={{ fill: '#C6B7E2', fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#130E1E',
-                    borderColor: 'rgba(251, 247, 240, 0.22)',
+                    backgroundColor: '#0E231B',
+                    borderColor: 'rgba(245, 239, 226, 0.22)',
                     borderRadius: '6px',
                     fontSize: '12px',
-                    color: '#FBF7F0',
+                    color: '#F5EFE2',
                   }}
                 />
                 <Area
                   type="monotone"
                   dataKey="pei"
                   name="PEI Score"
-                  stroke="#F7D97E"
+                  stroke="#D8FF4B"
                   strokeWidth={2}
                   fill="url(#ethoPeiGrad)"
                 />
@@ -548,21 +548,21 @@ export function LocationDetailView({
           </div>
         </div>
 
-        <div className="lg:col-span-6 border border-[#FBF7F0]/12 bg-[#1D162B] p-5 sm:p-6 flex flex-col justify-between">
+        <div className="lg:col-span-6 border border-[#F5EFE2]/12 bg-[#143025] p-5 sm:p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-lg font-semibold text-[#FBF7F0]">
+              <h2 className="font-display text-lg font-semibold text-[#F5EFE2]">
                 Community Feedback Summary
               </h2>
               <button
                 type="button"
                 onClick={() => onShareForPlace(place.id)}
-                className="text-xs font-medium text-[#FF6B5A] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                className="text-xs font-medium text-[#D8FF4B] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
               >
                 + Add yours
               </button>
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-[#C7B8E8]">
+            <p className="mt-2 text-sm leading-relaxed text-[#C6B7E2]">
               {place.communityFeedbackSummary}
             </p>
 
@@ -572,12 +572,12 @@ export function LocationDetailView({
                 return (
                   <div
                     key={obs.id}
-                    className="border border-[#FBF7F0]/10 bg-[#130E1E] p-4 space-y-1.5"
+                    className="border border-[#F5EFE2]/10 bg-[#0E231B] p-4 space-y-1.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-[#FBF7F0]">
+                      <span className="font-medium text-[#F5EFE2]">
                         {obs.visitorProfile}{' '}
-                        <span className="text-[#C7B8E8] font-normal">
+                        <span className="text-[#C6B7E2] font-normal">
                           · {obs.context}
                         </span>
                       </span>
@@ -585,10 +585,10 @@ export function LocationDetailView({
                         {badge.symbol} {obs.emotion ?? badge.label}
                       </span>
                     </div>
-                    <p className="font-editorial italic text-sm leading-relaxed text-[#FBF7F0]/90">
+                    <p className="font-editorial italic text-sm leading-relaxed text-[#F5EFE2]/90">
                       &ldquo;{obs.excerpt}&rdquo;
                     </p>
-                    <p className="font-mono-tabular text-[11px] text-[#C7B8E8]/70">
+                    <p className="font-mono-tabular text-[11px] text-[#C6B7E2]/70">
                       {obs.isUserSubmitted ? 'Submitted by you' : 'Sample observation'} ·{' '}
                       {obs.timeWindow}
                     </p>
@@ -598,10 +598,10 @@ export function LocationDetailView({
             </div>
           </div>
 
-          <div className="mt-5 border-t border-[#FBF7F0]/10 pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#C7B8E8]">
+          <div className="mt-5 border-t border-[#F5EFE2]/10 pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#C6B7E2]">
             <span>
               Feature Schema:{' '}
-              <span className="font-mono-tabular text-[#FBF7F0]">
+              <span className="font-mono-tabular text-[#F5EFE2]">
                 {mlPreview.schemaVersion}
               </span>
             </span>

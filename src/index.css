@@ -2,14 +2,14 @@
 
 @layer base {
   :root {
-    --etho-plum: #130e1e;
-    --etho-plum-elevated: #1d162b;
-    --etho-plum-surface: #261e3a;
-    --etho-lavender: #c7b8e8;
-    --etho-warm-white: #fbf7f0;
-    --etho-coral: #ff6b5a;
-    --etho-peach: #f6ae8d;
-    --etho-butter: #f7d97e;
+    --etho-forest: #0e231b;
+    --etho-forest-elevated: #143025;
+    --etho-forest-surface: #1b3d30;
+    --etho-cream: #f5efe2;
+    --etho-lavender: #c6b7e2;
+    --etho-chartreuse: #d8ff4b;
+    --etho-sage: #9be0b8;
+    --etho-clay: #f09b8c;
 
     --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
     --font-serif: 'Fraunces', Georgia, serif;
@@ -19,8 +19,8 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: var(--etho-plum);
-    color: var(--etho-warm-white);
+    background-color: var(--etho-forest);
+    color: var(--etho-cream);
     overflow-x: hidden;
   }
 
@@ -46,12 +46,12 @@
   text-wrap: balance;
 }
 
-/* Warm exhibition atmospheric wash */
+/* Organic botanical atmospheric wash */
 .editorial-grain {
   background-image:
-    radial-gradient(circle at 14% 16%, rgba(255, 107, 90, 0.12), transparent 44%),
-    radial-gradient(circle at 86% 24%, rgba(247, 217, 126, 0.09), transparent 46%),
-    radial-gradient(circle at 52% 88%, rgba(199, 184, 232, 0.1), transparent 48%);
+    radial-gradient(circle at 14% 16%, rgba(216, 255, 75, 0.08), transparent 44%),
+    radial-gradient(circle at 86% 24%, rgba(198, 183, 226, 0.12), transparent 46%),
+    radial-gradient(circle at 52% 88%, rgba(155, 224, 184, 0.09), transparent 48%);
 }
 
 /* Moving editorial marquee ribbon */
@@ -70,7 +70,7 @@
   animation: marquee-drift 34s linear infinite;
 }
 
-/* Smooth horizontal scrollbar hiding for draggable Polaroid gallery */
+/* Smooth horizontal scrollbar hiding */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -92,22 +92,22 @@
 .radar-sweep-beam {
   background: conic-gradient(
     from 0deg,
-    rgba(247, 217, 126, 0.36) 0deg,
-    rgba(246, 174, 141, 0.09) 58deg,
+    rgba(216, 255, 75, 0.34) 0deg,
+    rgba(198, 183, 226, 0.12) 58deg,
     transparent 98deg,
     transparent 360deg
   );
   animation: radar-sweep-spin 3.8s linear infinite;
 }
 
-/* Leaflet map styling tuned to Midnight Plum */
+/* Leaflet map styling tuned to Deep Forest Green */
 .leaflet-container {
-  background-color: #130e1e !important;
+  background-color: #0e231b !important;
   font-family: var(--font-sans) !important;
 }
 
 .etho-osm-tiles {
-  filter: invert(90%) hue-rotate(232deg) brightness(0.84) contrast(0.96) saturate(0.72);
+  filter: invert(91%) hue-rotate(128deg) brightness(0.84) contrast(0.95) saturate(0.75);
 }
 
 .etho-osm-tiles-natural {
@@ -115,25 +115,25 @@
 }
 
 .leaflet-control-attribution {
-  background: rgba(19, 14, 30, 0.9) !important;
-  color: #c7b8e8 !important;
+  background: rgba(14, 35, 27, 0.92) !important;
+  color: #c6b7e2 !important;
   font-size: 11px !important;
   border-top-left-radius: 6px;
 }
 
 .leaflet-control-attribution a {
-  color: #f7d97e !important;
+  color: #d8ff4b !important;
 }
 
 .leaflet-control-zoom a {
-  background-color: #1d162b !important;
-  color: #fbf7f0 !important;
-  border-color: rgba(199, 184, 232, 0.24) !important;
+  background-color: #143025 !important;
+  color: #f5efe2 !important;
+  border-color: rgba(198, 183, 226, 0.24) !important;
 }
 
 .leaflet-control-zoom a:hover {
-  background-color: #261e3a !important;
-  color: #f7d97e !important;
+  background-color: #1b3d30 !important;
+  color: #d8ff4b !important;
 }
 
 /* Emotion-coded animated map markers */
@@ -166,8 +166,8 @@
   height: 38px;
   border-radius: 9999px;
   border: 1.5px solid currentColor;
-  background: rgba(19, 14, 30, 0.94);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  background: rgba(14, 35, 27, 0.94);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.52);
   transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease;
   animation: marker-pop-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -185,44 +185,44 @@
 .etho-marker:hover,
 .etho-marker--active {
   transform: scale(1.18);
-  box-shadow: 0 0 0 5px rgba(247, 217, 126, 0.22), 0 10px 24px rgba(0, 0, 0, 0.72);
+  box-shadow: 0 0 0 5px rgba(216, 255, 75, 0.24), 0 10px 24px rgba(0, 0, 0, 0.68);
 }
 
 .etho-marker:hover::after,
 .etho-marker--active::after {
-  opacity: 0.75;
+  opacity: 0.78;
   transform: scale(1.12);
 }
 
 .etho-marker--peaceful {
-  color: #a9dfc9;
+  color: #9be0b8;
 }
 
 .etho-marker--energetic {
-  color: #ff6b5a;
+  color: #d8ff4b;
   border-radius: 10px;
 }
 
 .etho-marker--nostalgic {
-  color: #f6ae8d;
+  color: #f5efe2;
   border-radius: 12px 4px 12px 4px;
 }
 
 .etho-marker--lonely {
-  color: #c7b8e8;
+  color: #c6b7e2;
 }
 
 .etho-marker--joyful {
-  color: #f7d97e;
+  color: #d8ff4b;
 }
 
 .etho-marker--overwhelming {
-  color: #fb7185;
+  color: #f09b8c;
   border-radius: 6px;
 }
 
 .etho-marker--inspiring {
-  color: #fbf7f0;
+  color: #e2d8f3;
   border-radius: 14px;
 }
 
@@ -230,7 +230,7 @@
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  color: #fbf7f0;
+  color: #f5efe2;
   font-variant-numeric: tabular-nums;
 }
 
@@ -248,17 +248,17 @@
   width: 14px;
   height: 14px;
   border-radius: 9999px;
-  background: #f7d97e;
-  border: 2.5px solid #130e1e;
-  box-shadow: 0 0 0 3px rgba(247, 217, 126, 0.35);
+  background: #d8ff4b;
+  border: 2.5px solid #0e231b;
+  box-shadow: 0 0 0 3px rgba(216, 255, 75, 0.35);
 }
 
 .radar-user-beacon__ring {
   position: absolute;
   inset: -12px;
   border-radius: 9999px;
-  border: 1.5px solid #f7d97e;
-  opacity: 0.65;
+  border: 1.5px solid #d8ff4b;
+  opacity: 0.7;
   animation: radar-beacon-pulse 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
@@ -266,7 +266,7 @@
   position: absolute;
   inset: -20px;
   border-radius: 9999px;
-  border: 1px solid rgba(246, 174, 141, 0.45);
+  border: 1px solid rgba(198, 183, 226, 0.55);
   animation: radar-beacon-pulse 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.7s infinite;
 }
 
@@ -289,8 +289,8 @@
   width: 34px;
   height: 34px;
   border: 1.5px solid currentColor;
-  background: rgba(19, 14, 30, 0.94);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.58);
+  background: rgba(14, 35, 27, 0.94);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease;
   animation: marker-pop-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -308,7 +308,7 @@
 .radar-marker:hover,
 .radar-marker--active {
   transform: scale(1.2);
-  box-shadow: 0 0 0 5px rgba(247, 217, 126, 0.24), 0 10px 24px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 0 0 5px rgba(216, 255, 75, 0.24), 0 10px 24px rgba(0, 0, 0, 0.72);
 }
 
 .radar-marker--active::after {
@@ -317,42 +317,42 @@
 }
 
 .radar-marker--cafe {
-  color: #f6ae8d;
+  color: #f5efe2;
   border-radius: 9999px;
 }
 
 .radar-marker--bakery {
-  color: #f7d97e;
+  color: #d8ff4b;
   border-radius: 8px;
 }
 
 .radar-marker--bookstore {
-  color: #c7b8e8;
+  color: #c6b7e2;
   border-radius: 10px 10px 3px 3px;
 }
 
 .radar-marker--library {
-  color: #fbf7f0;
+  color: #f5efe2;
   border-radius: 4px;
 }
 
 .radar-marker--garden {
-  color: #9dd9b8;
+  color: #9be0b8;
   border-radius: 16px 4px 16px 4px;
 }
 
 .radar-marker--gallery {
-  color: #ff6b5a;
+  color: #d8ff4b;
   border-radius: 6px;
 }
 
 .radar-marker--creative {
-  color: #f6ae8d;
+  color: #c6b7e2;
   border-radius: 12px 4px 12px 12px;
 }
 
 .radar-marker--hangout {
-  color: #fbf7f0;
+  color: #f5efe2;
   border-radius: 9999px;
 }
 

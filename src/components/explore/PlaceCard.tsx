@@ -38,21 +38,21 @@ export function PlaceCard({
         ease: [0.16, 1, 0.3, 1],
       }}
       whileHover={{ y: -3 }}
-      className="group flex flex-col justify-between border border-[#FBF7F0]/12 bg-[#1D162B] p-5 transition-colors hover:border-[#F7D97E]/45"
+      className="group flex flex-col justify-between border border-[#F5EFE2]/12 bg-[#143025] p-5 transition-colors hover:border-[#D8FF4B]/45"
     >
       <div>
         {/* Editorial unboxed metadata + Radial PEI Indicator */}
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#C7B8E8]">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#C6B7E2]">
               <span>{place.category}</span>
               <span aria-hidden="true">·</span>
               <span>{place.city}, WB</span>
             </div>
-            <h3 className="mt-1.5 font-display text-lg font-semibold leading-snug text-[#FBF7F0] group-hover:text-[#F7D97E] transition-colors">
+            <h3 className="mt-1.5 font-display text-lg font-semibold leading-snug text-[#F5EFE2] group-hover:text-[#D8FF4B] transition-colors">
               {place.name}
             </h3>
-            <p className="mt-0.5 text-xs text-[#C7B8E8]/80 truncate">{place.location}</p>
+            <p className="mt-0.5 text-xs text-[#C6B7E2]/80 truncate">{place.location}</p>
           </div>
 
           <div
@@ -65,7 +65,7 @@ export function PlaceCard({
                 cy="24"
                 r={ringRadius}
                 fill="none"
-                stroke="rgba(251, 247, 240, 0.12)"
+                stroke="rgba(245, 239, 226, 0.12)"
                 strokeWidth="3.5"
               />
               <circle
@@ -80,26 +80,26 @@ export function PlaceCard({
                 strokeDashoffset={strokeOffset}
               />
             </svg>
-            <span className="font-mono-tabular absolute text-sm font-semibold text-[#FBF7F0]">
+            <span className="font-mono-tabular absolute text-sm font-semibold text-[#F5EFE2]">
               {place.metrics.peiScore}
             </span>
           </div>
         </div>
 
         {/* Primary & Secondary Emotional Identity Line */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-y border-[#FBF7F0]/10 py-2.5 text-xs">
-          <span className="inline-flex items-center gap-1.5 font-medium text-[#FBF7F0]">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-y border-[#F5EFE2]/10 py-2.5 text-xs">
+          <span className="inline-flex items-center gap-1.5 font-medium text-[#F5EFE2]">
             <span style={{ color: primaryEmotionMeta.hex }} aria-hidden="true">
               {primaryEmotionMeta.glyph}
             </span>
             <span>{place.primaryEmotion}</span>
-            <span aria-hidden="true" className="text-[#FBF7F0]/25">
+            <span aria-hidden="true" className="text-[#F5EFE2]/25">
               /
             </span>
             <span style={{ color: secondaryEmotionMeta.hex }} aria-hidden="true">
               {secondaryEmotionMeta.glyph}
             </span>
-            <span className="text-[#C7B8E8]">{place.secondaryEmotion}</span>
+            <span className="text-[#C6B7E2]">{place.secondaryEmotion}</span>
           </span>
           <span className={`font-medium ${sentiment.textClass}`}>
             {sentiment.symbol} {sentiment.tier === 'tense' ? 'High Load' : sentiment.tier === 'mixed' ? 'Mixed' : 'Restorative'}
@@ -107,31 +107,31 @@ export function PlaceCard({
         </div>
 
         {/* Poetic Emotional Identity Excerpt */}
-        <p className="mt-3.5 text-xs leading-relaxed text-[#FBF7F0]/85">
+        <p className="mt-3.5 text-xs leading-relaxed text-[#F5EFE2]/85">
           {place.emotionalIdentity}
         </p>
 
         {/* Emotion Balance Bar */}
         <div className="mt-3.5 space-y-1.5">
           <div aria-label="Emotional balance distribution" className="space-y-1">
-            <div className="flex h-1.5 w-full overflow-hidden bg-[#130E1E]">
+            <div className="flex h-1.5 w-full overflow-hidden bg-[#0E231B]">
               <div
-                className="bg-[#F7D97E]"
+                className="bg-[#D8FF4B]"
                 style={{ width: `${place.emotions.positive}%` }}
                 title={`Positive: ${place.emotions.positive}%`}
               />
               <div
-                className="bg-[#C7B8E8]"
+                className="bg-[#C6B7E2]"
                 style={{ width: `${place.emotions.neutral}%` }}
                 title={`Neutral: ${place.emotions.neutral}%`}
               />
               <div
-                className="bg-[#FF6B5A]"
+                className="bg-[#F09B8C]"
                 style={{ width: `${place.emotions.negative}%` }}
                 title={`Negative / Load: ${place.emotions.negative}%`}
               />
             </div>
-            <div className="flex justify-between font-mono-tabular text-[11px] text-[#C7B8E8]">
+            <div className="flex justify-between font-mono-tabular text-[11px] text-[#C6B7E2]">
               <span>+{place.emotions.positive}% pos</span>
               <span>{place.emotions.neutral}% neu</span>
               <span>-{place.emotions.negative}% load</span>
@@ -140,33 +140,33 @@ export function PlaceCard({
         </div>
 
         {/* Spatial Ratings Row */}
-        <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#FBF7F0]/10 pt-3.5 text-xs">
+        <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#F5EFE2]/10 pt-3.5 text-xs">
           <div>
-            <span className="flex items-center gap-1 text-[#C7B8E8]">
-              <Accessibility className="h-3.5 w-3.5 text-[#F7D97E]" aria-hidden="true" />
+            <span className="flex items-center gap-1 text-[#C6B7E2]">
+              <Accessibility className="h-3.5 w-3.5 text-[#D8FF4B]" aria-hidden="true" />
               <span>Access</span>
             </span>
-            <p className="mt-0.5 font-mono-tabular font-medium text-[#FBF7F0]">
+            <p className="mt-0.5 font-mono-tabular font-medium text-[#F5EFE2]">
               {formatRating(place.metrics.accessibilityRating)}{' '}
-              <span className="text-[#C7B8E8]/50">/ 5</span>
+              <span className="text-[#C6B7E2]/50">/ 5</span>
             </p>
           </div>
           <div>
-            <span className="flex items-center gap-1 text-[#C7B8E8]">
-              <Building2 className="h-3.5 w-3.5 text-[#F6AE8D]" aria-hidden="true" />
+            <span className="flex items-center gap-1 text-[#C6B7E2]">
+              <Building2 className="h-3.5 w-3.5 text-[#C6B7E2]" aria-hidden="true" />
               <span>Infra</span>
             </span>
-            <p className="mt-0.5 font-mono-tabular font-medium text-[#FBF7F0]">
+            <p className="mt-0.5 font-mono-tabular font-medium text-[#F5EFE2]">
               {formatRating(place.metrics.infrastructureRating)}{' '}
-              <span className="text-[#C7B8E8]/50">/ 5</span>
+              <span className="text-[#C6B7E2]/50">/ 5</span>
             </p>
           </div>
           <div>
-            <span className="flex items-center gap-1 text-[#C7B8E8]">
-              <MessageSquareText className="h-3.5 w-3.5 text-[#FF6B5A]" aria-hidden="true" />
+            <span className="flex items-center gap-1 text-[#C6B7E2]">
+              <MessageSquareText className="h-3.5 w-3.5 text-[#D8FF4B]" aria-hidden="true" />
               <span>Logs</span>
             </span>
-            <p className="mt-0.5 font-mono-tabular font-medium text-[#FBF7F0]">
+            <p className="mt-0.5 font-mono-tabular font-medium text-[#F5EFE2]">
               {formatCount(place.experienceCount)}
             </p>
           </div>
@@ -174,13 +174,13 @@ export function PlaceCard({
 
         {/* Interactive Related Impressions Drawer */}
         {isExpanded && (
-          <div className="mt-3.5 border-t border-[#FBF7F0]/10 pt-3 text-xs space-y-2">
-            <p className="text-[#C7B8E8] font-medium">Related Sensory Impressions:</p>
-            <p className="text-[#FBF7F0]/85 leading-relaxed">
+          <div className="mt-3.5 border-t border-[#F5EFE2]/10 pt-3 text-xs space-y-2">
+            <p className="text-[#C6B7E2] font-medium">Related Sensory Impressions:</p>
+            <p className="text-[#F5EFE2]/85 leading-relaxed">
               {place.relatedImpressions.join(' · ')}
             </p>
             {place.observations[0] && (
-              <p className="font-editorial italic text-[#C7B8E8] pt-1">
+              <p className="font-editorial italic text-[#C6B7E2] pt-1">
                 &ldquo;{place.observations[0].excerpt}&rdquo;
               </p>
             )}
@@ -194,14 +194,14 @@ export function PlaceCard({
           <button
             type="button"
             onClick={() => setIsExpanded((prev) => !prev)}
-            className="text-xs font-medium text-[#C7B8E8] hover:text-[#FBF7F0] transition-colors whitespace-nowrap"
+            className="text-xs font-medium text-[#C6B7E2] hover:text-[#F5EFE2] transition-colors whitespace-nowrap"
           >
             {isExpanded ? 'Less' : 'Impressions'}
           </button>
           <button
             type="button"
             onClick={() => onShareForPlace(place.id)}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#C7B8E8] hover:text-[#FF6B5A] transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#C6B7E2] hover:text-[#D8FF4B] transition-colors whitespace-nowrap"
           >
             <Feather className="h-3 w-3" aria-hidden="true" />
             <span>Add Feeling</span>
@@ -211,7 +211,7 @@ export function PlaceCard({
         <button
           type="button"
           onClick={() => onViewExperience(place.id)}
-          className="inline-flex items-center gap-1.5 rounded-md border border-[#F7D97E]/45 bg-[#F7D97E]/12 px-3 py-1.5 text-xs font-medium text-[#F7D97E] hover:bg-[#F7D97E] hover:text-[#130E1E] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 rounded-md border border-[#D8FF4B]/45 bg-[#D8FF4B]/12 px-3 py-1.5 text-xs font-medium text-[#D8FF4B] hover:bg-[#D8FF4B] hover:text-[#0E231B] transition-colors whitespace-nowrap shrink-0"
         >
           <span>View Experience</span>
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

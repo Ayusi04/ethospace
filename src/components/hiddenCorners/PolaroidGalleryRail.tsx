@@ -47,23 +47,23 @@ export function PolaroidGalleryRail({
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-medium tracking-widest text-[#FF6B5A] uppercase">
+          <p className="text-xs font-medium tracking-widest text-[#D8FF4B] uppercase">
             Draggable Photo Archive
           </p>
-          <h2 className="mt-1 font-editorial text-2xl font-normal text-[#FBF7F0] sm:text-3xl">
+          <h2 className="mt-1 font-editorial text-2xl font-normal text-[#F5EFE2] sm:text-3xl">
             Scattered Polaroids from Quiet Corners
           </h2>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="hidden sm:inline text-xs text-[#C7B8E8] mr-1">
+          <span className="hidden sm:inline text-xs text-[#C6B7E2] mr-1">
             Drag gallery or tap any frame
           </span>
           <button
             type="button"
             onClick={() => scrollContainerBy(-300)}
             aria-label="Scroll Polaroid gallery left"
-            className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-md border border-[#FBF7F0]/15 bg-[#1D162B] text-[#FBF7F0] hover:border-[#F7D97E]"
+            className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-md border border-[#F5EFE2]/15 bg-[#143025] text-[#F5EFE2] hover:border-[#D8FF4B]"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
@@ -71,7 +71,7 @@ export function PolaroidGalleryRail({
             type="button"
             onClick={() => scrollContainerBy(300)}
             aria-label="Scroll Polaroid gallery right"
-            className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-md border border-[#FBF7F0]/15 bg-[#1D162B] text-[#FBF7F0] hover:border-[#F7D97E]"
+            className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-md border border-[#F5EFE2]/15 bg-[#143025] text-[#F5EFE2] hover:border-[#D8FF4B]"
           >
             <ArrowRight className="h-4 w-4" />
           </button>
@@ -118,9 +118,9 @@ export function PolaroidGalleryRail({
                 transition={{ type: 'spring', stiffness: 240, damping: 20 }}
                 onMouseEnter={() => setRevealedId(place.id)}
                 onMouseLeave={() => setRevealedId(null)}
-                className="group relative w-[235px] sm:w-[255px] shrink-0 bg-[#FBF7F0] p-3 pb-5 text-[#130E1E] shadow-[0_18px_40px_rgba(0,0,0,0.55)] select-none"
+                className="group relative w-[235px] sm:w-[255px] shrink-0 bg-[#F5EFE2] p-3 pb-5 text-[#0E231B] shadow-[0_18px_40px_rgba(0,0,0,0.55)] select-none"
               >
-                <div className="relative h-48 w-full overflow-hidden bg-[#1D162B]">
+                <div className="relative h-48 w-full overflow-hidden bg-[#143025]">
                   <img
                     src={place.photos[0]}
                     alt={`${place.name} in ${place.city}`}
@@ -134,18 +134,18 @@ export function PolaroidGalleryRail({
                     initial={false}
                     animate={{ opacity: isRevealed ? 1 : 0 }}
                     transition={{ duration: 0.2 }}
-                    className="absolute inset-0 flex flex-col justify-between bg-[#130E1E]/82 p-3 text-[#FBF7F0]"
+                    className="absolute inset-0 flex flex-col justify-between bg-[#0E231B]/82 p-3 text-[#F5EFE2]"
                   >
-                    <p className="text-[11px] font-medium tracking-wider text-[#F7D97E] uppercase">
+                    <p className="text-[11px] font-medium tracking-wider text-[#D8FF4B] uppercase">
                       {place.placeKind} · {place.city}
                     </p>
-                    <p className="font-editorial italic text-xs leading-relaxed text-[#FBF7F0]/95 line-clamp-3">
+                    <p className="font-editorial italic text-xs leading-relaxed text-[#F5EFE2]/95 line-clamp-3">
                       &ldquo;{place.personality}&rdquo;
                     </p>
                     <button
                       type="button"
                       onClick={() => onOpenDetail(place.id)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-sm bg-[#F7D97E] px-2.5 py-1.5 text-xs font-semibold text-[#130E1E]"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-sm bg-[#D8FF4B] px-2.5 py-1.5 text-xs font-semibold text-[#0E231B]"
                     >
                       <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Reveal Corner</span>
@@ -158,11 +158,11 @@ export function PolaroidGalleryRail({
                   <button
                     type="button"
                     onClick={() => onOpenDetail(place.id)}
-                    className="text-left font-editorial italic text-sm font-medium text-[#130E1E] hover:text-[#B93822] truncate"
+                    className="text-left font-editorial italic text-sm font-medium text-[#0E231B] hover:text-[#1B3D30] truncate"
                   >
                     {place.name}
                   </button>
-                  <span className="font-mono-tabular text-[10px] text-[#130E1E]/65 shrink-0">
+                  <span className="font-mono-tabular text-[10px] text-[#0E231B]/65 shrink-0">
                     {place.neighbourhood}
                   </span>
                 </div>

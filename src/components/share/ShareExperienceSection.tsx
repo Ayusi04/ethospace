@@ -54,24 +54,24 @@ export function ShareExperienceSection({
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
         {/* Left Editorial Context */}
         <div className="lg:col-span-5 space-y-5">
-          <p className="text-xs font-medium tracking-widest text-[#FF6B5A] uppercase">
+          <p className="text-xs font-medium tracking-widest text-[#D8FF4B] uppercase">
             Participatory Emotional Atlas
           </p>
-          <h2 className="font-display text-3xl font-semibold text-[#FBF7F0] sm:text-4xl text-balance">
+          <h2 className="font-display text-3xl font-semibold text-[#F5EFE2] sm:text-4xl text-balance">
             Share Your Experience
           </h2>
-          <p className="font-editorial text-lg italic leading-relaxed text-[#FBF7F0]/90">
+          <p className="font-editorial text-lg italic leading-relaxed text-[#F5EFE2]/90">
             &ldquo;A place becomes known only through the feelings left behind by people
             who moved through it.&rdquo;
           </p>
-          <p className="text-sm leading-relaxed text-[#C7B8E8]">
+          <p className="text-sm leading-relaxed text-[#C6B7E2]">
             Contribute a voluntary emotional impression to any West Bengal location in the
             atlas. Your reflection immediately updates the place&apos;s emotional
             distribution and community ledger in your browser.
           </p>
 
-          <div className="border border-[#FBF7F0]/12 bg-[#1D162B] p-4 space-y-2 text-xs text-[#C7B8E8]">
-            <div className="flex items-center gap-2 font-medium text-[#F7D97E]">
+          <div className="border border-[#F5EFE2]/12 bg-[#143025] p-4 space-y-2 text-xs text-[#C6B7E2]">
+            <div className="flex items-center gap-2 font-medium text-[#D8FF4B]">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               <span>Voluntary &amp; Privacy-Conscious</span>
             </div>
@@ -89,18 +89,18 @@ export function ShareExperienceSection({
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="border border-[#F7D97E]/40 bg-[#1D162B] p-6 sm:p-8 space-y-5"
+              className="border border-[#D8FF4B]/40 bg-[#143025] p-6 sm:p-8 space-y-5"
             >
-              <div className="flex items-center gap-3 text-[#F7D97E]">
+              <div className="flex items-center gap-3 text-[#D8FF4B]">
                 <CheckCircle2 className="h-6 w-6 shrink-0" aria-hidden="true" />
-                <h3 className="font-display text-xl font-semibold text-[#FBF7F0]">
+                <h3 className="font-display text-xl font-semibold text-[#F5EFE2]">
                   Reflection Added to the Atlas
                 </h3>
               </div>
-              <p className="text-sm leading-relaxed text-[#C7B8E8]">
-                Your <span className="font-semibold text-[#FBF7F0]">{selectedEmotion}</span>{' '}
+              <p className="text-sm leading-relaxed text-[#C6B7E2]">
+                Your <span className="font-semibold text-[#F5EFE2]">{selectedEmotion}</span>{' '}
                 impression has been recorded for{' '}
-                <span className="font-semibold text-[#FBF7F0]">
+                <span className="font-semibold text-[#F5EFE2]">
                   {places.find((p) => p.id === submittedPlaceId)?.name}
                 </span>
                 . Emotion weights and community logs have been updated.
@@ -110,7 +110,7 @@ export function ShareExperienceSection({
                 <button
                   type="button"
                   onClick={() => onInspectPlace(submittedPlaceId)}
-                  className="inline-flex items-center gap-2 rounded-md bg-[#F7D97E] px-4 py-2.5 text-xs font-semibold text-[#130E1E] hover:bg-[#fae29c] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 rounded-md bg-[#D8FF4B] px-4 py-2.5 text-xs font-semibold text-[#0E231B] hover:bg-[#e5ff78] transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>View Updated Place Dossier</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -118,7 +118,7 @@ export function ShareExperienceSection({
                 <button
                   type="button"
                   onClick={() => setSubmittedPlaceId(null)}
-                  className="rounded-md border border-[#FBF7F0]/20 px-4 py-2.5 text-xs font-medium text-[#FBF7F0] hover:border-[#FBF7F0]/45 transition-colors whitespace-nowrap shrink-0"
+                  className="rounded-md border border-[#F5EFE2]/20 px-4 py-2.5 text-xs font-medium text-[#F5EFE2] hover:border-[#F5EFE2]/45 transition-colors whitespace-nowrap shrink-0"
                 >
                   Share Another Reflection
                 </button>
@@ -127,13 +127,13 @@ export function ShareExperienceSection({
           ) : (
             <form
               onSubmit={handleSubmit}
-              className="border border-[#FBF7F0]/15 bg-[#1D162B] p-6 sm:p-8 space-y-6"
+              className="border border-[#F5EFE2]/15 bg-[#143025] p-6 sm:p-8 space-y-6"
             >
               {/* 1. Location Selector */}
               <div className="space-y-2">
                 <label
                   htmlFor="share-location-select"
-                  className="block text-xs font-medium tracking-wider text-[#C7B8E8] uppercase"
+                  className="block text-xs font-medium tracking-wider text-[#C6B7E2] uppercase"
                 >
                   1. Select a Location
                 </label>
@@ -141,18 +141,18 @@ export function ShareExperienceSection({
                   id="share-location-select"
                   value={selectedPlaceId}
                   onChange={(e) => setSelectedPlaceId(e.target.value)}
-                  className="w-full rounded-md border border-[#FBF7F0]/20 bg-[#130E1E] px-3.5 py-3 text-sm text-[#FBF7F0] focus:border-[#F7D97E] focus:outline-none focus:ring-2 focus:ring-[#F7D97E]/25"
+                  className="w-full rounded-md border border-[#F5EFE2]/20 bg-[#0E231B] px-3.5 py-3 text-sm text-[#F5EFE2] focus:border-[#D8FF4B] focus:outline-none focus:ring-2 focus:ring-[#D8FF4B]/25"
                 >
                   {places.map((place) => (
-                    <option key={place.id} value={place.id} className="bg-[#1D162B]">
+                    <option key={place.id} value={place.id} className="bg-[#143025]">
                       {place.name} — {place.city} ({place.category})
                     </option>
                   ))}
                 </select>
                 {selectedPlace && (
-                  <p className="text-xs text-[#C7B8E8]/85">
+                  <p className="text-xs text-[#C6B7E2]/85">
                     Current primary resonance:{' '}
-                    <span className="text-[#FBF7F0] font-medium">
+                    <span className="text-[#F5EFE2] font-medium">
                       {selectedPlace.primaryEmotion}
                     </span>{' '}
                     · {selectedPlace.location}
@@ -162,7 +162,7 @@ export function ShareExperienceSection({
 
               {/* 2. Choose an Emotion */}
               <div className="space-y-2.5">
-                <span className="block text-xs font-medium tracking-wider text-[#C7B8E8] uppercase">
+                <span className="block text-xs font-medium tracking-wider text-[#C6B7E2] uppercase">
                   2. How did this place make you feel?
                 </span>
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
@@ -174,10 +174,10 @@ export function ShareExperienceSection({
                         type="button"
                         onClick={() => setSelectedEmotion(emo.id)}
                         aria-pressed={active}
-                        className={`flex flex-col items-start gap-1 rounded-md border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7D97E] ${
+                        className={`flex flex-col items-start gap-1 rounded-md border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B] ${
                           active
-                            ? 'border-[#FBF7F0]/70 bg-[#261E3A]'
-                            : 'border-[#FBF7F0]/12 bg-[#130E1E] hover:border-[#FBF7F0]/30'
+                            ? 'border-[#F5EFE2]/70 bg-[#1B3D30]'
+                            : 'border-[#F5EFE2]/12 bg-[#0E231B] hover:border-[#F5EFE2]/30'
                         }`}
                       >
                         <span
@@ -187,14 +187,14 @@ export function ShareExperienceSection({
                         >
                           {emo.glyph}
                         </span>
-                        <span className="text-xs font-semibold text-[#FBF7F0]">
+                        <span className="text-xs font-semibold text-[#F5EFE2]">
                           {emo.label}
                         </span>
                       </button>
                     );
                   })}
                 </div>
-                <p className="text-xs text-[#C7B8E8]">
+                <p className="text-xs text-[#C6B7E2]">
                   <span style={{ color: selectedEmotionMeta.hex }} aria-hidden="true">
                     {selectedEmotionMeta.glyph}{' '}
                   </span>
@@ -207,11 +207,11 @@ export function ShareExperienceSection({
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="share-reflection-input"
-                    className="block text-xs font-medium tracking-wider text-[#C7B8E8] uppercase"
+                    className="block text-xs font-medium tracking-wider text-[#C6B7E2] uppercase"
                   >
                     3. Personal Experience (Optional)
                   </label>
-                  <span className="font-mono-tabular text-[11px] text-[#C7B8E8]/70">
+                  <span className="font-mono-tabular text-[11px] text-[#C6B7E2]/70">
                     {reflection.length} / 280
                   </span>
                 </div>
@@ -222,23 +222,23 @@ export function ShareExperienceSection({
                   value={reflection}
                   onChange={(e) => setReflection(e.target.value)}
                   placeholder="Describe the atmosphere, light, sound, or memory that shaped how this place felt..."
-                  className="w-full rounded-md border border-[#FBF7F0]/20 bg-[#130E1E] px-3.5 py-3 text-sm text-[#FBF7F0] placeholder:text-[#C7B8E8]/50 focus:border-[#F7D97E] focus:outline-none focus:ring-2 focus:ring-[#F7D97E]/25"
+                  className="w-full rounded-md border border-[#F5EFE2]/20 bg-[#0E231B] px-3.5 py-3 text-sm text-[#F5EFE2] placeholder:text-[#C6B7E2]/50 focus:border-[#D8FF4B] focus:outline-none focus:ring-2 focus:ring-[#D8FF4B]/25"
                 />
               </div>
 
               {errorMessage && (
-                <p className="text-xs text-[#FF6B5A]" role="alert">
+                <p className="text-xs text-[#F09B8C]" role="alert">
                   {errorMessage}
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#FBF7F0]/10 pt-5">
-                <span className="text-xs text-[#C7B8E8]">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#F5EFE2]/10 pt-5">
+                <span className="text-xs text-[#C6B7E2]">
                   Saved locally · Voluntary &amp; anonymous
                 </span>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 rounded-md bg-[#FF6B5A] px-5 py-2.5 text-sm font-semibold text-[#130E1E] hover:bg-[#ff8374] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 rounded-md bg-[#D8FF4B] px-5 py-2.5 text-sm font-semibold text-[#0E231B] hover:bg-[#e5ff78] transition-colors whitespace-nowrap shrink-0"
                 >
                   <Feather className="h-4 w-4" aria-hidden="true" />
                   <span>Submit Contribution</span>

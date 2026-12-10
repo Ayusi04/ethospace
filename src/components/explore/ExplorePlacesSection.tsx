@@ -8,7 +8,6 @@ import {
 } from '../../types/place';
 import { EmotionalIntelligencePanel } from '../charts/EmotionalIntelligencePanel';
 import { DiscoveryUniverse } from './DiscoveryUniverse';
-import { MoodBubbleGarden } from './MoodBubbleGarden';
 import { MoodConstellation } from './MoodConstellation';
 import { PlaceCard } from './PlaceCard';
 import { SearchAndFilterBar } from './SearchAndFilterBar';
@@ -61,29 +60,22 @@ export function ExplorePlacesSection({
   return (
     <section
       id="explore-atlas"
-      className="mx-auto max-w-[1360px] px-4 py-10 sm:px-6 lg:px-8"
+      className="mx-auto max-w-[1360px] px-4 py-12 sm:px-6 lg:px-8"
     >
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-medium tracking-widest text-[#F6AE8D] uppercase">
-            Emotional Atlas Directory
+          <p className="font-mono-tabular text-[11px] font-medium tracking-[0.22em] text-[#D8FF4B] uppercase">
+            Emotional Atlas Directory · 05
           </p>
-          <h2 className="mt-1 font-display text-2xl font-semibold text-[#FBF7F0] sm:text-3xl">
-            Explore Places
+          <h2 className="mt-1 font-display text-2xl font-normal text-[#F5EFE2] sm:text-3xl">
+            Explore Places Across West Bengal
           </h2>
         </div>
-        <p className="text-sm text-[#C7B8E8] max-w-md">
-          Search across West Bengal landmarks by emotion, city, or place type to uncover
-          how built environments shape human feeling.
+        <p className="text-sm text-[#C6B7E2] max-w-md">
+          Filter landmarks by emotion, city, or place type to uncover how built
+          environments shape human feeling.
         </p>
       </div>
-
-      <MoodBubbleGarden
-        allPlaces={allPlaces}
-        selectedEmotion={selectedEmotion}
-        onSelectEmotion={onEmotionChange}
-        onInspectPlace={onSelectPlace}
-      />
 
       <DiscoveryUniverse
         places={allPlaces}
@@ -109,19 +101,19 @@ export function ExplorePlacesSection({
       />
 
       {places.length === 0 ? (
-        <div className="mt-8 flex flex-col items-center justify-center border border-[#FBF7F0]/12 bg-[#1D162B] px-6 py-16 text-center">
-          <Compass className="h-9 w-9 text-[#C7B8E8]" aria-hidden="true" />
-          <h3 className="mt-3 font-display text-lg font-medium text-[#FBF7F0]">
+        <div className="mt-8 flex flex-col items-center justify-center border border-[#F5EFE2]/12 bg-[#143025] px-6 py-16 text-center">
+          <Compass className="h-9 w-9 text-[#C6B7E2]" aria-hidden="true" />
+          <h3 className="mt-3 font-display text-lg font-medium text-[#F5EFE2]">
             No matching places found
           </h3>
-          <p className="mt-1 max-w-md text-sm text-[#C7B8E8]">
+          <p className="mt-1 max-w-md text-sm text-[#C6B7E2]">
             Try searching another city or landmark, or clear the active emotional and
             category filters.
           </p>
           <button
             type="button"
             onClick={onResetFilters}
-            className="mt-5 rounded-md bg-[#F7D97E] px-4 py-2 text-sm font-semibold text-[#130E1E] hover:bg-[#fae29c] transition-colors"
+            className="mt-5 rounded-md bg-[#D8FF4B] px-4 py-2 text-sm font-semibold text-[#0E231B] hover:bg-[#e5ff78] transition-colors"
           >
             Reset all filters
           </button>

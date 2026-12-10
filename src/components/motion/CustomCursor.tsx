@@ -79,25 +79,25 @@ export function CustomCursor() {
           width: hoverLabel ? 76 : isInteractive ? 42 : 28,
           height: hoverLabel ? 76 : isInteractive ? 42 : 28,
           borderColor: hoverLabel
-            ? 'rgba(255, 107, 90, 0.95)'
+            ? 'rgba(216, 255, 75, 0.95)'
             : isInteractive
-              ? 'rgba(247, 217, 126, 0.88)'
-              : 'rgba(251, 247, 240, 0.4)',
+              ? 'rgba(198, 183, 226, 0.88)'
+              : 'rgba(245, 239, 226, 0.4)',
           backgroundColor: hoverLabel
-            ? 'rgba(29, 22, 43, 0.9)'
+            ? 'rgba(14, 35, 27, 0.9)'
             : isInteractive
-              ? 'rgba(247, 217, 126, 0.1)'
+              ? 'rgba(216, 255, 75, 0.1)'
               : 'transparent',
         }}
         transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
         className="flex items-center justify-center rounded-full border backdrop-blur-[1px]"
       >
         {hoverLabel ? (
-          <span className="font-display text-[10px] font-semibold tracking-wider text-[#FBF7F0] uppercase">
+          <span className="font-display text-[10px] font-semibold tracking-wider text-[#D8FF4B] uppercase">
             {hoverLabel}
           </span>
         ) : (
-          <span className="h-1.5 w-1.5 rounded-full bg-[#F7D97E]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#D8FF4B]" />
         )}
       </motion.div>
     </div>

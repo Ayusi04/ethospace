@@ -44,7 +44,7 @@ export function HiddenCornersHero({
   };
 
   return (
-    <section className="relative overflow-hidden border-b border-[#FBF7F0]/10 bg-[#130E1E] editorial-grain">
+    <section className="relative overflow-hidden border-b border-[#F5EFE2]/10 bg-[#0E231B] editorial-grain">
       {/* Subtle organic botanical contour backdrop */}
       <div
         aria-hidden="true"
@@ -53,13 +53,13 @@ export function HiddenCornersHero({
         <svg viewBox="0 0 1440 520" className="h-full w-full object-cover" fill="none">
           <path
             d="M-60 410 C 260 280, 520 460, 880 310 C 1140 200, 1320 340, 1500 220"
-            stroke="#C7B8E8"
+            stroke="#C6B7E2"
             strokeOpacity="0.18"
             strokeWidth="1.2"
           />
           <path
             d="M120 90 C 340 210, 620 40, 960 190 C 1180 290, 1340 160, 1490 120"
-            stroke="#F7D97E"
+            stroke="#D8FF4B"
             strokeOpacity="0.16"
             strokeWidth="1"
             strokeDasharray="5 6"
@@ -69,15 +69,15 @@ export function HiddenCornersHero({
 
       <div className="relative mx-auto max-w-[1360px] px-4 pt-10 pb-12 sm:px-6 lg:px-8">
         {/* Sub-Navigation Bar for Hidden Corners */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#FBF7F0]/10 pb-4">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#F5EFE2]/10 pb-4">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => onSelectSubTab('discover')}
               className={`inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
                 subTab === 'discover'
-                  ? 'bg-[#FBF7F0] text-[#130E1E]'
-                  : 'border border-[#FBF7F0]/15 bg-[#1D162B] text-[#C7B8E8] hover:text-[#FBF7F0]'
+                  ? 'bg-[#F5EFE2] text-[#0E231B]'
+                  : 'border border-[#F5EFE2]/15 bg-[#143025] text-[#C6B7E2] hover:text-[#F5EFE2]'
               }`}
             >
               <Compass className="h-3.5 w-3.5" aria-hidden="true" />
@@ -89,8 +89,8 @@ export function HiddenCornersHero({
               onClick={() => onSelectSubTab('saved')}
               className={`inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
                 subTab === 'saved'
-                  ? 'bg-[#F7D97E] text-[#130E1E]'
-                  : 'border border-[#FBF7F0]/15 bg-[#1D162B] text-[#C7B8E8] hover:text-[#FBF7F0]'
+                  ? 'bg-[#D8FF4B] text-[#0E231B]'
+                  : 'border border-[#F5EFE2]/15 bg-[#143025] text-[#C6B7E2] hover:text-[#F5EFE2]'
               }`}
             >
               <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
@@ -103,8 +103,8 @@ export function HiddenCornersHero({
               onClick={() => onSelectSubTab('suggest')}
               className={`inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
                 subTab === 'suggest'
-                  ? 'bg-[#FF6B5A] text-[#130E1E]'
-                  : 'border border-[#FBF7F0]/15 bg-[#1D162B] text-[#C7B8E8] hover:text-[#FBF7F0]'
+                  ? 'bg-[#D8FF4B] text-[#0E231B]'
+                  : 'border border-[#F5EFE2]/15 bg-[#143025] text-[#C6B7E2] hover:text-[#F5EFE2]'
               }`}
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -112,7 +112,7 @@ export function HiddenCornersHero({
             </button>
           </div>
 
-          <p className="text-xs text-[#C7B8E8]">
+          <p className="text-xs text-[#C6B7E2]">
             Curated &amp; OpenStreetMap-backed independent cafés, bakeries &amp; quiet hangouts
           </p>
         </div>
@@ -126,16 +126,16 @@ export function HiddenCornersHero({
             className="lg:col-span-6 flex flex-col justify-between space-y-6"
           >
             <div className="space-y-4">
-              <p className="text-xs font-medium tracking-widest text-[#FF6B5A] uppercase">
+              <p className="text-xs font-medium tracking-widest text-[#D8FF4B] uppercase">
                 Ethospace · Hidden Corners
               </p>
-              <h1 className="font-display text-3xl font-semibold tracking-tight text-[#FBF7F0] sm:text-5xl lg:leading-[1.05] text-balance">
+              <h1 className="font-display text-3xl font-semibold tracking-tight text-[#F5EFE2] sm:text-5xl lg:leading-[1.05] text-balance">
                 Some places are meant to be discovered.
               </h1>
-              <p className="font-editorial text-xl italic text-[#F6AE8D] sm:text-2xl">
+              <p className="font-editorial text-xl italic text-[#C6B7E2] sm:text-2xl">
                 Find little corners with big personalities.
               </p>
-              <p className="max-w-xl text-sm leading-relaxed text-[#C7B8E8]">
+              <p className="max-w-xl text-sm leading-relaxed text-[#C6B7E2]">
                 A quiet visual exhibition of independent cafés, hidden bakeries, bookstore
                 tea rooms, and neighbourhood hideouts—mapped with verified OpenStreetMap
                 coordinates and lived impressions.
@@ -150,7 +150,7 @@ export function HiddenCornersHero({
               >
                 <div className="relative flex-1">
                   <Search
-                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#F7D97E]"
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#D8FF4B]"
                     aria-hidden="true"
                   />
                   <input
@@ -159,7 +159,7 @@ export function HiddenCornersHero({
                     onChange={(e) => onCitySearchInputChange(e.target.value)}
                     placeholder="Search by city or neighbourhood (e.g. Ballygunge, Darjeeling, Santiniketan)..."
                     aria-label="Search hidden corners by city or neighbourhood"
-                    className="w-full rounded-md border border-[#FBF7F0]/20 bg-[#1D162B] py-3 pl-10 pr-9 text-sm text-[#FBF7F0] placeholder:text-[#C7B8E8]/55 focus:border-[#F7D97E] focus:outline-none focus:ring-2 focus:ring-[#F7D97E]/25"
+                    className="w-full rounded-md border border-[#F5EFE2]/20 bg-[#143025] py-3 pl-10 pr-9 text-sm text-[#F5EFE2] placeholder:text-[#C6B7E2]/55 focus:border-[#D8FF4B] focus:outline-none focus:ring-2 focus:ring-[#D8FF4B]/25"
                   />
                   {citySearchInput && (
                     <button
@@ -169,7 +169,7 @@ export function HiddenCornersHero({
                         onSubmitCitySearch('');
                       }}
                       aria-label="Clear location search"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#C7B8E8] hover:text-[#FBF7F0]"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#C6B7E2] hover:text-[#F5EFE2]"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -179,7 +179,7 @@ export function HiddenCornersHero({
                 <button
                   type="submit"
                   disabled={isSearchingOsm}
-                  className="inline-flex items-center justify-center gap-2 rounded-md bg-[#F7D97E] px-4 py-3 text-xs font-semibold text-[#130E1E] hover:bg-[#fae29c] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-2 rounded-md bg-[#D8FF4B] px-4 py-3 text-xs font-semibold text-[#0E231B] hover:bg-[#e5ff78] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
                 >
                   {isSearchingOsm ? (
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -193,7 +193,7 @@ export function HiddenCornersHero({
                   type="button"
                   onClick={onExploreNearby}
                   disabled={isLocatingNearby}
-                  className="inline-flex items-center justify-center gap-2 rounded-md border border-[#FF6B5A]/60 bg-[#FF6B5A]/15 px-4 py-3 text-xs font-semibold text-[#FBF7F0] hover:bg-[#FF6B5A] hover:text-[#130E1E] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-2 rounded-md border border-[#D8FF4B]/60 bg-[#D8FF4B]/15 px-4 py-3 text-xs font-semibold text-[#F5EFE2] hover:bg-[#D8FF4B] hover:text-[#0E231B] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
                 >
                   {isLocatingNearby ? (
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -205,12 +205,12 @@ export function HiddenCornersHero({
               </form>
 
               {statusMessage && (
-                <p className="text-xs text-[#F7D97E]" role="status">
+                <p className="text-xs text-[#D8FF4B]" role="status">
                   {statusMessage}
                 </p>
               )}
               {errorMessage && (
-                <p className="text-xs text-[#FF6B5A]" role="alert">
+                <p className="text-xs text-[#F09B8C]" role="alert">
                   {errorMessage}
                 </p>
               )}
@@ -225,16 +225,16 @@ export function HiddenCornersHero({
             className="lg:col-span-6 relative lg:h-[340px]"
           >
             {/* Primary Archival Frame */}
-            <div className="relative h-64 sm:h-72 lg:h-[290px] lg:w-[78%] overflow-hidden border border-[#FBF7F0]/18 bg-[#1D162B] shadow-2xl">
+            <div className="relative h-64 sm:h-72 lg:h-[290px] lg:w-[78%] overflow-hidden border border-[#F5EFE2]/18 bg-[#143025] shadow-2xl">
               <img
                 src={HIDDEN_CORNER_PHOTOS.heroCafe}
                 alt="Warmly lit independent corner café at twilight with wooden window frames and pour-over coffee"
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#130E1E]/90 via-[#130E1E]/25 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/25 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-5">
-                <p className="text-[11px] font-medium tracking-widest text-[#F7D97E] uppercase">
+                <p className="text-[11px] font-medium tracking-widest text-[#D8FF4B] uppercase">
                   Featured Hidden Gems
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -243,7 +243,7 @@ export function HiddenCornersHero({
                       key={corner.id}
                       type="button"
                       onClick={() => onOpenCorner(corner.id)}
-                      className="rounded-sm border border-[#FBF7F0]/25 bg-[#130E1E]/85 px-2.5 py-1 text-xs font-medium text-[#FBF7F0] hover:border-[#F7D97E] hover:text-[#F7D97E] backdrop-blur-sm transition-colors"
+                      className="rounded-sm border border-[#F5EFE2]/25 bg-[#0E231B]/85 px-2.5 py-1 text-xs font-medium text-[#F5EFE2] hover:border-[#D8FF4B] hover:text-[#D8FF4B] backdrop-blur-sm transition-colors"
                     >
                       {corner.name}
                     </button>
@@ -260,9 +260,9 @@ export function HiddenCornersHero({
               }
               whileHover={prefersReduced ? undefined : { rotate: 0, scale: 1.04 }}
               style={prefersReduced ? undefined : { rotate: 4.5 }}
-              className="hidden lg:block absolute right-0 bottom-0 w-48 border border-[#FBF7F0]/25 bg-[#FBF7F0] p-2 pb-5 text-left shadow-2xl z-20"
+              className="hidden lg:block absolute right-0 bottom-0 w-48 border border-[#F5EFE2]/25 bg-[#F5EFE2] p-2 pb-5 text-left shadow-2xl z-20"
             >
-              <div className="h-32 w-full overflow-hidden bg-[#130E1E]">
+              <div className="h-32 w-full overflow-hidden bg-[#0E231B]">
                 <img
                   src={HIDDEN_CORNER_PHOTOS.quietBookstore}
                   alt="Quiet bookstore tea corner"
@@ -270,7 +270,7 @@ export function HiddenCornersHero({
                   className="h-full w-full object-cover"
                 />
               </div>
-              <span className="mt-2 block font-editorial italic text-[11px] text-[#130E1E] truncate">
+              <span className="mt-2 block font-editorial italic text-[11px] text-[#0E231B] truncate">
                 {featuredCorners[1]?.name ?? 'Quiet Bookstore Tea Room'}
               </span>
             </motion.button>

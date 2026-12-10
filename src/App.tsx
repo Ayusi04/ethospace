@@ -1,8 +1,13 @@
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
+import { useState } from 'react';
 import { EmotionalIntelligencePanel } from './components/charts/EmotionalIntelligencePanel';
 import { LocationDetailView } from './components/detail/LocationDetailView';
+import { AutoDiscoveryGallery } from './components/explore/AutoDiscoveryGallery';
 import { ExplorePlacesSection } from './components/explore/ExplorePlacesSection';
+import { HiddenGemsShowcase } from './components/explore/HiddenGemsShowcase';
+import { MoodBubbleGarden } from './components/explore/MoodBubbleGarden';
 import { MoodConstellation } from './components/explore/MoodConstellation';
+import { NearbyDiscoverySection } from './components/explore/NearbyDiscoverySection';
 import { HiddenCornersSection } from './components/hiddenCorners/HiddenCornersSection';
 import { ObservatoryHero } from './components/layout/ObservatoryHero';
 import { TopNav } from './components/layout/TopNav';
@@ -12,6 +17,7 @@ import { CustomCursor } from './components/motion/CustomCursor';
 import { ShareExperienceSection } from './components/share/ShareExperienceSection';
 import { VibeRadarSection } from './components/viberadar/VibeRadarSection';
 import { usePlaceExplorer } from './hooks/usePlaceExplorer';
+import { useVibeRadar } from './hooks/useVibeRadar';
 import { EmotionCategory } from './types/place';
 
 export function App() {
@@ -47,6 +53,11 @@ export function App() {
     setIsMethodologyOpen,
   } = usePlaceExplorer();
 
+  const vibeRadar = useVibeRadar();
+  const [pendingHiddenCornerId, setPendingHiddenCornerId] = useState<string | null>(
+    null
+  );
+
   const handleExploreEmotions = () => {
     if (detailPlace) {
       closePlaceDetail();
@@ -55,9 +66,23 @@ export function App() {
       navigateToSection('explore');
     }
     window.setTimeout(() => {
-      const target = document.getElementById('explore-atlas');
+      const target = document.getElementById('mood-garden');
       target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 100);
+  };
+
+  const handleFindNearMe = () => {
+    if (detailPlace) {
+      closePlaceDetail();
+    }
+    if (activeSection !== 'explore') {
+      navigateToSection('explore');
+    }
+    window.setTimeout(() => {
+      const target = document.getElementById('nearby-discovery');
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+    vibeRadar.discoverAroundMe();
   };
 
   const handleFilterFromHero = (emotion: EmotionCategory) => {
@@ -71,9 +96,14 @@ export function App() {
     navigateToSection('map');
   };
 
+  const handleOpenHiddenCorner = (cornerId: string) => {
+    setPendingHiddenCornerId(cornerId);
+    navigateToSection('hidden-corners');
+  };
+
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#130E1E] text-[#FBF7F0]">
+      <div className="min-h-screen flex flex-col bg-[#0E231B] text-[#F5EFE2]">
         <CustomCursor />
         <TopNav
           activeSection={activeSection}
@@ -105,13 +135,35 @@ export function App() {
                   <>
                     <ObservatoryHero
                       summary={globalSummary}
-                      places={allPlaces}
                       onExploreEmotions={handleExploreEmotions}
-                      onShareExperience={() => openShareForPlace()}
+                      onFindNearMe={handleFindNearMe}
                       onFilterByEmotion={handleFilterFromHero}
-                      onSelectPlace={openPlaceDetail}
-                      onOpenVibeRadar={() => navigateToSection('viberadar')}
-                      onOpenHiddenCorners={() => navigateToSection('hidden-corners')}
+                      onOpenHiddenGems={() => navigateToSection('hidden-corners')}
+                    />
+                    <div
+                      id="mood-garden"
+                      className="mx-auto max-w-[1360px] px-4 pt-12 pb-6 sm:px-6 lg:px-8 scroll-mt-20"
+                    >
+                      <MoodBubbleGarden
+                        allPlaces={allPlaces}
+                        selectedEmotion={selectedEmotion}
+                        onSelectEmotion={setSelectedEmotion}
+                        onInspectPlace={openPlaceDetail}
+                      />
+                    </div>
+                    <HiddenGemsShowcase
+                      onOpenHiddenCorner={handleOpenHiddenCorner}
+                      onOpenPlaceDossier={openPlaceDetail}
+                      onExploreAllHiddenGems={() => navigateToSection('hidden-corners')}
+                    />
+                    <NearbyDiscoverySection
+                      radar={vibeRadar}
+                      selectedMood={selectedEmotion}
+                      onOpenFullVibeRadar={() => navigateToSection('viberadar')}
+                    />
+                    <AutoDiscoveryGallery
+                      onOpenHiddenCorner={handleOpenHiddenCorner}
+                      onOpenPlaceDossier={openPlaceDetail}
                     />
                     <ExplorePlacesSection
                       allPlaces={allPlaces}
@@ -176,9 +228,14 @@ export function App() {
                   </div>
                 )}
 
-                {activeSection === 'viberadar' && <VibeRadarSection />}
+                {activeSection === 'viberadar' && <VibeRadarSection radar={vibeRadar} />}
 
-                {activeSection === 'hidden-corners' && <HiddenCornersSection />}
+                {activeSection === 'hidden-corners' && (
+                  <HiddenCornersSection
+                    initialCornerId={pendingHiddenCornerId}
+                    onConsumeInitialCorner={() => setPendingHiddenCornerId(null)}
+                  />
+                )}
 
                 {activeSection === 'share' && (
                   <ShareExperienceSection
@@ -193,59 +250,59 @@ export function App() {
           </AnimatePresence>
         </main>
 
-        <footer className="mt-16 border-t border-[#FBF7F0]/10 bg-[#130E1E]">
-          <div className="mx-auto flex max-w-[1360px] flex-col gap-3 px-4 py-6 text-xs text-[#C7B8E8] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <footer className="mt-16 border-t border-[#F5EFE2]/10 bg-[#0E231B]">
+          <div className="mx-auto flex max-w-[1360px] flex-col gap-3 px-4 py-6 text-xs text-[#C6B7E2] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
             <p>
-              ETHOSPACE — Every place has a feeling · Demonstration atlas across West
+              ETHOSPACE — Some places just feel different · Emotional atlas across West
               Bengal
             </p>
             <div className="flex flex-wrap items-center gap-5">
               <button
                 type="button"
                 onClick={() => navigateToSection('explore')}
-                className="hover:text-[#FBF7F0] transition-colors"
+                className="hover:text-[#F5EFE2] transition-colors"
               >
                 Explore
               </button>
               <button
                 type="button"
                 onClick={() => navigateToSection('viberadar')}
-                className="hover:text-[#FBF7F0] transition-colors"
+                className="hover:text-[#F5EFE2] transition-colors"
               >
                 VibeRadar
               </button>
               <button
                 type="button"
                 onClick={() => navigateToSection('hidden-corners')}
-                className="hover:text-[#FBF7F0] transition-colors"
+                className="hover:text-[#F5EFE2] transition-colors"
               >
                 Hidden Corners
               </button>
               <button
                 type="button"
                 onClick={() => navigateToSection('map')}
-                className="hover:text-[#FBF7F0] transition-colors"
+                className="hover:text-[#F5EFE2] transition-colors"
               >
                 Experience Map
               </button>
               <button
                 type="button"
                 onClick={() => navigateToSection('visualize')}
-                className="hover:text-[#FBF7F0] transition-colors"
+                className="hover:text-[#F5EFE2] transition-colors"
               >
                 Visualizations
               </button>
               <button
                 type="button"
                 onClick={() => openShareForPlace()}
-                className="hover:text-[#FF6B5A] transition-colors"
+                className="hover:text-[#D8FF4B] transition-colors"
               >
                 Share Experience
               </button>
               <button
                 type="button"
                 onClick={() => setIsMethodologyOpen(true)}
-                className="hover:text-[#FBF7F0] transition-colors"
+                className="hover:text-[#F5EFE2] transition-colors"
               >
                 Methodology
               </button>

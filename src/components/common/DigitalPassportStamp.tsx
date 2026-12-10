@@ -12,10 +12,10 @@ interface DigitalPassportStampProps {
 }
 
 const VARIANT_HEX = {
-  coral: '#FF6B5A',
-  butter: '#F7D97E',
-  peach: '#F6AE8D',
-  lavender: '#C7B8E8',
+  coral: '#D8FF4B',
+  butter: '#D8FF4B',
+  peach: '#F5EFE2',
+  lavender: '#C6B7E2',
 } as const;
 
 const STAMP_TILTS = [-4.5, 3.2, -2.5, 4.8, -3.2, 2.2];
@@ -42,7 +42,7 @@ export function DigitalPassportStamp({
           borderColor: `${hex}88`,
           color: hex,
           transform: `rotate(${tilt * 0.45}deg)`,
-          backgroundColor: 'rgba(19, 14, 30, 0.72)',
+          backgroundColor: 'rgba(14, 35, 27, 0.78)',
         }}
       >
         <span aria-hidden="true">{glyph}</span>
@@ -59,7 +59,7 @@ export function DigitalPassportStamp({
       animate={{ opacity: 1, scale: 1, rotate: tilt }}
       whileHover={prefersReduced ? undefined : { scale: 1.04, rotate: 0 }}
       transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.3), ease: [0.16, 1, 0.3, 1] }}
-      className="relative flex flex-col items-center justify-center rounded-full border-2 border-dashed p-3 text-center select-none bg-[#130E1E]/85 shadow-lg"
+      className="relative flex flex-col items-center justify-center rounded-full border-2 border-dashed p-3 text-center select-none bg-[#0E231B]/88 shadow-lg"
       style={{
         width: 146,
         height: 146,
@@ -78,13 +78,13 @@ export function DigitalPassportStamp({
       <span className="my-1 text-lg leading-none" aria-hidden="true">
         {glyph}
       </span>
-      <p className="font-display text-[11px] font-semibold leading-tight text-[#FBF7F0] line-clamp-2 px-2">
+      <p className="font-display text-[11px] font-semibold leading-tight text-[#F5EFE2] line-clamp-2 px-2">
         {title}
       </p>
       <span className="mt-1 font-mono-tabular text-[9px] uppercase tracking-wider opacity-85">
         {category}
       </span>
-      <span className="mt-0.5 font-mono-tabular text-[8px] text-[#C7B8E8]">
+      <span className="mt-0.5 font-mono-tabular text-[8px] text-[#C6B7E2]">
         {dateLabel}
       </span>
     </motion.div>

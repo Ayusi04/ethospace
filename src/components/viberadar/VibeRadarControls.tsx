@@ -88,7 +88,7 @@ export function VibeRadarControls({
   };
 
   return (
-    <section className="relative overflow-hidden border-b border-[#FBF7F0]/10 bg-[#130E1E] editorial-grain">
+    <section className="relative overflow-hidden border-b border-[#F5EFE2]/10 bg-[#0E231B] editorial-grain">
       {/* Subtle radar concentric contour backdrop */}
       <div
         aria-hidden="true"
@@ -99,7 +99,7 @@ export function VibeRadarControls({
             cx="1160"
             cy="210"
             r="140"
-            stroke="#F7D97E"
+            stroke="#D8FF4B"
             strokeOpacity="0.16"
             strokeDasharray="4 6"
           />
@@ -107,14 +107,14 @@ export function VibeRadarControls({
             cx="1160"
             cy="210"
             r="260"
-            stroke="#C7B8E8"
+            stroke="#C6B7E2"
             strokeOpacity="0.12"
           />
           <circle
             cx="1160"
             cy="210"
             r="380"
-            stroke="#FF6B5A"
+            stroke="#D8FF4B"
             strokeOpacity="0.11"
             strokeDasharray="3 8"
           />
@@ -128,21 +128,21 @@ export function VibeRadarControls({
             {/* Animated Radar Scanning Dial */}
             <div
               aria-hidden="true"
-              className="relative hidden sm:flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#F7D97E]/45 bg-[#1D162B] overflow-hidden mt-1"
+              className="relative hidden sm:flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#D8FF4B]/45 bg-[#143025] overflow-hidden mt-1"
             >
               <div className="radar-sweep-beam absolute inset-0 rounded-full" />
-              <div className="h-9 w-9 rounded-full border border-[#F7D97E]/30" />
-              <div className="absolute h-2 w-2 rounded-full bg-[#F7D97E]" />
+              <div className="h-9 w-9 rounded-full border border-[#D8FF4B]/30" />
+              <div className="absolute h-2 w-2 rounded-full bg-[#D8FF4B]" />
             </div>
 
             <div className="space-y-2.5">
-              <p className="text-xs font-medium tracking-widest text-[#F7D97E] uppercase">
+              <p className="text-xs font-medium tracking-widest text-[#D8FF4B] uppercase">
                 Ethospace · VibeRadar
               </p>
-              <h1 className="font-editorial text-3xl font-normal tracking-tight text-[#FBF7F0] sm:text-4xl text-balance">
+              <h1 className="font-editorial text-3xl font-normal tracking-tight text-[#F5EFE2] sm:text-4xl text-balance">
                 Tune the city around your mood right now.
               </h1>
-              <p className="text-sm leading-relaxed text-[#C7B8E8]">
+              <p className="text-sm leading-relaxed text-[#C6B7E2]">
                 Detect your current coordinates with explicit permission or pick any
                 neighbourhood manually to discover nearby cafés, bookstores, libraries,
                 gardens, and galleries matched to your selected vibes.
@@ -155,7 +155,7 @@ export function VibeRadarControls({
               onClick={onTriggerSurprise}
               disabled={!anchor || filteredCount === 0 || isDiscovering}
               cursorLabel="Spin"
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-[#FF6B5A]/60 bg-[#FF6B5A]/15 px-4 py-2 text-xs font-semibold text-[#FBF7F0] hover:bg-[#FF6B5A] hover:text-[#130E1E] disabled:opacity-45 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-[#D8FF4B]/60 bg-[#D8FF4B]/15 px-4 py-2 text-xs font-semibold text-[#F5EFE2] hover:bg-[#D8FF4B] hover:text-[#0E231B] disabled:opacity-45 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0"
             >
               <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Surprise Me</span>
@@ -164,11 +164,11 @@ export function VibeRadarControls({
             <button
               type="button"
               onClick={onOpenCollection}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-[#FBF7F0]/20 bg-[#1D162B] px-4 py-2 text-xs font-medium text-[#FBF7F0] hover:border-[#F7D97E] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-[#F5EFE2]/20 bg-[#143025] px-4 py-2 text-xs font-medium text-[#F5EFE2] hover:border-[#D8FF4B] transition-colors whitespace-nowrap shrink-0"
             >
-              <Bookmark className="h-3.5 w-3.5 text-[#F7D97E]" aria-hidden="true" />
+              <Bookmark className="h-3.5 w-3.5 text-[#D8FF4B]" aria-hidden="true" />
               <span>My Collection</span>
-              <span className="font-mono-tabular text-[#F7D97E]">({collectionCount})</span>
+              <span className="font-mono-tabular text-[#D8FF4B]">({collectionCount})</span>
             </button>
           </div>
         </div>
@@ -178,14 +178,14 @@ export function VibeRadarControls({
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25 }}
-          className="border border-[#FBF7F0]/15 bg-[#1D162B] p-4 sm:p-5 space-y-4"
+          className="border border-[#F5EFE2]/15 bg-[#143025] p-4 sm:p-5 space-y-4"
         >
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <MagneticButton
               onClick={onDiscoverAroundMe}
               disabled={locationState === 'locating'}
               cursorLabel="Scan"
-              className="inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-md bg-[#F7D97E] px-5 py-2.5 text-sm font-semibold text-[#130E1E] hover:bg-[#fae29c] disabled:opacity-70 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-md bg-[#D8FF4B] px-5 py-2.5 text-sm font-semibold text-[#0E231B] hover:bg-[#e5ff78] disabled:opacity-70 transition-colors whitespace-nowrap shrink-0"
             >
               {locationState === 'locating' ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -205,7 +205,7 @@ export function VibeRadarControls({
             >
               <div className="relative flex-1">
                 <Search
-                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#C7B8E8]"
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#C6B7E2]"
                   aria-hidden="true"
                 />
                 <input
@@ -214,14 +214,14 @@ export function VibeRadarControls({
                   onChange={(e) => onManualQueryChange(e.target.value)}
                   placeholder="Or search any neighbourhood or city manually (e.g. Ballygunge, Indiranagar, Darjeeling)..."
                   aria-label="Manual location fallback search"
-                  className="w-full min-h-[44px] rounded-md border border-[#FBF7F0]/18 bg-[#130E1E] py-2.5 pl-10 pr-9 text-sm text-[#FBF7F0] placeholder:text-[#C7B8E8]/55 focus:border-[#F7D97E] focus:outline-none focus:ring-2 focus:ring-[#F7D97E]/25"
+                  className="w-full min-h-[44px] rounded-md border border-[#F5EFE2]/18 bg-[#0E231B] py-2.5 pl-10 pr-9 text-sm text-[#F5EFE2] placeholder:text-[#C6B7E2]/55 focus:border-[#D8FF4B] focus:outline-none focus:ring-2 focus:ring-[#D8FF4B]/25"
                 />
                 {manualQuery && (
                   <button
                     type="button"
                     onClick={() => onManualQueryChange('')}
                     aria-label="Clear manual location text"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#C7B8E8] hover:text-[#FBF7F0]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#C6B7E2] hover:text-[#F5EFE2]"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -231,18 +231,18 @@ export function VibeRadarControls({
               <button
                 type="submit"
                 disabled={locationState === 'locating'}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[#FBF7F0]/20 bg-[#130E1E] px-4 py-2.5 text-xs font-medium text-[#FBF7F0] hover:border-[#F7D97E] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[#F5EFE2]/20 bg-[#0E231B] px-4 py-2.5 text-xs font-medium text-[#F5EFE2] hover:border-[#D8FF4B] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
               >
-                <MapPin className="h-3.5 w-3.5 text-[#FF6B5A]" aria-hidden="true" />
+                <MapPin className="h-3.5 w-3.5 text-[#D8FF4B]" aria-hidden="true" />
                 <span>Set Location</span>
               </button>
             </form>
           </div>
 
           {/* Quick Anchors + Active Anchor Summary + Privacy Note */}
-          <div className="flex flex-col gap-3 border-t border-[#FBF7F0]/10 pt-3.5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-3 border-t border-[#F5EFE2]/10 pt-3.5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-[#C7B8E8]">Quick anchors:</span>
+              <span className="text-[#C6B7E2]">Quick anchors:</span>
               {RADAR_REGIONAL_ANCHORS.map((preset) => (
                 <button
                   key={preset.id}
@@ -250,8 +250,8 @@ export function VibeRadarControls({
                   onClick={() => onSelectRegionalAnchor(preset.id)}
                   className={`rounded-sm border px-2.5 py-1 text-xs transition-colors whitespace-nowrap ${
                     anchor?.label === preset.label
-                      ? 'border-[#F7D97E] bg-[#F7D97E]/15 text-[#F7D97E]'
-                      : 'border-[#FBF7F0]/15 bg-[#130E1E] text-[#C7B8E8] hover:text-[#FBF7F0]'
+                      ? 'border-[#D8FF4B] bg-[#D8FF4B]/15 text-[#D8FF4B]'
+                      : 'border-[#F5EFE2]/15 bg-[#0E231B] text-[#C6B7E2] hover:text-[#F5EFE2]'
                   }`}
                 >
                   {preset.label}
@@ -259,17 +259,17 @@ export function VibeRadarControls({
               ))}
             </div>
 
-            <div className="text-xs text-[#C7B8E8]">
+            <div className="text-xs text-[#C6B7E2]">
               {anchor ? (
                 <span className="inline-flex flex-wrap items-center gap-2">
-                  <Compass className="h-3.5 w-3.5 text-[#F7D97E]" aria-hidden="true" />
-                  <span className="font-medium text-[#FBF7F0]">{anchor.label}</span>
+                  <Compass className="h-3.5 w-3.5 text-[#D8FF4B]" aria-hidden="true" />
+                  <span className="font-medium text-[#F5EFE2]">{anchor.label}</span>
                   <span aria-hidden="true">·</span>
                   <span className="font-mono-tabular">
                     {formatCoordinates(anchor.coordinates)}
                   </span>
                   <span aria-hidden="true">·</span>
-                  <span className="text-[#F7D97E]">
+                  <span className="text-[#D8FF4B]">
                     {anchor.source === 'gps-live'
                       ? 'One-time live GPS (not stored)'
                       : 'Manual search area'}
@@ -287,7 +287,7 @@ export function VibeRadarControls({
           {locationError && (
             <div
               role="alert"
-              className="border border-[#FF6B5A]/45 bg-[#FF6B5A]/12 px-3.5 py-2.5 text-xs text-[#FBF7F0]"
+              className="border border-[#F09B8C]/45 bg-[#F09B8C]/12 px-3.5 py-2.5 text-xs text-[#F5EFE2]"
             >
               {locationError}
             </div>
@@ -297,10 +297,10 @@ export function VibeRadarControls({
         {/* Vibe Multi-Select + Radius Bar */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* 10 Interactive Vibe Chips */}
-          <div className="lg:col-span-8 border border-[#FBF7F0]/12 bg-[#1D162B] p-4 sm:p-5 space-y-3">
+          <div className="lg:col-span-8 border border-[#F5EFE2]/12 bg-[#143025] p-4 sm:p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-xs font-medium tracking-widest text-[#C7B8E8] uppercase">
+                <h2 className="text-xs font-medium tracking-widest text-[#C6B7E2] uppercase">
                   Select Your Vibes (Multi-Select)
                 </h2>
               </div>
@@ -308,7 +308,7 @@ export function VibeRadarControls({
                 <button
                   type="button"
                   onClick={onClearVibes}
-                  className="text-xs text-[#F7D97E] hover:underline"
+                  className="text-xs text-[#D8FF4B] hover:underline"
                 >
                   Clear vibes ({selectedVibes.length})
                 </button>
@@ -327,8 +327,8 @@ export function VibeRadarControls({
                     title={vibe.hint}
                     className={`inline-flex min-h-[38px] items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                       active
-                        ? 'border-[#F7D97E] bg-[#F7D97E]/16 text-[#FBF7F0]'
-                        : 'border-[#FBF7F0]/15 bg-[#130E1E] text-[#C7B8E8] hover:border-[#FBF7F0]/35 hover:text-[#FBF7F0]'
+                        ? 'border-[#D8FF4B] bg-[#D8FF4B]/16 text-[#F5EFE2]'
+                        : 'border-[#F5EFE2]/15 bg-[#0E231B] text-[#C6B7E2] hover:border-[#F5EFE2]/35 hover:text-[#F5EFE2]'
                     }`}
                   >
                     <span
@@ -345,12 +345,12 @@ export function VibeRadarControls({
           </div>
 
           {/* Radius Selector */}
-          <div className="lg:col-span-4 border border-[#FBF7F0]/12 bg-[#1D162B] p-4 sm:p-5 space-y-3">
+          <div className="lg:col-span-4 border border-[#F5EFE2]/12 bg-[#143025] p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-medium tracking-widest text-[#C7B8E8] uppercase">
+              <h2 className="text-xs font-medium tracking-widest text-[#C6B7E2] uppercase">
                 Vibe Radius
               </h2>
-              <span className="font-mono-tabular text-xs font-semibold text-[#F7D97E]">
+              <span className="font-mono-tabular text-xs font-semibold text-[#D8FF4B]">
                 {radiusKm} km
               </span>
             </div>
@@ -365,8 +365,8 @@ export function VibeRadarControls({
                     onClick={() => onUpdateRadius(km, false)}
                     className={`min-h-[38px] rounded-md border px-2 py-1.5 font-mono-tabular text-xs font-medium transition-colors whitespace-nowrap ${
                       active
-                        ? 'border-[#F7D97E] bg-[#F7D97E] text-[#130E1E]'
-                        : 'border-[#FBF7F0]/15 bg-[#130E1E] text-[#C7B8E8] hover:text-[#FBF7F0]'
+                        ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
+                        : 'border-[#F5EFE2]/15 bg-[#0E231B] text-[#C6B7E2] hover:text-[#F5EFE2]'
                     }`}
                   >
                     {km} km
@@ -378,8 +378,8 @@ export function VibeRadarControls({
                 onClick={() => onUpdateRadius(radiusKm, true)}
                 className={`min-h-[38px] rounded-md border px-2 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   isCustomRadius
-                    ? 'border-[#FF6B5A] bg-[#FF6B5A] text-[#130E1E]'
-                    : 'border-[#FBF7F0]/15 bg-[#130E1E] text-[#C7B8E8] hover:text-[#FBF7F0]'
+                    ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
+                    : 'border-[#F5EFE2]/15 bg-[#0E231B] text-[#C6B7E2] hover:text-[#F5EFE2]'
                 }`}
               >
                 Custom
@@ -396,9 +396,9 @@ export function VibeRadarControls({
                   value={radiusKm}
                   onChange={(e) => onUpdateRadius(Number(e.target.value), true)}
                   aria-label="Custom discovery radius in kilometres"
-                  className="w-full accent-[#FF6B5A]"
+                  className="w-full accent-[#D8FF4B]"
                 />
-                <div className="flex justify-between font-mono-tabular text-[11px] text-[#C7B8E8]">
+                <div className="flex justify-between font-mono-tabular text-[11px] text-[#C6B7E2]">
                   <span>0.5 km</span>
                   <span>12.5 km</span>
                   <span>25 km</span>
@@ -409,13 +409,13 @@ export function VibeRadarControls({
             <button
               type="button"
               onClick={() => setShowFiltersPanel((prev) => !prev)}
-              className="inline-flex w-full items-center justify-between rounded-md border border-[#FBF7F0]/15 bg-[#130E1E] px-3 py-2 text-xs font-medium text-[#C7B8E8] hover:border-[#F7D97E] hover:text-[#FBF7F0] transition-colors"
+              className="inline-flex w-full items-center justify-between rounded-md border border-[#F5EFE2]/15 bg-[#0E231B] px-3 py-2 text-xs font-medium text-[#C6B7E2] hover:border-[#D8FF4B] hover:text-[#F5EFE2] transition-colors"
             >
               <span className="inline-flex items-center gap-1.5">
-                <SlidersHorizontal className="h-3.5 w-3.5 text-[#F7D97E]" aria-hidden="true" />
+                <SlidersHorizontal className="h-3.5 w-3.5 text-[#D8FF4B]" aria-hidden="true" />
                 <span>Categories &amp; Preferences</span>
               </span>
-              <span className="font-mono-tabular text-[#F7D97E]">
+              <span className="font-mono-tabular text-[#D8FF4B]">
                 {selectedCategories.length +
                   Object.values(preferences).filter(Boolean).length || 'All'}
               </span>
@@ -425,9 +425,9 @@ export function VibeRadarControls({
 
         {/* Collapsible Categories & Practical Preferences */}
         {showFiltersPanel && (
-          <div className="border border-[#FBF7F0]/12 bg-[#1D162B] p-4 sm:p-5 space-y-4">
+          <div className="border border-[#F5EFE2]/12 bg-[#143025] p-4 sm:p-5 space-y-4">
             <div className="space-y-2">
-              <p className="text-xs font-medium tracking-widest text-[#C7B8E8] uppercase">
+              <p className="text-xs font-medium tracking-widest text-[#C6B7E2] uppercase">
                 Place Categories
               </p>
               <div className="flex flex-wrap gap-2">
@@ -441,8 +441,8 @@ export function VibeRadarControls({
                       onClick={() => onToggleCategory(cat)}
                       className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                         active
-                          ? 'border-[#F7D97E] bg-[#F7D97E]/16 text-[#FBF7F0]'
-                          : 'border-[#FBF7F0]/15 bg-[#130E1E] text-[#C7B8E8] hover:text-[#FBF7F0]'
+                          ? 'border-[#D8FF4B] bg-[#D8FF4B]/16 text-[#F5EFE2]'
+                          : 'border-[#F5EFE2]/15 bg-[#0E231B] text-[#C6B7E2] hover:text-[#F5EFE2]'
                       }`}
                     >
                       <span aria-hidden="true">{meta.glyph}</span>
@@ -453,8 +453,8 @@ export function VibeRadarControls({
               </div>
             </div>
 
-            <div className="space-y-2 border-t border-[#FBF7F0]/10 pt-3.5">
-              <p className="text-xs font-medium tracking-widest text-[#C7B8E8] uppercase">
+            <div className="space-y-2 border-t border-[#F5EFE2]/10 pt-3.5">
+              <p className="text-xs font-medium tracking-widest text-[#C6B7E2] uppercase">
                 Verified Preference Filters (When Listed on OpenStreetMap)
               </p>
               <div className="flex flex-wrap gap-2">
@@ -476,8 +476,8 @@ export function VibeRadarControls({
                       onClick={() => onTogglePreference(key)}
                       className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                         active
-                          ? 'border-[#FF6B5A] bg-[#FF6B5A]/18 text-[#FBF7F0]'
-                          : 'border-[#FBF7F0]/15 bg-[#130E1E] text-[#C7B8E8] hover:text-[#FBF7F0]'
+                          ? 'border-[#D8FF4B] bg-[#D8FF4B]/18 text-[#F5EFE2]'
+                          : 'border-[#F5EFE2]/15 bg-[#0E231B] text-[#C6B7E2] hover:text-[#F5EFE2]'
                       }`}
                     >
                       {label}
