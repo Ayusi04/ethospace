@@ -1,4 +1,8 @@
+import { EMOTION_CATEGORIES, EMOTION_META_MAP, PLACE_CATEGORIES } from '../data/westBengalPlaces';
 import {
+  CommunityObservation,
+  EmotionCategory,
+  ExperienceSubmissionInput,
   ObservatoryAggregateSummary,
   PlaceCategory,
   PlaceRecord,
@@ -6,7 +10,14 @@ import {
   SentimentTier,
   SortOption,
 } from '../types/place';
-import { PLACE_CATEGORIES } from '../data/westBengalPlaces';
+
+const STORAGE_KEY = 'ethospace_community_contributions_v1';
+
+export interface StoredContribution {
+  placeId: string;
+  observation: CommunityObservation;
+  emotion: EmotionCategory;
+}
 
 export function getSentimentProfile(peiScore: number): SentimentProfile {
   if (peiScore >= 75) {
@@ -14,10 +25,10 @@ export function getSentimentProfile(peiScore: number): SentimentProfile {
       tier: 'restorative',
       label: 'Positive & Restorative',
       symbol: '●',
-      textClass: 'text-teal-300',
-      accentHex: '#2DD4BF',
-      borderClass: 'border-teal-400/25',
-      markerClass: 'etho-marker--positive',
+      textClass: 'text-[#5CE1E6]',
+      accentHex: '#5CE1E6',
+      borderClass: 'border-[#5CE1E6]/30',
+      markerClass: 'etho-marker--peaceful',
       description: 'Predominantly calm, welcoming, and emotionally restorative.',
     };
   }
@@ -26,10 +37,10 @@ export function getSentimentProfile(peiScore: number): SentimentProfile {
       tier: 'mixed',
       label: 'Mixed & Dynamic',
       symbol: '◐',
-      textClass: 'text-amber-300',
-      accentHex: '#F59E0B',
-      borderClass: 'border-amber-400/25',
-      markerClass: 'etho-marker--mixed',
+      textClass: 'text-[#F2C57C]',
+      accentHex: '#F2C57C',
+      borderClass: 'border-[#F2C57C]/30',
+      markerClass: 'etho-marker--nostalgic',
       description: 'Energetic and culturally vivid with noticeable spatial friction.',
     };
   }
@@ -37,12 +48,27 @@ export function getSentimentProfile(peiScore: number): SentimentProfile {
     tier: 'tense',
     label: 'High Sensory Load',
     symbol: '▲',
-    textClass: 'text-rose-300',
-    accentHex: '#FB7185',
-    borderClass: 'border-rose-400/25',
-    markerClass: 'etho-marker--tense',
+    textClass: 'text-[#FF6B6B]',
+    accentHex: '#FF6B6B',
+    borderClass: 'border-[#FF6B6B]/30',
+    markerClass: 'etho-marker--overwhelming',
     description: 'Elevated crowding, navigational complexity, or sensory strain.',
   };
+}
+
+export function emotionToSentimentTier(emotion: EmotionCategory): SentimentTier {
+  switch (emotion) {
+    case 'Peaceful':
+    case 'Joyful':
+    case 'Inspiring':
+    case 'Nostalgic':
+      return 'positive';
+    case 'Energetic':
+    case 'Lonely':
+      return 'neutral';
+    case 'Overwhelming':
+      return 'negative';
+  }
 }
 
 export function getObservationBadgeStyle(sentiment: SentimentTier): {
@@ -51,12 +77,123 @@ export function getObservationBadgeStyle(sentiment: SentimentTier): {
   textClass: string;
 } {
   if (sentiment === 'positive') {
-    return { symbol: '●', label: 'Positive', textClass: 'text-teal-300' };
+    return { symbol: '●', label: 'Resonant', textClass: 'text-[#5CE1E6]' };
   }
   if (sentiment === 'neutral') {
-    return { symbol: '◐', label: 'Neutral', textClass: 'text-amber-300' };
+    return { symbol: '◐', label: 'Reflective', textClass: 'text-[#B8B2D8]' };
   }
-  return { symbol: '▲', label: 'Friction', textClass: 'text-rose-300' };
+  return { symbol: '▲', label: 'Sensory Load', textClass: 'text-[#FF6B6B]' };
+}
+
+export function loadStoredContributions(): StoredContribution[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as StoredContribution[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveContributionToStorage(input: ExperienceSubmissionInput): StoredContribution {
+  const now = new Date();
+  const timeWindow = now.toLocaleTimeString('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+
+  const sentiment = emotionToSentimentTier(input.emotion);
+  const cleanedReflection = input.reflection.trim();
+
+  const contribution: StoredContribution = {
+    placeId: input.placeId,
+    emotion: input.emotion,
+    observation: {
+      id: `user-obs-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      visitorProfile: 'Community Contributor',
+      context: `Voluntary ${input.emotion} reflection`,
+      sentiment,
+      emotion: input.emotion,
+      excerpt:
+        cleanedReflection.length > 0
+          ? cleanedReflection
+          : `Marked this place as feeling ${input.emotion.toLowerCase()}.`,
+      timeWindow: `${timeWindow} Local`,
+      isUserSubmitted: true,
+    },
+  };
+
+  try {
+    const existing = loadStoredContributions();
+    const updated = [contribution, ...existing].slice(0, 80);
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  } catch {
+    // Fail gracefully if localStorage is restricted
+  }
+
+  return contribution;
+}
+
+export function mergeContributionsIntoPlaces(
+  basePlaces: PlaceRecord[],
+  contributions: StoredContribution[]
+): PlaceRecord[] {
+  if (contributions.length === 0) return basePlaces;
+
+  return basePlaces.map((place) => {
+    const matching = contributions.filter((c) => c.placeId === place.id);
+    if (matching.length === 0) return place;
+
+    const updatedWeights = { ...place.emotionWeights };
+    let posBoost = 0;
+    let neuBoost = 0;
+    let negBoost = 0;
+
+    matching.forEach((item) => {
+      updatedWeights[item.emotion] = Math.min(100, (updatedWeights[item.emotion] ?? 30) + 4);
+      const tier = emotionToSentimentTier(item.emotion);
+      if (tier === 'positive') posBoost += 1;
+      else if (tier === 'neutral') neuBoost += 1;
+      else negBoost += 1;
+    });
+
+    const totalBase = 100;
+    const rawPos = place.emotions.positive + posBoost * 2;
+    const rawNeu = place.emotions.neutral + neuBoost * 2;
+    const rawNeg = place.emotions.negative + negBoost * 2;
+    const sum = rawPos + rawNeu + rawNeg || totalBase;
+
+    const positive = Math.round((rawPos / sum) * 100);
+    const neutral = Math.round((rawNeu / sum) * 100);
+    const negative = Math.max(0, 100 - positive - neutral);
+
+    const sortedEmotions = (Object.entries(updatedWeights) as [EmotionCategory, number][])
+      .sort((a, b) => b[1] - a[1]);
+
+    return {
+      ...place,
+      primaryEmotion: sortedEmotions[0][0],
+      secondaryEmotion: sortedEmotions[1][0],
+      emotionWeights: updatedWeights,
+      experienceCount: place.experienceCount + matching.length,
+      observations: [
+        ...matching.map((m) => m.observation),
+        ...place.observations,
+      ],
+      emotions: {
+        positive,
+        neutral,
+        negative,
+        dominantEmotions: sortedEmotions.slice(0, 4).map(([label, intensity]) => ({
+          label,
+          intensity,
+          sentiment: emotionToSentimentTier(label),
+        })),
+      },
+    };
+  });
 }
 
 export function filterAndSortPlaces(
@@ -64,6 +201,7 @@ export function filterAndSortPlaces(
   options: {
     query: string;
     category: PlaceCategory | 'All';
+    emotionCategory: EmotionCategory | 'All';
     sentimentFilter: 'all' | 'restorative' | 'mixed' | 'tense';
     sortBy: SortOption;
   }
@@ -73,6 +211,15 @@ export function filterAndSortPlaces(
   const filtered = places.filter((place) => {
     if (options.category !== 'All' && place.category !== options.category) {
       return false;
+    }
+
+    if (options.emotionCategory !== 'All') {
+      const target = options.emotionCategory;
+      const matchesEmotion =
+        place.primaryEmotion === target ||
+        place.secondaryEmotion === target ||
+        (place.emotionWeights[target] ?? 0) >= 65;
+      if (!matchesEmotion) return false;
     }
 
     if (options.sentimentFilter !== 'all') {
@@ -90,6 +237,9 @@ export function filterAndSortPlaces(
       place.city,
       place.district,
       place.category,
+      place.primaryEmotion,
+      place.secondaryEmotion,
+      ...place.relatedImpressions,
       ...place.emotions.dominantEmotions.map((emotion) => emotion.label),
     ]
       .join(' ')
@@ -125,6 +275,13 @@ export function computeObservatorySummary(places: PlaceRecord[]): ObservatoryAgg
       averageNeutralPct: 0,
       averageNegativePct: 0,
       topDominantEmotions: [],
+      emotionCategoryTotals: EMOTION_CATEGORIES.map((meta) => ({
+        emotion: meta.id,
+        intensity: 0,
+        placeCount: 0,
+        hex: meta.hex,
+        glyph: meta.glyph,
+      })),
       categoryAverages: [],
     };
   }
@@ -162,6 +319,27 @@ export function computeObservatorySummary(places: PlaceRecord[]): ObservatoryAgg
     .sort((a, b) => b.avgIntensity - a.avgIntensity)
     .slice(0, 6);
 
+  const emotionCategoryTotals = EMOTION_CATEGORIES.map((meta) => {
+    const totalWeight = places.reduce(
+      (sum, p) => sum + (p.emotionWeights[meta.id] ?? 0),
+      0
+    );
+    const placeCount = places.filter(
+      (p) =>
+        p.primaryEmotion === meta.id ||
+        p.secondaryEmotion === meta.id ||
+        (p.emotionWeights[meta.id] ?? 0) >= 65
+    ).length;
+
+    return {
+      emotion: meta.id,
+      intensity: Math.round(totalWeight / count),
+      placeCount,
+      hex: meta.hex,
+      glyph: meta.glyph,
+    };
+  });
+
   const categoryAverages = PLACE_CATEGORIES.map((category) => {
     const items = places.filter((p) => p.category === category);
     if (items.length === 0) {
@@ -193,15 +371,15 @@ export function computeObservatorySummary(places: PlaceRecord[]): ObservatoryAgg
     averageNeutralPct: Math.round(neuSum / count),
     averageNegativePct: Math.round(negSum / count),
     topDominantEmotions,
+    emotionCategoryTotals,
     categoryAverages,
   };
 }
 
-/**
- * Future AI/ML pipeline adapter preview:
- * Normalizes UI place telemetry into structured feature vectors for downstream
- * sentiment inference or clustering endpoints.
- */
+export function getPlaceEmotionMeta(emotion: EmotionCategory) {
+  return EMOTION_META_MAP[emotion];
+}
+
 export function buildMlPipelinePayload(place: PlaceRecord) {
   return {
     placeId: place.id,

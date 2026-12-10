@@ -3,9 +3,15 @@ import { WEST_BENGAL_PLACES } from '../data/westBengalPlaces';
 import {
   computeObservatorySummary,
   filterAndSortPlaces,
+  loadStoredContributions,
+  mergeContributionsIntoPlaces,
+  saveContributionToStorage,
+  StoredContribution,
 } from '../services/placeAnalyticsService';
 import {
   ActiveSection,
+  EmotionCategory,
+  ExperienceSubmissionInput,
   PlaceCategory,
   PlaceRecord,
   SortOption,
@@ -15,6 +21,7 @@ export function usePlaceExplorer() {
   const [activeSection, setActiveSection] = useState<ActiveSection>('explore');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<PlaceCategory | 'All'>('All');
+  const [selectedEmotion, setSelectedEmotion] = useState<EmotionCategory | 'All'>('All');
   const [sentimentFilter, setSentimentFilter] = useState<'all' | 'restorative' | 'mixed' | 'tense'>('all');
   const [sortBy, setSortBy] = useState<SortOption>('pei-desc');
   const [selectedDetailPlaceId, setSelectedDetailPlaceId] = useState<string | null>(null);
@@ -23,16 +30,29 @@ export function usePlaceExplorer() {
   );
   const [mapViewMode, setMapViewMode] = useState<'map' | 'list'>('map');
   const [isMethodologyOpen, setIsMethodologyOpen] = useState(false);
+  const [sharePresetPlaceId, setSharePresetPlaceId] = useState<string>(
+    WEST_BENGAL_PLACES[0]?.id ?? ''
+  );
+
+  const [contributions, setContributions] = useState<StoredContribution[]>(() =>
+    loadStoredContributions()
+  );
+
+  const allPlaces = useMemo(
+    () => mergeContributionsIntoPlaces(WEST_BENGAL_PLACES, contributions),
+    [contributions]
+  );
 
   const filteredPlaces = useMemo(
     () =>
-      filterAndSortPlaces(WEST_BENGAL_PLACES, {
+      filterAndSortPlaces(allPlaces, {
         query: searchQuery,
         category: selectedCategory,
+        emotionCategory: selectedEmotion,
         sentimentFilter,
         sortBy,
       }),
-    [searchQuery, selectedCategory, sentimentFilter, sortBy]
+    [allPlaces, searchQuery, selectedCategory, selectedEmotion, sentimentFilter, sortBy]
   );
 
   const observatorySummary = useMemo(
@@ -41,14 +61,14 @@ export function usePlaceExplorer() {
   );
 
   const globalSummary = useMemo(
-    () => computeObservatorySummary(WEST_BENGAL_PLACES),
-    []
+    () => computeObservatorySummary(allPlaces),
+    [allPlaces]
   );
 
   const detailPlace: PlaceRecord | null = useMemo(() => {
     if (!selectedDetailPlaceId) return null;
-    return WEST_BENGAL_PLACES.find((p) => p.id === selectedDetailPlaceId) ?? null;
-  }, [selectedDetailPlaceId]);
+    return allPlaces.find((p) => p.id === selectedDetailPlaceId) ?? null;
+  }, [allPlaces, selectedDetailPlaceId]);
 
   const openPlaceDetail = useCallback((placeId: string) => {
     setSelectedDetailPlaceId(placeId);
@@ -65,15 +85,32 @@ export function usePlaceExplorer() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const openShareForPlace = useCallback((placeId?: string) => {
+    if (placeId) {
+      setSharePresetPlaceId(placeId);
+    }
+    setSelectedDetailPlaceId(null);
+    setActiveSection('share');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const submitExperience = useCallback((input: ExperienceSubmissionInput) => {
+    const saved = saveContributionToStorage(input);
+    setContributions((prev) => [saved, ...prev]);
+    setMapActivePlaceId(input.placeId);
+    return saved;
+  }, []);
+
   const resetFilters = useCallback(() => {
     setSearchQuery('');
     setSelectedCategory('All');
+    setSelectedEmotion('All');
     setSentimentFilter('all');
     setSortBy('pei-desc');
   }, []);
 
   return {
-    allPlaces: WEST_BENGAL_PLACES,
+    allPlaces,
     filteredPlaces,
     observatorySummary,
     globalSummary,
@@ -82,6 +119,8 @@ export function usePlaceExplorer() {
     setSearchQuery,
     selectedCategory,
     setSelectedCategory,
+    selectedEmotion,
+    setSelectedEmotion,
     sentimentFilter,
     setSentimentFilter,
     sortBy,
@@ -94,6 +133,9 @@ export function usePlaceExplorer() {
     mapViewMode,
     setMapViewMode,
     navigateToSection,
+    openShareForPlace,
+    sharePresetPlaceId,
+    submitExperience,
     resetFilters,
     isMethodologyOpen,
     setIsMethodologyOpen,

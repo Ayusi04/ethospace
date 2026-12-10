@@ -1,5 +1,6 @@
 import { Compass } from 'lucide-react';
 import {
+  EmotionCategory,
   ObservatoryAggregateSummary,
   PlaceCategory,
   PlaceRecord,
@@ -17,12 +18,16 @@ interface ExplorePlacesSectionProps {
   onSearchChange: (value: string) => void;
   selectedCategory: PlaceCategory | 'All';
   onCategoryChange: (category: PlaceCategory | 'All') => void;
+  selectedEmotion: EmotionCategory | 'All';
+  onEmotionChange: (emotion: EmotionCategory | 'All') => void;
   sentimentFilter: 'all' | 'restorative' | 'mixed' | 'tense';
   onSentimentFilterChange: (tier: 'all' | 'restorative' | 'mixed' | 'tense') => void;
   sortBy: SortOption;
   onSortChange: (sort: SortOption) => void;
   onResetFilters: () => void;
   onSelectPlace: (placeId: string) => void;
+  onShareForPlace: (placeId: string) => void;
+  onLocateOnMap: (placeId: string) => void;
 }
 
 export function ExplorePlacesSection({
@@ -33,25 +38,35 @@ export function ExplorePlacesSection({
   onSearchChange,
   selectedCategory,
   onCategoryChange,
+  selectedEmotion,
+  onEmotionChange,
   sentimentFilter,
   onSentimentFilterChange,
   sortBy,
   onSortChange,
   onResetFilters,
   onSelectPlace,
+  onShareForPlace,
+  onLocateOnMap,
 }: ExplorePlacesSectionProps) {
   return (
-    <section className="mx-auto max-w-[1320px] px-4 py-8 sm:px-6 lg:px-8">
+    <section
+      id="explore-atlas"
+      className="mx-auto max-w-[1360px] px-4 py-10 sm:px-6 lg:px-8"
+    >
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="font-display text-2xl font-semibold text-slate-50">
+          <p className="text-xs font-medium tracking-widest text-[#B8B2D8] uppercase">
+            Emotional Atlas Directory
+          </p>
+          <h2 className="mt-1 font-display text-2xl font-semibold text-[#F5EFE6] sm:text-3xl">
             Explore Places
           </h2>
-          <p className="mt-1 text-sm text-slate-400">
-            Compare how public spaces across West Bengal feel across emotional tone,
-            accessibility, and built infrastructure.
-          </p>
         </div>
+        <p className="text-sm text-[#B8B2D8] max-w-md">
+          Search across West Bengal landmarks by emotion, city, or place type to uncover
+          how built environments shape human feeling.
+        </p>
       </div>
 
       <SearchAndFilterBar
@@ -59,6 +74,8 @@ export function ExplorePlacesSection({
         onSearchChange={onSearchChange}
         selectedCategory={selectedCategory}
         onCategoryChange={onCategoryChange}
+        selectedEmotion={selectedEmotion}
+        onEmotionChange={onEmotionChange}
         sentimentFilter={sentimentFilter}
         onSentimentFilterChange={onSentimentFilterChange}
         sortBy={sortBy}
@@ -69,19 +86,19 @@ export function ExplorePlacesSection({
       />
 
       {places.length === 0 ? (
-        <div className="mt-8 flex flex-col items-center justify-center rounded-2xl border border-slate-800/90 bg-[#0D121D] px-6 py-16 text-center">
-          <Compass className="h-9 w-9 text-slate-500" aria-hidden="true" />
-          <h3 className="mt-3 font-display text-lg font-medium text-slate-100">
+        <div className="mt-8 flex flex-col items-center justify-center border border-[#F5EFE6]/12 bg-[#10172B] px-6 py-16 text-center">
+          <Compass className="h-9 w-9 text-[#B8B2D8]" aria-hidden="true" />
+          <h3 className="mt-3 font-display text-lg font-medium text-[#F5EFE6]">
             No matching places found
           </h3>
-          <p className="mt-1 max-w-md text-sm text-slate-400">
-            Try searching another West Bengal city or landmark, or reset the active
-            category and emotional filters.
+          <p className="mt-1 max-w-md text-sm text-[#B8B2D8]">
+            Try searching another city or landmark, or clear the active emotional and
+            category filters.
           </p>
           <button
             type="button"
             onClick={onResetFilters}
-            className="mt-5 rounded-lg bg-sky-500 px-4 py-2 text-sm font-medium text-slate-950 hover:bg-sky-400 transition-colors"
+            className="mt-5 rounded-md bg-[#5CE1E6] px-4 py-2 text-sm font-semibold text-[#090D1A] hover:bg-[#7ce9ed] transition-colors"
           >
             Reset all filters
           </button>
@@ -94,6 +111,7 @@ export function ExplorePlacesSection({
               place={place}
               index={idx}
               onViewExperience={onSelectPlace}
+              onShareForPlace={onShareForPlace}
             />
           ))}
         </div>
@@ -102,7 +120,10 @@ export function ExplorePlacesSection({
       <EmotionalIntelligencePanel
         places={places}
         summary={summary}
+        activeEmotion={selectedEmotion}
+        onSelectEmotion={onEmotionChange}
         onSelectPlace={onSelectPlace}
+        onLocateOnMap={onLocateOnMap}
       />
     </section>
   );

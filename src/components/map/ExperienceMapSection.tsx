@@ -3,69 +3,91 @@ import {
   Accessibility,
   ArrowUpRight,
   Building2,
+  Feather,
   List,
   Map as MapIcon,
   MapPin,
+  Search,
   X,
 } from 'lucide-react';
-import { PLACE_CATEGORIES } from '../../data/westBengalPlaces';
-import { getSentimentProfile } from '../../services/placeAnalyticsService';
-import { PlaceCategory, PlaceRecord } from '../../types/place';
+import { EMOTION_CATEGORIES, PLACE_CATEGORIES } from '../../data/westBengalPlaces';
+import {
+  getObservationBadgeStyle,
+  getPlaceEmotionMeta,
+  getSentimentProfile,
+} from '../../services/placeAnalyticsService';
+import { EmotionCategory, PlaceCategory, PlaceRecord } from '../../types/place';
 import { formatCoordinates, formatCount, formatRating } from '../../utils/formatters';
 import { LeafletExperienceMap } from './LeafletExperienceMap';
 
 interface ExperienceMapSectionProps {
   places: PlaceRecord[];
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
   selectedCategory: PlaceCategory | 'All';
   onCategoryChange: (category: PlaceCategory | 'All') => void;
+  selectedEmotion: EmotionCategory | 'All';
+  onEmotionChange: (emotion: EmotionCategory | 'All') => void;
   activePlaceId: string | null;
   onSelectPlaceOnMap: (placeId: string) => void;
   mapViewMode: 'map' | 'list';
   onViewModeChange: (mode: 'map' | 'list') => void;
   onOpenDetail: (placeId: string) => void;
+  onShareForPlace: (placeId: string) => void;
 }
 
 export function ExperienceMapSection({
   places,
+  searchQuery,
+  onSearchChange,
   selectedCategory,
   onCategoryChange,
+  selectedEmotion,
+  onEmotionChange,
   activePlaceId,
   onSelectPlaceOnMap,
   mapViewMode,
   onViewModeChange,
   onOpenDetail,
+  onShareForPlace,
 }: ExperienceMapSectionProps) {
   const activePlace = places.find((p) => p.id === activePlaceId) ?? places[0] ?? null;
   const activeSentiment = activePlace
     ? getSentimentProfile(activePlace.metrics.peiScore)
     : null;
+  const activeEmotionMeta = activePlace
+    ? getPlaceEmotionMeta(activePlace.primaryEmotion)
+    : null;
 
   return (
-    <section className="mx-auto max-w-[1320px] px-4 py-8 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6 lg:px-8">
       {/* Header & Map/List Toggle */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="font-display text-2xl font-semibold text-slate-50">
+          <p className="text-xs font-medium tracking-widest text-[#5CE1E6] uppercase">
+            Interactive Geographical Atlas
+          </p>
+          <h2 className="mt-1 font-display text-2xl font-semibold text-[#F5EFE6] sm:text-3xl">
             Experience Map
           </h2>
-          <p className="mt-1 text-sm text-slate-400">
-            Explore geographic clusters of emotional comfort, vitality, and sensory load
-            across West Bengal using OpenStreetMap.
+          <p className="mt-1 text-sm text-[#B8B2D8]">
+            Click any emotion-coded marker to read how a place feels to people on the
+            ground.
           </p>
         </div>
 
         <div
           role="group"
           aria-label="Toggle map or list view"
-          className="inline-flex items-center gap-1 self-start rounded-xl border border-slate-800 bg-[#0D121D] p-1 shrink-0"
+          className="inline-flex items-center gap-1 self-start rounded-md border border-[#F5EFE6]/15 bg-[#10172B] p-1 shrink-0"
         >
           <button
             type="button"
             onClick={() => onViewModeChange('map')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+            className={`inline-flex items-center gap-1.5 rounded-sm px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
               mapViewMode === 'map'
-                ? 'bg-sky-500 text-slate-950'
-                : 'text-slate-300 hover:text-white'
+                ? 'bg-[#5CE1E6] text-[#090D1A]'
+                : 'text-[#B8B2D8] hover:text-[#F5EFE6]'
             }`}
           >
             <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -74,10 +96,10 @@ export function ExperienceMapSection({
           <button
             type="button"
             onClick={() => onViewModeChange('list')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+            className={`inline-flex items-center gap-1.5 rounded-sm px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
               mapViewMode === 'list'
-                ? 'bg-sky-500 text-slate-950'
-                : 'text-slate-300 hover:text-white'
+                ? 'bg-[#5CE1E6] text-[#090D1A]'
+                : 'text-[#B8B2D8] hover:text-[#F5EFE6]'
             }`}
           >
             <List className="h-3.5 w-3.5" aria-hidden="true" />
@@ -86,71 +108,102 @@ export function ExperienceMapSection({
         </div>
       </div>
 
-      {/* Category Filter Toolbar + Emotional Legend */}
-      <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-slate-800/90 bg-[#0D121D] p-4 lg:flex-row lg:items-center lg:justify-between">
-        <div
-          role="group"
-          aria-label="Filter map locations by category"
-          className="flex flex-wrap items-center gap-1.5"
-        >
-          <button
-            type="button"
-            onClick={() => onCategoryChange('All')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-              selectedCategory === 'All'
-                ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40'
-                : 'border border-slate-800 bg-[#090D16] text-slate-300 hover:border-slate-700 hover:text-white'
-            }`}
+      {/* Map Search + Emotion & Category Filter Toolbar */}
+      <div className="mt-6 space-y-3 border border-[#F5EFE6]/12 bg-[#10172B] p-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative flex-1 max-w-md">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5CE1E6]"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search city, location, or place..."
+              aria-label="Search map locations"
+              className="w-full rounded-md border border-[#F5EFE6]/15 bg-[#090D1A] py-2 pl-10 pr-8 text-xs text-[#F5EFE6] placeholder:text-[#B8B2D8]/60 focus:border-[#5CE1E6] focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => onSearchChange('')}
+                aria-label="Clear map search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#B8B2D8] hover:text-[#F5EFE6]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div
+            role="group"
+            aria-label="Filter map by place category"
+            className="flex flex-wrap items-center gap-1.5"
           >
-            All Categories
-          </button>
-          {PLACE_CATEGORIES.map((category) => (
             <button
-              key={category}
               type="button"
-              onClick={() => onCategoryChange(category)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                selectedCategory === category
-                  ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40'
-                  : 'border border-slate-800 bg-[#090D16] text-slate-300 hover:border-slate-700 hover:text-white'
+              onClick={() => onCategoryChange('All')}
+              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                selectedCategory === 'All'
+                  ? 'bg-[#F5EFE6] text-[#090D1A]'
+                  : 'text-[#B8B2D8] hover:text-[#F5EFE6]'
               }`}
             >
-              {category}
+              All Places
             </button>
-          ))}
+            {PLACE_CATEGORIES.map((category) => (
+              <button
+                key={category}
+                type="button"
+                onClick={() => onCategoryChange(category)}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                  selectedCategory === category
+                    ? 'bg-[#F5EFE6] text-[#090D1A]'
+                    : 'text-[#B8B2D8] hover:text-[#F5EFE6]'
+                }`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Emotional Indicator Legend */}
-        <div
-          aria-label="Emotional marker legend"
-          className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-800 pt-3 text-xs lg:border-t-0 lg:pt-0"
-        >
-          <div className="flex items-center gap-2 text-slate-300">
-            <span
-              className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-teal-400 bg-[#07090E] text-[9px] text-teal-300"
-              aria-hidden="true"
+        {/* 7 Emotional Category Filters & Legend */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F5EFE6]/10 pt-3">
+          <div
+            role="group"
+            aria-label="Filter map markers by emotion"
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            <button
+              type="button"
+              onClick={() => onEmotionChange('All')}
+              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                selectedEmotion === 'All'
+                  ? 'border border-[#5CE1E6]/60 bg-[#5CE1E6]/15 text-[#5CE1E6]'
+                  : 'border border-[#F5EFE6]/10 bg-[#090D1A] text-[#B8B2D8] hover:text-[#F5EFE6]'
+              }`}
             >
-              ●
-            </span>
-            <span>Positive / Restorative (75–100)</span>
-          </div>
-          <div className="flex items-center gap-2 text-slate-300">
-            <span
-              className="inline-flex h-4 w-4 items-center justify-center rounded-[4px] border border-amber-400 bg-[#07090E] text-[9px] text-amber-300"
-              aria-hidden="true"
-            >
-              ◐
-            </span>
-            <span>Mixed / Dynamic (55–74)</span>
-          </div>
-          <div className="flex items-center gap-2 text-slate-300">
-            <span
-              className="inline-flex h-4 w-4 items-center justify-center rounded-[2px] border border-rose-400 bg-[#07090E] text-[9px] text-rose-300"
-              aria-hidden="true"
-            >
-              ▲
-            </span>
-            <span>High Sensory Load (&lt;55)</span>
+              All Emotions
+            </button>
+            {EMOTION_CATEGORIES.map((emo) => (
+              <button
+                key={emo.id}
+                type="button"
+                onClick={() => onEmotionChange(emo.id)}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                  selectedEmotion === emo.id
+                    ? 'border border-[#F5EFE6]/60 bg-[#151E36] text-[#F5EFE6]'
+                    : 'border border-[#F5EFE6]/10 bg-[#090D1A] text-[#B8B2D8] hover:text-[#F5EFE6]'
+                }`}
+              >
+                <span style={{ color: emo.hex }} aria-hidden="true">
+                  {emo.glyph}
+                </span>
+                <span>{emo.label}</span>
+              </button>
+            ))}
           </div>
         </div>
       </div>
@@ -158,7 +211,7 @@ export function ExperienceMapSection({
       {/* Main Content: Interactive Map OR List View */}
       {mapViewMode === 'map' ? (
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="relative lg:col-span-8">
+          <div className="relative lg:col-span-7">
             <LeafletExperienceMap
               places={places}
               activePlaceId={activePlace?.id ?? null}
@@ -166,133 +219,187 @@ export function ExperienceMapSection({
             />
           </div>
 
-          {/* Interactive Location Information Card Panel */}
-          <div className="lg:col-span-4 space-y-4">
+          {/* Rich Experience Panel for Selected Place */}
+          <div className="lg:col-span-5 space-y-4">
             <AnimatePresence mode="wait">
-              {activePlace && activeSentiment ? (
+              {activePlace && activeSentiment && activeEmotionMeta ? (
                 <motion.div
                   key={activePlace.id}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                  className="rounded-2xl border border-slate-800/90 bg-[#0D121D] p-5"
+                  className="border border-[#F5EFE6]/15 bg-[#10172B] p-5 sm:p-6"
+                  style={{
+                    backgroundImage: `radial-gradient(circle at 90% 10%, ${activeEmotionMeta.atmosphereBg}, transparent 55%)`,
+                  }}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-[#B8B2D8]">
                         {activePlace.category} · {activePlace.city}
                       </p>
-                      <h3 className="mt-1 font-display text-lg font-semibold text-slate-50">
+                      <h3 className="mt-1 font-display text-xl font-semibold text-[#F5EFE6]">
                         {activePlace.name}
                       </h3>
-                      <p className="mt-0.5 text-xs text-slate-400">
+                      <p className="mt-0.5 text-xs text-[#B8B2D8]/80">
                         {activePlace.location}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onSelectPlaceOnMap('')}
-                      aria-label="Clear focused marker"
-                      className="rounded-md p-1 text-slate-500 hover:text-slate-200 lg:hidden"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-800 bg-[#07090E] px-4 py-3">
-                    <div>
-                      <p className="text-xs text-slate-400">Emotional Score (PEI)</p>
-                      <p className={`mt-0.5 text-xs font-medium ${activeSentiment.textClass}`}>
-                        {activeSentiment.symbol} {activeSentiment.label}
-                      </p>
-                    </div>
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
                       <span
                         className="font-mono-tabular text-2xl font-semibold"
-                        style={{ color: activeSentiment.accentHex }}
+                        style={{ color: activeEmotionMeta.hex }}
                       >
                         {activePlace.metrics.peiScore}
                       </span>
-                      <span className="ml-1 font-mono-tabular text-xs text-slate-500">
-                        / 100
+                      <p className="font-mono-tabular text-[11px] text-[#B8B2D8]">
+                        PEI / 100
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Emotional Identity */}
+                  <div className="mt-4 border-y border-[#F5EFE6]/10 py-3">
+                    <div className="flex items-center justify-between text-xs mb-1.5">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#F5EFE6]">
+                        <span style={{ color: activeEmotionMeta.hex }} aria-hidden="true">
+                          {activeEmotionMeta.glyph}
+                        </span>
+                        <span>{activePlace.primaryEmotion} Identity</span>
+                      </span>
+                      <span className="font-mono-tabular text-[#B8B2D8]">
+                        {formatCount(activePlace.experienceCount)} experiences
                       </span>
                     </div>
+                    <p className="font-editorial italic text-sm leading-relaxed text-[#F5EFE6]/90">
+                      &ldquo;{activePlace.emotionalIdentity}&rdquo;
+                    </p>
                   </div>
 
-                  <div className="mt-4 space-y-2">
-                    <p className="text-xs font-medium text-slate-400">
-                      Dominant Emotions
-                    </p>
-                    <div className="grid grid-cols-2 gap-2">
-                      {activePlace.emotions.dominantEmotions.slice(0, 4).map((emo) => (
-                        <div
-                          key={emo.label}
-                          className="flex items-center justify-between rounded-lg border border-slate-800/80 bg-[#080B12] px-3 py-1.5 text-xs"
-                        >
-                          <span className="text-slate-200">{emo.label}</span>
-                          <span className="font-mono-tabular text-slate-400">
-                            {emo.intensity}%
+                  {/* Overview + Related Impressions */}
+                  <p className="mt-3.5 text-xs leading-relaxed text-[#B8B2D8]">
+                    {activePlace.overview}
+                  </p>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#F5EFE6]/85">
+                    <span className="text-[#B8B2D8]">Impressions:</span>
+                    {activePlace.relatedImpressions.map((imp, idx) => (
+                      <span key={imp} className="inline-flex items-center gap-2">
+                        {idx > 0 && (
+                          <span aria-hidden="true" className="text-[#F5EFE6]/25">
+                            ·
                           </span>
-                        </div>
-                      ))}
+                        )}
+                        <span>{imp}</span>
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Emotion Distribution Bar */}
+                  <div className="mt-4 space-y-1.5">
+                    <div className="flex h-2 w-full overflow-hidden bg-[#090D1A]">
+                      <div
+                        className="bg-[#5CE1E6]"
+                        style={{ width: `${activePlace.emotions.positive}%` }}
+                      />
+                      <div
+                        className="bg-[#B8B2D8]"
+                        style={{ width: `${activePlace.emotions.neutral}%` }}
+                      />
+                      <div
+                        className="bg-[#FF6B6B]"
+                        style={{ width: `${activePlace.emotions.negative}%` }}
+                      />
+                    </div>
+                    <div className="flex justify-between font-mono-tabular text-[11px] text-[#B8B2D8]">
+                      <span>Positive {activePlace.emotions.positive}%</span>
+                      <span>Neutral {activePlace.emotions.neutral}%</span>
+                      <span>Load {activePlace.emotions.negative}%</span>
                     </div>
                   </div>
 
-                  <p className="mt-4 text-xs leading-relaxed text-slate-300">
-                    {activePlace.emotionalIdentity}
-                  </p>
-
-                  <div className="mt-4 flex items-center justify-between border-t border-slate-800/80 pt-3 text-xs text-slate-400">
-                    <span className="font-mono-tabular">
-                      {formatCoordinates(activePlace.coordinates)}
-                    </span>
-                    <span className="font-mono-tabular">
-                      {formatCount(activePlace.experienceCount)} logs
-                    </span>
+                  {/* Community-Submitted Experiences Preview */}
+                  <div className="mt-4 space-y-2 border-t border-[#F5EFE6]/10 pt-3.5">
+                    <p className="text-xs font-medium text-[#B8B2D8]">
+                      Community Experiences
+                    </p>
+                    <div className="max-h-40 space-y-2 overflow-y-auto pr-1">
+                      {activePlace.observations.slice(0, 3).map((obs) => {
+                        const badge = getObservationBadgeStyle(obs.sentiment);
+                        return (
+                          <div
+                            key={obs.id}
+                            className="border border-[#F5EFE6]/10 bg-[#090D1A]/85 p-3 text-xs space-y-1"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-medium text-[#F5EFE6]">
+                                {obs.visitorProfile}
+                                {obs.emotion ? ` · ${obs.emotion}` : ''}
+                              </span>
+                              <span className={badge.textClass}>
+                                {badge.symbol} {badge.label}
+                              </span>
+                            </div>
+                            <p className="text-[#B8B2D8] leading-relaxed">
+                              &ldquo;{obs.excerpt}&rdquo;
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onOpenDetail(activePlace.id)}
-                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-2.5 text-sm font-medium text-slate-950 hover:bg-sky-400 transition-colors"
-                  >
-                    <span>View Full Experience</span>
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
+                  {/* Actions */}
+                  <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <button
+                      type="button"
+                      onClick={() => onShareForPlace(activePlace.id)}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#F5EFE6]/20 bg-[#090D1A] px-3 py-2.5 text-xs font-medium text-[#F5EFE6] hover:border-[#FF6B6B] hover:text-[#FF6B6B] transition-colors"
+                    >
+                      <Feather className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Add Experience</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenDetail(activePlace.id)}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#5CE1E6] px-3 py-2.5 text-xs font-semibold text-[#090D1A] hover:bg-[#7ae9ed] transition-colors"
+                    >
+                      <span>Open Dossier</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
                 </motion.div>
               ) : (
-                <div className="rounded-2xl border border-slate-800/90 bg-[#0D121D] p-6 text-center text-sm text-slate-400">
-                  No places match this category filter.
+                <div className="border border-[#F5EFE6]/12 bg-[#10172B] p-6 text-center text-sm text-[#B8B2D8]">
+                  No places match the current filters.
                 </div>
               )}
             </AnimatePresence>
 
-            {/* Quick Location Selector Strip */}
-            <div className="rounded-2xl border border-slate-800/90 bg-[#0D121D] p-4">
-              <p className="text-xs font-medium text-slate-400 mb-2.5">
-                Jump to Location ({places.length})
+            {/* Quick Location Jump List */}
+            <div className="border border-[#F5EFE6]/12 bg-[#10172B] p-4">
+              <p className="text-xs font-medium text-[#B8B2D8] mb-2">
+                Atlas Markers ({places.length})
               </p>
-              <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
+              <div className="max-h-36 space-y-1 overflow-y-auto pr-1">
                 {places.map((place) => {
-                  const profile = getSentimentProfile(place.metrics.peiScore);
+                  const meta = getPlaceEmotionMeta(place.primaryEmotion);
                   const selected = activePlace?.id === place.id;
                   return (
                     <button
                       key={place.id}
                       type="button"
                       onClick={() => onSelectPlaceOnMap(place.id)}
-                      className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition-colors ${
+                      className={`flex w-full items-center justify-between rounded-sm px-2.5 py-1.5 text-left text-xs transition-colors ${
                         selected
-                          ? 'bg-sky-500/15 text-sky-200 border border-sky-400/30'
-                          : 'text-slate-300 hover:bg-slate-800/50'
+                          ? 'bg-[#151E36] text-[#F5EFE6] border border-[#5CE1E6]/40'
+                          : 'text-[#B8B2D8] hover:bg-[#090D1A]/60 hover:text-[#F5EFE6]'
                       }`}
                     >
-                      <span className="truncate pr-2 font-medium">{place.name}</span>
-                      <span
-                        className={`font-mono-tabular shrink-0 ${profile.textClass}`}
-                      >
-                        {profile.symbol} {place.metrics.peiScore}
+                      <span className="truncate pr-2">{place.name}</span>
+                      <span className="font-mono-tabular shrink-0" style={{ color: meta.hex }}>
+                        {meta.glyph} {place.primaryEmotion}
                       </span>
                     </button>
                   );
@@ -303,17 +410,17 @@ export function ExperienceMapSection({
         </div>
       ) : (
         /* Spatial List View Toggle */
-        <div className="mt-6 overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0D121D]">
-          <div className="divide-y divide-slate-800/80">
+        <div className="mt-6 overflow-hidden border border-[#F5EFE6]/12 bg-[#10172B]">
+          <div className="divide-y divide-[#F5EFE6]/10">
             {places.map((place) => {
-              const profile = getSentimentProfile(place.metrics.peiScore);
+              const meta = getPlaceEmotionMeta(place.primaryEmotion);
               return (
                 <div
                   key={place.id}
-                  className="flex flex-col gap-4 p-5 transition-colors hover:bg-slate-800/25 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-4 p-5 transition-colors hover:bg-[#151E36]/60 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="space-y-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#B8B2D8]">
                       <span>{place.category}</span>
                       <span aria-hidden="true">·</span>
                       <span>{place.city}</span>
@@ -322,19 +429,19 @@ export function ExperienceMapSection({
                         {formatCoordinates(place.coordinates)}
                       </span>
                     </div>
-                    <h3 className="font-display text-base font-semibold text-slate-100">
+                    <h3 className="font-display text-base font-semibold text-[#F5EFE6]">
                       {place.name}
                     </h3>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
-                      <span className={profile.textClass}>
-                        {profile.symbol} {profile.label}
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#B8B2D8]">
+                      <span style={{ color: meta.hex }}>
+                        {meta.glyph} {place.primaryEmotion}
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <Accessibility className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                        <Accessibility className="h-3.5 w-3.5 text-[#5CE1E6]" aria-hidden="true" />
                         Access {formatRating(place.metrics.accessibilityRating)}/5
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <Building2 className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                        <Building2 className="h-3.5 w-3.5 text-[#5CE1E6]" aria-hidden="true" />
                         Infra {formatRating(place.metrics.infrastructureRating)}/5
                       </span>
                     </div>
@@ -342,10 +449,10 @@ export function ExperienceMapSection({
 
                   <div className="flex items-center gap-3 shrink-0">
                     <div className="text-right pr-2">
-                      <p className="font-mono-tabular text-xl font-semibold text-slate-100">
+                      <p className="font-mono-tabular text-xl font-semibold text-[#F5EFE6]">
                         {place.metrics.peiScore}
                       </p>
-                      <p className="text-[11px] text-slate-400">PEI Score</p>
+                      <p className="text-[11px] text-[#B8B2D8]">PEI Score</p>
                     </div>
                     <button
                       type="button"
@@ -353,15 +460,15 @@ export function ExperienceMapSection({
                         onSelectPlaceOnMap(place.id);
                         onViewModeChange('map');
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#07090E] px-3 py-2 text-xs font-medium text-slate-200 hover:border-sky-400/50 transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#F5EFE6]/20 bg-[#090D1A] px-3 py-2 text-xs font-medium text-[#F5EFE6] hover:border-[#5CE1E6] transition-colors"
                     >
-                      <MapPin className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                      <MapPin className="h-3.5 w-3.5 text-[#5CE1E6]" aria-hidden="true" />
                       <span>Locate</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => onOpenDetail(place.id)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-medium text-slate-950 hover:bg-sky-400 transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-md bg-[#5CE1E6] px-3.5 py-2 text-xs font-semibold text-[#090D1A] hover:bg-[#7ae9ed] transition-colors"
                     >
                       <span>View Experience</span>
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

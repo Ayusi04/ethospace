@@ -1,43 +1,65 @@
+import { motion } from 'framer-motion';
+import { ArrowUpRight, MapPin } from 'lucide-react';
+import { useState } from 'react';
 import {
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
-import { ObservatoryAggregateSummary, PlaceRecord } from '../../types/place';
+import { EMOTION_CATEGORIES } from '../../data/westBengalPlaces';
+import {
+  EmotionCategory,
+  ObservatoryAggregateSummary,
+  PlaceRecord,
+} from '../../types/place';
+import { formatCoordinates } from '../../utils/formatters';
 
 interface EmotionalIntelligencePanelProps {
   places: PlaceRecord[];
   summary: ObservatoryAggregateSummary;
+  activeEmotion: EmotionCategory | 'All';
+  onSelectEmotion: (emotion: EmotionCategory | 'All') => void;
   onSelectPlace: (placeId: string) => void;
+  onLocateOnMap: (placeId: string) => void;
 }
 
 export function EmotionalIntelligencePanel({
   places,
   summary,
+  activeEmotion,
+  onSelectEmotion,
   onSelectPlace,
+  onLocateOnMap,
 }: EmotionalIntelligencePanelProps) {
-  const distributionData = [
-    { name: 'Positive', value: summary.averagePositivePct, color: '#2DD4BF' },
-    { name: 'Neutral', value: summary.averageNeutralPct, color: '#F59E0B' },
-    { name: 'Negative', value: summary.averageNegativePct, color: '#FB7185' },
-  ];
+  const [hoveredEmotion, setHoveredEmotion] = useState<EmotionCategory | null>(null);
+
+  const focusedEmotion: EmotionCategory =
+    hoveredEmotion ??
+    (activeEmotion !== 'All' ? activeEmotion : summary.emotionCategoryTotals[0]?.emotion ?? 'Peaceful');
+
+  const focusedMeta =
+    EMOTION_CATEGORIES.find((e) => e.id === focusedEmotion) ?? EMOTION_CATEGORIES[0];
+
+  const hotspotPlaces = [...places]
+    .sort(
+      (a, b) =>
+        (b.emotionWeights[focusedEmotion] ?? 0) -
+        (a.emotionWeights[focusedEmotion] ?? 0)
+    )
+    .slice(0, 4);
 
   const locationChartData = places.slice(0, 7).map((place) => ({
     id: place.id,
     shortName:
       place.name.length > 18 ? `${place.name.slice(0, 17).trim()}…` : place.name,
-    fullName: place.name,
     Positive: place.emotions.positive,
     Neutral: place.emotions.neutral,
     Negative: place.emotions.negative,
-    pei: place.metrics.peiScore,
   }));
 
   if (places.length === 0) {
@@ -47,109 +69,254 @@ export function EmotionalIntelligencePanel({
   return (
     <section
       id="emotional-patterns"
-      className="mt-12 rounded-2xl border border-slate-800/90 bg-[#0B0F19] p-5 sm:p-7"
+      className="mt-12 border border-[#F5EFE6]/12 bg-[#0D1324] p-5 sm:p-8 transition-colors duration-500"
+      style={{
+        backgroundImage: `radial-gradient(circle at 18% 22%, ${focusedMeta.atmosphereBg}, transparent 52%)`,
+      }}
     >
-      <div className="flex flex-col gap-2 border-b border-slate-800/80 pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-[#F5EFE6]/10 pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-xs font-medium tracking-wider text-sky-400 uppercase">
-            Emotional Intelligence Layer
+          <p className="text-xs font-medium tracking-widest text-[#5CE1E6] uppercase">
+            Emotion Visualization Lab
           </p>
-          <h2 className="mt-1 font-display text-xl font-semibold text-slate-50 sm:text-2xl">
-            Emotional Experience Distribution &amp; Patterns
+          <h2 className="mt-1 font-display text-2xl font-semibold text-[#F5EFE6] sm:text-3xl">
+            How West Bengal Feels
           </h2>
         </div>
-        <p className="text-xs text-slate-400 max-w-md">
-          Aggregated from {summary.totalPlaces} filtered demonstration locations. Click any
-          location bar or dominant pattern to inspect deeper telemetry.
+        <p className="text-xs text-[#B8B2D8] max-w-md leading-relaxed">
+          Click any animated emotion bubble to shift the atmospheric lens, inspect
+          geographical hotspots, and compare sentiment distribution across {summary.totalPlaces}{' '}
+          places.
         </p>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Left: Stacked Distribution Across Places */}
+      {/* Part 1: Animated Emotion Bubbles + Interactive Geographical Hotspots */}
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+        <div className="lg:col-span-7 space-y-4">
+          <div className="flex items-center justify-between text-xs text-[#B8B2D8]">
+            <span>Animated Emotional Resonance Bubbles</span>
+            {activeEmotion !== 'All' && (
+              <button
+                type="button"
+                onClick={() => onSelectEmotion('All')}
+                className="text-[#5CE1E6] hover:underline underline-offset-4"
+              >
+                Show all 7 emotions
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-5 border border-[#F5EFE6]/10 bg-[#090D1A]/85 px-4 py-8 sm:p-8">
+            {summary.emotionCategoryTotals.map((item, idx) => {
+              const isSelected = activeEmotion === item.emotion;
+              const isFocused = focusedEmotion === item.emotion;
+              const bubbleSize = Math.max(82, Math.min(134, 68 + Math.round(item.intensity * 0.68)));
+
+              return (
+                <motion.button
+                  key={item.emotion}
+                  type="button"
+                  onClick={() =>
+                    onSelectEmotion(isSelected ? 'All' : item.emotion)
+                  }
+                  onMouseEnter={() => setHoveredEmotion(item.emotion)}
+                  onMouseLeave={() => setHoveredEmotion(null)}
+                  animate={{
+                    y: [0, idx % 2 === 0 ? -6 : 6, 0],
+                    scale: isSelected ? 1.07 : 1,
+                  }}
+                  transition={{
+                    y: {
+                      duration: 4.2 + idx * 0.45,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    },
+                    scale: { duration: 0.2 },
+                  }}
+                  whileHover={{ scale: 1.09 }}
+                  style={{
+                    width: `${bubbleSize}px`,
+                    height: `${bubbleSize}px`,
+                    borderColor: isFocused ? item.hex : 'rgba(245, 239, 230, 0.2)',
+                    boxShadow: isFocused
+                      ? `0 0 28px ${item.hex}33`
+                      : '0 8px 20px rgba(0,0,0,0.35)',
+                  }}
+                  className="flex flex-col items-center justify-center rounded-full border bg-[#10172B]/90 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6]"
+                >
+                  <span
+                    className="text-base leading-none"
+                    style={{ color: item.hex }}
+                    aria-hidden="true"
+                  >
+                    {item.glyph}
+                  </span>
+                  <span className="mt-1 text-xs font-semibold text-[#F5EFE6]">
+                    {item.emotion}
+                  </span>
+                  <span className="mt-0.5 font-mono-tabular text-[11px] text-[#B8B2D8]">
+                    {item.intensity}%
+                  </span>
+                </motion.button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Interactive Geographical Hotspots for the Focused Emotion */}
+        <div className="lg:col-span-5 space-y-3">
+          <div className="flex items-center justify-between border-b border-[#F5EFE6]/10 pb-2.5">
+            <div>
+              <p className="text-xs text-[#B8B2D8]">Geographical Hotspots for</p>
+              <h3 className="mt-0.5 flex items-center gap-2 font-display text-lg font-semibold text-[#F5EFE6]">
+                <span style={{ color: focusedMeta.hex }} aria-hidden="true">
+                  {focusedMeta.glyph}
+                </span>
+                <span>{focusedMeta.label}</span>
+              </h3>
+            </div>
+            <span className="text-xs text-[#B8B2D8] text-right max-w-[180px]">
+              {focusedMeta.description}
+            </span>
+          </div>
+
+          <div className="divide-y divide-[#F5EFE6]/10 border border-[#F5EFE6]/10 bg-[#090D1A]/85">
+            {hotspotPlaces.map((place) => {
+              const weight = place.emotionWeights[focusedEmotion] ?? 0;
+              return (
+                <div
+                  key={place.id}
+                  className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-[#10172B] transition-colors"
+                >
+                  <div className="min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => onSelectPlace(place.id)}
+                      className="text-left text-sm font-medium text-[#F5EFE6] hover:text-[#5CE1E6] truncate block max-w-full"
+                    >
+                      {place.name}
+                    </button>
+                    <p className="font-mono-tabular text-[11px] text-[#B8B2D8]">
+                      {place.city} · {formatCoordinates(place.coordinates)}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <span
+                      className="font-mono-tabular text-xs font-semibold"
+                      style={{ color: focusedMeta.hex }}
+                    >
+                      {weight}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onLocateOnMap(place.id)}
+                      aria-label={`Locate ${place.name} on map`}
+                      className="rounded-sm border border-[#F5EFE6]/15 p-1.5 text-[#B8B2D8] hover:border-[#5CE1E6] hover:text-[#5CE1E6] transition-colors"
+                    >
+                      <MapPin className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onSelectPlace(place.id)}
+                      aria-label={`Open ${place.name} details`}
+                      className="rounded-sm border border-[#F5EFE6]/15 p-1.5 text-[#B8B2D8] hover:border-[#FF6B6B] hover:text-[#FF6B6B] transition-colors"
+                    >
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Part 2: Dynamic Emotion Distribution Charts */}
+      <div className="mt-10 grid grid-cols-1 gap-8 border-t border-[#F5EFE6]/10 pt-8 lg:grid-cols-12">
         <div className="lg:col-span-7 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-medium text-slate-200">
-              Sentiment Balance by Location (%)
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-medium text-[#F5EFE6]">
+              Sentiment Balance Across Filtered Locations (%)
             </h3>
-            <div className="flex items-center gap-4 text-xs text-slate-400">
+            <div className="flex items-center gap-4 text-xs text-[#B8B2D8]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-teal-400" aria-hidden="true" />
+                <span className="h-2 w-2 rounded-full bg-[#5CE1E6]" aria-hidden="true" />
                 Positive
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-amber-400" aria-hidden="true" />
+                <span className="h-2 w-2 rounded-full bg-[#B8B2D8]" aria-hidden="true" />
                 Neutral
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-rose-400" aria-hidden="true" />
-                Negative
+                <span className="h-2 w-2 rounded-full bg-[#FF6B6B]" aria-hidden="true" />
+                Sensory Load
               </span>
             </div>
           </div>
 
-          <div className="h-72 w-full rounded-xl border border-slate-800/80 bg-[#07090E] p-3">
+          <div className="h-72 w-full border border-[#F5EFE6]/10 bg-[#090D1A]/85 p-3">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={locationChartData}
                 layout="vertical"
                 margin={{ top: 8, right: 16, left: 8, bottom: 8 }}
               >
-                <CartesianGrid
-                  stroke="rgba(148, 163, 184, 0.08)"
-                  horizontal={false}
-                />
+                <CartesianGrid stroke="rgba(184, 178, 216, 0.08)" horizontal={false} />
                 <XAxis
                   type="number"
                   domain={[0, 100]}
-                  tick={{ fill: '#94A3B8', fontSize: 11 }}
-                  axisLine={{ stroke: 'rgba(148, 163, 184, 0.16)' }}
+                  tick={{ fill: '#B8B2D8', fontSize: 11 }}
+                  axisLine={{ stroke: 'rgba(184, 178, 216, 0.16)' }}
                   tickLine={false}
                   unit="%"
                 />
                 <YAxis
                   type="category"
                   dataKey="shortName"
-                  width={138}
-                  tick={{ fill: '#E2E8F0', fontSize: 11 }}
+                  width={136}
+                  tick={{ fill: '#F5EFE6', fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
-                  cursor={{ fill: 'rgba(56, 189, 248, 0.07)' }}
+                  cursor={{ fill: 'rgba(92, 225, 230, 0.08)' }}
                   contentStyle={{
-                    backgroundColor: '#0D121D',
-                    borderColor: 'rgba(148, 163, 184, 0.25)',
-                    borderRadius: '10px',
+                    backgroundColor: '#10172B',
+                    borderColor: 'rgba(245, 239, 230, 0.22)',
+                    borderRadius: '6px',
                     fontSize: '12px',
-                    color: '#F1F5F9',
+                    color: '#F5EFE6',
                   }}
                 />
                 <Bar
                   dataKey="Positive"
                   stackId="emotion"
-                  fill="#2DD4BF"
-                  radius={[0, 0, 0, 0]}
-                  onClick={(entry) => {
-                    if (entry?.id) onSelectPlace(String(entry.id));
+                  fill="#5CE1E6"
+                  onClick={(_data, idx) => {
+                    const item = locationChartData[idx];
+                    if (item) onSelectPlace(item.id);
                   }}
                   className="cursor-pointer"
                 />
                 <Bar
                   dataKey="Neutral"
                   stackId="emotion"
-                  fill="#F59E0B"
-                  onClick={(entry) => {
-                    if (entry?.id) onSelectPlace(String(entry.id));
+                  fill="#B8B2D8"
+                  onClick={(_data, idx) => {
+                    const item = locationChartData[idx];
+                    if (item) onSelectPlace(item.id);
                   }}
                   className="cursor-pointer"
                 />
                 <Bar
                   dataKey="Negative"
                   stackId="emotion"
-                  fill="#FB7185"
-                  radius={[0, 4, 4, 0]}
-                  onClick={(entry) => {
-                    if (entry?.id) onSelectPlace(String(entry.id));
+                  fill="#FF6B6B"
+                  radius={[0, 3, 3, 0]}
+                  onClick={(_data, idx) => {
+                    const item = locationChartData[idx];
+                    if (item) onSelectPlace(item.id);
                   }}
                   className="cursor-pointer"
                 />
@@ -158,86 +325,69 @@ export function EmotionalIntelligencePanel({
           </div>
         </div>
 
-        {/* Right: Aggregate Sentiment Donut + Dominant Emotional Patterns */}
-        <div className="lg:col-span-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-1">
-          <div className="rounded-xl border border-slate-800/80 bg-[#07090E] p-4">
-            <h3 className="text-sm font-medium text-slate-200">
-              Average Emotional Share
-            </h3>
-            <div className="mt-2 flex items-center gap-4">
-              <div className="h-36 w-36 shrink-0">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={distributionData}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={36}
-                      outerRadius={56}
-                      paddingAngle={3}
-                      stroke="none"
-                    >
-                      {distributionData.map((entry) => (
-                        <Cell key={entry.name} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      formatter={(value) => `${value}%`}
-                      contentStyle={{
-                        backgroundColor: '#0D121D',
-                        borderColor: 'rgba(148, 163, 184, 0.25)',
-                        borderRadius: '10px',
-                        fontSize: '12px',
-                        color: '#F1F5F9',
-                      }}
+        <div className="lg:col-span-5 space-y-3">
+          <h3 className="text-sm font-medium text-[#F5EFE6]">
+            7-Emotion Intensity Spectrum
+          </h3>
+          <div className="h-72 w-full border border-[#F5EFE6]/10 bg-[#090D1A]/85 p-3">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={summary.emotionCategoryTotals}
+                margin={{ top: 12, right: 12, left: -16, bottom: 8 }}
+              >
+                <CartesianGrid stroke="rgba(184, 178, 216, 0.08)" vertical={false} />
+                <XAxis
+                  dataKey="emotion"
+                  tick={{ fill: '#F5EFE6', fontSize: 10 }}
+                  axisLine={{ stroke: 'rgba(184, 178, 216, 0.16)' }}
+                  tickLine={false}
+                  interval={0}
+                  angle={-20}
+                  textAnchor="end"
+                  height={48}
+                />
+                <YAxis
+                  domain={[0, 100]}
+                  tick={{ fill: '#B8B2D8', fontSize: 11 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip
+                  formatter={(value) => `${value}% average footprint`}
+                  contentStyle={{
+                    backgroundColor: '#10172B',
+                    borderColor: 'rgba(245, 239, 230, 0.22)',
+                    borderRadius: '6px',
+                    fontSize: '12px',
+                    color: '#F5EFE6',
+                  }}
+                />
+                <Bar
+                  dataKey="intensity"
+                  radius={[4, 4, 0, 0]}
+                  onClick={(_data, idx) => {
+                    const item = summary.emotionCategoryTotals[idx];
+                    if (item) {
+                      const emo = item.emotion as EmotionCategory;
+                      onSelectEmotion(activeEmotion === emo ? 'All' : emo);
+                    }
+                  }}
+                  className="cursor-pointer"
+                >
+                  {summary.emotionCategoryTotals.map((entry) => (
+                    <Cell
+                      key={entry.emotion}
+                      fill={entry.hex}
+                      fillOpacity={
+                        activeEmotion === 'All' || activeEmotion === entry.emotion
+                          ? 0.9
+                          : 0.3
+                      }
                     />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-              <div className="flex-1 space-y-2.5 text-xs">
-                {distributionData.map((item) => (
-                  <div key={item.name} className="flex items-center justify-between">
-                    <span className="flex items-center gap-2 text-slate-300">
-                      <span
-                        className="h-2.5 w-2.5 rounded-full"
-                        style={{ backgroundColor: item.color }}
-                        aria-hidden="true"
-                      />
-                      {item.name}
-                    </span>
-                    <span className="font-mono-tabular font-semibold text-slate-100">
-                      {item.value}%
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-800/80 bg-[#07090E] p-4">
-            <h3 className="text-sm font-medium text-slate-200">
-              Dominant Emotional Patterns
-            </h3>
-            <div className="mt-3 space-y-2.5">
-              {summary.topDominantEmotions.map((emotion) => (
-                <div key={emotion.label} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-200 font-medium">{emotion.label}</span>
-                    <span className="font-mono-tabular text-slate-400">
-                      {emotion.avgIntensity}% intensity · {emotion.count} places
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-                    <div
-                      className="h-full rounded-full bg-sky-400"
-                      style={{ width: `${emotion.avgIntensity}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
           </div>
         </div>
       </div>

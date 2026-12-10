@@ -5,11 +5,30 @@ export type PlaceCategory =
   | 'Public Spaces'
   | 'Markets';
 
+export type EmotionCategory =
+  | 'Peaceful'
+  | 'Energetic'
+  | 'Nostalgic'
+  | 'Lonely'
+  | 'Joyful'
+  | 'Overwhelming'
+  | 'Inspiring';
+
 export type SentimentTier = 'positive' | 'neutral' | 'negative';
 
 export type SortOption = 'pei-desc' | 'pei-asc' | 'experiences-desc' | 'name-asc';
 
-export type ActiveSection = 'explore' | 'map';
+export type ActiveSection = 'explore' | 'map' | 'visualize' | 'share';
+
+export interface EmotionCategoryMeta {
+  id: EmotionCategory;
+  label: EmotionCategory;
+  glyph: string;
+  hex: string;
+  markerClass: string;
+  atmosphereBg: string;
+  description: string;
+}
 
 export interface DominantEmotionSignal {
   label: string;
@@ -46,8 +65,10 @@ export interface CommunityObservation {
   visitorProfile: string;
   context: string;
   sentiment: SentimentTier;
+  emotion?: EmotionCategory;
   excerpt: string;
   timeWindow: string;
+  isUserSubmitted?: boolean;
 }
 
 export interface Coordinates {
@@ -70,6 +91,10 @@ export interface PlaceRecord {
   city: string;
   district: string;
   category: PlaceCategory;
+  primaryEmotion: EmotionCategory;
+  secondaryEmotion: EmotionCategory;
+  emotionWeights: Record<EmotionCategory, number>; // 0-100 relative emotional footprint
+  relatedImpressions: string[];
   coordinates: Coordinates;
   overview: string;
   physicalIdentity: string;
@@ -104,6 +129,13 @@ export interface ObservatoryAggregateSummary {
   averageNeutralPct: number;
   averageNegativePct: number;
   topDominantEmotions: { label: string; count: number; avgIntensity: number }[];
+  emotionCategoryTotals: {
+    emotion: EmotionCategory;
+    intensity: number;
+    placeCount: number;
+    hex: string;
+    glyph: string;
+  }[];
   categoryAverages: {
     category: PlaceCategory;
     count: number;
@@ -112,4 +144,10 @@ export interface ObservatoryAggregateSummary {
     neutral: number;
     negative: number;
   }[];
+}
+
+export interface ExperienceSubmissionInput {
+  placeId: string;
+  emotion: EmotionCategory;
+  reflection: string;
 }

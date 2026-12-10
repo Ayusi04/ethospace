@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import { Maximize2, SunMoon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { getSentimentProfile } from '../../services/placeAnalyticsService';
+import { getPlaceEmotionMeta } from '../../services/placeAnalyticsService';
 import { PlaceRecord } from '../../types/place';
 
 interface LeafletExperienceMapProps {
@@ -21,12 +21,11 @@ export function LeafletExperienceMap({
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const [darkTone, setDarkTone] = useState(true);
 
-  // Initialize Leaflet map once
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
     const map = L.map(containerRef.current, {
-      center: [22.5726, 88.3639], // Kolkata / West Bengal focal center
+      center: [22.5726, 88.3639],
       zoom: 11,
       zoomControl: false,
       scrollWheelZoom: true,
@@ -63,7 +62,6 @@ export function LeafletExperienceMap({
     };
   }, []);
 
-  // Update tile CSS filter class when toggling observatory tone vs natural OSM
   useEffect(() => {
     const tileEl = tileLayerRef.current?.getContainer();
     if (!tileEl) return;
@@ -76,7 +74,6 @@ export function LeafletExperienceMap({
     }
   }, [darkTone]);
 
-  // Render emotional markers whenever places or activePlaceId changes
   useEffect(() => {
     const map = mapRef.current;
     const markersLayer = markersLayerRef.current;
@@ -85,29 +82,29 @@ export function LeafletExperienceMap({
     markersLayer.clearLayers();
 
     places.forEach((place) => {
-      const profile = getSentimentProfile(place.metrics.peiScore);
+      const emotionMeta = getPlaceEmotionMeta(place.primaryEmotion);
       const isActive = place.id === activePlaceId;
 
       const icon = L.divIcon({
         className: 'etho-marker-wrapper',
-        html: `<div class="etho-marker ${profile.markerClass} ${
+        html: `<div class="etho-marker ${emotionMeta.markerClass} ${
           isActive ? 'etho-marker--active' : ''
-        }" aria-label="${place.name}, PEI ${place.metrics.peiScore}">
-          <span class="etho-marker-score">${place.metrics.peiScore}</span>
+        }" aria-label="${place.name}, ${place.primaryEmotion}, PEI ${place.metrics.peiScore}">
+          <span class="etho-marker-score">${emotionMeta.glyph}</span>
         </div>`,
-        iconSize: [34, 34],
-        iconAnchor: [17, 17],
+        iconSize: [38, 38],
+        iconAnchor: [19, 19],
       });
 
       const marker = L.marker([place.coordinates.lat, place.coordinates.lng], {
         icon,
-        title: `${place.name} · PEI ${place.metrics.peiScore}`,
+        title: `${place.name} · ${place.primaryEmotion} (PEI ${place.metrics.peiScore})`,
       });
 
       marker.on('click', () => {
         onSelectMarker(place.id);
         map.flyTo([place.coordinates.lat, place.coordinates.lng], Math.max(map.getZoom(), 13), {
-          duration: 0.6,
+          duration: 0.55,
         });
       });
 
@@ -115,7 +112,6 @@ export function LeafletExperienceMap({
     });
   }, [places, activePlaceId, onSelectMarker]);
 
-  // Center map smoothly if user selects a place externally (e.g. from quick list)
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !activePlaceId) return;
@@ -138,31 +134,30 @@ export function LeafletExperienceMap({
   };
 
   return (
-    <div className="relative h-[520px] sm:h-[580px] w-full overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0B101B]">
+    <div className="relative h-[500px] sm:h-[600px] w-full overflow-hidden border border-[#F5EFE6]/15 bg-[#090D1A]">
       <div
         ref={containerRef}
         className="h-full w-full"
         aria-label="Interactive OpenStreetMap of West Bengal emotional place experiences"
       />
 
-      {/* Map Toolbar Controls */}
       <div className="pointer-events-none absolute left-3 top-3 z-[400] flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={handleFitAll}
-          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-[#0D121D]/95 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-sky-400/50 hover:text-white backdrop-blur-sm transition-colors"
+          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-md border border-[#F5EFE6]/20 bg-[#090D1A]/92 px-3 py-1.5 text-xs font-medium text-[#F5EFE6] hover:border-[#5CE1E6] backdrop-blur-sm transition-colors"
         >
-          <Maximize2 className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
-          <span>Fit West Bengal ({places.length})</span>
+          <Maximize2 className="h-3.5 w-3.5 text-[#5CE1E6]" aria-hidden="true" />
+          <span>Fit Atlas ({places.length})</span>
         </button>
 
         <button
           type="button"
           onClick={() => setDarkTone((prev) => !prev)}
-          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-[#0D121D]/95 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-sky-400/50 hover:text-white backdrop-blur-sm transition-colors"
+          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-md border border-[#F5EFE6]/20 bg-[#090D1A]/92 px-3 py-1.5 text-xs font-medium text-[#F5EFE6] hover:border-[#5CE1E6] backdrop-blur-sm transition-colors"
         >
-          <SunMoon className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
-          <span>{darkTone ? 'Natural OSM Tiles' : 'Observatory Tone'}</span>
+          <SunMoon className="h-3.5 w-3.5 text-[#FF6B6B]" aria-hidden="true" />
+          <span>{darkTone ? 'Natural OSM' : 'Midnight Atlas'}</span>
         </button>
       </div>
     </div>

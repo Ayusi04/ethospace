@@ -1,11 +1,14 @@
 import { AnimatePresence, motion } from 'framer-motion';
+import { EmotionalIntelligencePanel } from './components/charts/EmotionalIntelligencePanel';
 import { LocationDetailView } from './components/detail/LocationDetailView';
 import { ExplorePlacesSection } from './components/explore/ExplorePlacesSection';
 import { ObservatoryHero } from './components/layout/ObservatoryHero';
 import { TopNav } from './components/layout/TopNav';
 import { ExperienceMapSection } from './components/map/ExperienceMapSection';
 import { MethodologyModal } from './components/modals/MethodologyModal';
+import { ShareExperienceSection } from './components/share/ShareExperienceSection';
 import { usePlaceExplorer } from './hooks/usePlaceExplorer';
+import { EmotionCategory } from './types/place';
 
 export function App() {
   const {
@@ -18,6 +21,8 @@ export function App() {
     setSearchQuery,
     selectedCategory,
     setSelectedCategory,
+    selectedEmotion,
+    setSelectedEmotion,
     sentimentFilter,
     setSentimentFilter,
     sortBy,
@@ -30,12 +35,15 @@ export function App() {
     mapViewMode,
     setMapViewMode,
     navigateToSection,
+    openShareForPlace,
+    sharePresetPlaceId,
+    submitExperience,
     resetFilters,
     isMethodologyOpen,
     setIsMethodologyOpen,
   } = usePlaceExplorer();
 
-  const handleScrollToPatterns = () => {
+  const handleExploreEmotions = () => {
     if (detailPlace) {
       closePlaceDetail();
     }
@@ -43,9 +51,14 @@ export function App() {
       navigateToSection('explore');
     }
     window.setTimeout(() => {
-      const target = document.getElementById('emotional-patterns');
+      const target = document.getElementById('explore-atlas');
       target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 120);
+    }, 100);
+  };
+
+  const handleFilterFromHero = (emotion: EmotionCategory) => {
+    setSelectedEmotion(emotion);
+    handleExploreEmotions();
   };
 
   const handleLocateOnMap = (placeId: string) => {
@@ -55,13 +68,13 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#07090E] text-[#F1F5F9]">
+    <div className="min-h-screen flex flex-col bg-[#090D1A] text-[#F5EFE6]">
       <TopNav
         activeSection={activeSection}
         hasActiveDetail={Boolean(detailPlace)}
         onNavigate={navigateToSection}
-        onScrollToPatterns={handleScrollToPatterns}
         onOpenMethodology={() => setIsMethodologyOpen(true)}
+        onOpenShare={() => openShareForPlace()}
       />
 
       <main className="flex-1">
@@ -72,6 +85,7 @@ export function App() {
               place={detailPlace}
               onBack={closePlaceDetail}
               onOpenOnMap={handleLocateOnMap}
+              onShareForPlace={openShareForPlace}
             />
           ) : (
             <motion.div
@@ -81,38 +95,75 @@ export function App() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
             >
-              <ObservatoryHero
-                summary={globalSummary}
-                activeSection={activeSection}
-                onSelectSection={navigateToSection}
-              />
+              {activeSection === 'explore' && (
+                <>
+                  <ObservatoryHero
+                    summary={globalSummary}
+                    places={allPlaces}
+                    onExploreEmotions={handleExploreEmotions}
+                    onShareExperience={() => openShareForPlace()}
+                    onFilterByEmotion={handleFilterFromHero}
+                    onSelectPlace={openPlaceDetail}
+                  />
+                  <ExplorePlacesSection
+                    places={filteredPlaces}
+                    totalCount={allPlaces.length}
+                    summary={observatorySummary}
+                    searchQuery={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    selectedCategory={selectedCategory}
+                    onCategoryChange={setSelectedCategory}
+                    selectedEmotion={selectedEmotion}
+                    onEmotionChange={setSelectedEmotion}
+                    sentimentFilter={sentimentFilter}
+                    onSentimentFilterChange={setSentimentFilter}
+                    sortBy={sortBy}
+                    onSortChange={setSortBy}
+                    onResetFilters={resetFilters}
+                    onSelectPlace={openPlaceDetail}
+                    onShareForPlace={openShareForPlace}
+                    onLocateOnMap={handleLocateOnMap}
+                  />
+                </>
+              )}
 
-              {activeSection === 'explore' ? (
-                <ExplorePlacesSection
+              {activeSection === 'map' && (
+                <ExperienceMapSection
                   places={filteredPlaces}
-                  totalCount={allPlaces.length}
-                  summary={observatorySummary}
                   searchQuery={searchQuery}
                   onSearchChange={setSearchQuery}
                   selectedCategory={selectedCategory}
                   onCategoryChange={setSelectedCategory}
-                  sentimentFilter={sentimentFilter}
-                  onSentimentFilterChange={setSentimentFilter}
-                  sortBy={sortBy}
-                  onSortChange={setSortBy}
-                  onResetFilters={resetFilters}
-                  onSelectPlace={openPlaceDetail}
-                />
-              ) : (
-                <ExperienceMapSection
-                  places={filteredPlaces}
-                  selectedCategory={selectedCategory}
-                  onCategoryChange={setSelectedCategory}
+                  selectedEmotion={selectedEmotion}
+                  onEmotionChange={setSelectedEmotion}
                   activePlaceId={mapActivePlaceId}
                   onSelectPlaceOnMap={setMapActivePlaceId}
                   mapViewMode={mapViewMode}
                   onViewModeChange={setMapViewMode}
                   onOpenDetail={openPlaceDetail}
+                  onShareForPlace={openShareForPlace}
+                />
+              )}
+
+              {activeSection === 'visualize' && (
+                <div className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6 lg:px-8">
+                  <EmotionalIntelligencePanel
+                    places={filteredPlaces}
+                    summary={observatorySummary}
+                    activeEmotion={selectedEmotion}
+                    onSelectEmotion={setSelectedEmotion}
+                    onSelectPlace={openPlaceDetail}
+                    onLocateOnMap={handleLocateOnMap}
+                  />
+                </div>
+              )}
+
+              {activeSection === 'share' && (
+                <ShareExperienceSection
+                  places={allPlaces}
+                  presetPlaceId={sharePresetPlaceId}
+                  onSubmitExperience={submitExperience}
+                  onInspectPlace={openPlaceDetail}
                 />
               )}
             </motion.div>
@@ -120,30 +171,45 @@ export function App() {
         </AnimatePresence>
       </main>
 
-      <footer className="mt-16 border-t border-slate-800/80 bg-[#07090E]">
-        <div className="mx-auto flex max-w-[1320px] flex-col gap-3 px-4 py-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <footer className="mt-16 border-t border-[#F5EFE6]/10 bg-[#090D1A]">
+        <div className="mx-auto flex max-w-[1360px] flex-col gap-3 px-4 py-6 text-xs text-[#B8B2D8] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>
-            ETHOSPACE — Emotion of a Place · Demonstration dataset across West Bengal
+            ETHOSPACE — Every place has a feeling · Demonstration atlas across West
+            Bengal
           </p>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center gap-5">
             <button
               type="button"
               onClick={() => navigateToSection('explore')}
-              className="hover:text-slate-200 transition-colors"
+              className="hover:text-[#F5EFE6] transition-colors"
             >
-              Explore Places
+              Explore
             </button>
             <button
               type="button"
               onClick={() => navigateToSection('map')}
-              className="hover:text-slate-200 transition-colors"
+              className="hover:text-[#F5EFE6] transition-colors"
             >
               Experience Map
             </button>
             <button
               type="button"
+              onClick={() => navigateToSection('visualize')}
+              className="hover:text-[#F5EFE6] transition-colors"
+            >
+              Visualizations
+            </button>
+            <button
+              type="button"
+              onClick={() => openShareForPlace()}
+              className="hover:text-[#FF6B6B] transition-colors"
+            >
+              Share Experience
+            </button>
+            <button
+              type="button"
               onClick={() => setIsMethodologyOpen(true)}
-              className="hover:text-slate-200 transition-colors"
+              className="hover:text-[#F5EFE6] transition-colors"
             >
               Methodology
             </button>
