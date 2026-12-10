@@ -1,6 +1,8 @@
+import { motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { ActiveSection } from '../../types/place';
+import { MagneticButton } from '../motion/MagneticButton';
 
 interface TopNavProps {
   activeSection: ActiveSection;
@@ -9,6 +11,14 @@ interface TopNavProps {
   onOpenMethodology: () => void;
   onOpenShare: () => void;
 }
+
+const NAV_ITEMS: { id: ActiveSection; label: string }[] = [
+  { id: 'explore', label: 'Explore' },
+  { id: 'viberadar', label: 'VibeRadar' },
+  { id: 'hidden-corners', label: 'Hidden Corners' },
+  { id: 'map', label: 'Experience Map' },
+  { id: 'visualize', label: 'Visualizations' },
+];
 
 export function TopNav({
   activeSection,
@@ -31,102 +41,53 @@ export function TopNav({
         <button
           type="button"
           onClick={() => handleNav('explore')}
+          data-cursor="Home"
           className="font-display flex items-center gap-2.5 text-lg font-semibold tracking-tight text-[#F5EFE6] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6] rounded-sm"
         >
-          <svg
+          <motion.svg
+            whileHover={{ rotate: 45 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             aria-hidden="true"
             viewBox="0 0 24 24"
-            className="h-5 w-5 text-[#5CE1E6] shrink-0"
+            className="h-5 w-5 text-[#FF6B6B] shrink-0"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.6"
           >
-            <circle cx="12" cy="12" r="8.5" className="opacity-50" />
-            <circle cx="12" cy="12" r="3" className="text-[#FF6B6B]" stroke="currentColor" />
+            <circle cx="12" cy="12" r="8.5" className="opacity-55" />
+            <circle cx="12" cy="12" r="3" className="text-[#5CE1E6]" stroke="currentColor" />
             <path d="M12 1.5v3.5M12 19v3.5M1.5 12H5M19 12h3.5" strokeLinecap="round" />
-          </svg>
+          </motion.svg>
           <span>ETHOSPACE</span>
         </button>
 
-        {/* Zone 2: Concise single-line navigation links */}
+        {/* Zone 2: Concise single-line animated navigation links */}
         <nav
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-5 lg:gap-7"
         >
-          <button
-            type="button"
-            onClick={() => handleNav('explore')}
-            className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6] ${
-              activeSection === 'explore' && !hasActiveDetail
-                ? 'text-[#5CE1E6]'
-                : 'text-[#B8B2D8] hover:text-[#F5EFE6]'
-            }`}
-          >
-            Explore
-            {activeSection === 'explore' && !hasActiveDetail && (
-              <span className="absolute inset-x-0 -bottom-[15px] h-0.5 bg-[#5CE1E6]" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleNav('viberadar')}
-            className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6] ${
-              activeSection === 'viberadar' && !hasActiveDetail
-                ? 'text-[#5CE1E6]'
-                : 'text-[#B8B2D8] hover:text-[#F5EFE6]'
-            }`}
-          >
-            VibeRadar
-            {activeSection === 'viberadar' && !hasActiveDetail && (
-              <span className="absolute inset-x-0 -bottom-[15px] h-0.5 bg-[#5CE1E6]" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleNav('hidden-corners')}
-            className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6] ${
-              activeSection === 'hidden-corners' && !hasActiveDetail
-                ? 'text-[#5CE1E6]'
-                : 'text-[#B8B2D8] hover:text-[#F5EFE6]'
-            }`}
-          >
-            Hidden Corners
-            {activeSection === 'hidden-corners' && !hasActiveDetail && (
-              <span className="absolute inset-x-0 -bottom-[15px] h-0.5 bg-[#5CE1E6]" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleNav('map')}
-            className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6] ${
-              activeSection === 'map' && !hasActiveDetail
-                ? 'text-[#5CE1E6]'
-                : 'text-[#B8B2D8] hover:text-[#F5EFE6]'
-            }`}
-          >
-            Experience Map
-            {activeSection === 'map' && !hasActiveDetail && (
-              <span className="absolute inset-x-0 -bottom-[15px] h-0.5 bg-[#5CE1E6]" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleNav('visualize')}
-            className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6] ${
-              activeSection === 'visualize' && !hasActiveDetail
-                ? 'text-[#5CE1E6]'
-                : 'text-[#B8B2D8] hover:text-[#F5EFE6]'
-            }`}
-          >
-            Visualizations
-            {activeSection === 'visualize' && !hasActiveDetail && (
-              <span className="absolute inset-x-0 -bottom-[15px] h-0.5 bg-[#5CE1E6]" />
-            )}
-          </button>
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeSection === item.id && !hasActiveDetail;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleNav(item.id)}
+                className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6] ${
+                  isActive ? 'text-[#5CE1E6]' : 'text-[#B8B2D8] hover:text-[#F5EFE6]'
+                }`}
+              >
+                {item.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-ink"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    className="absolute inset-x-0 -bottom-[15px] h-0.5 bg-[#5CE1E6]"
+                  />
+                )}
+              </button>
+            );
+          })}
 
           <button
             type="button"
@@ -137,14 +98,14 @@ export function TopNav({
           </button>
         </nav>
 
-        {/* Zone 3: 1 Primary CTA + Compact mobile menu toggle */}
+        {/* Zone 3: 1 Magnetic Primary CTA + Compact mobile menu toggle */}
         <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
+          <MagneticButton
             onClick={() => {
               setMobileMenuOpen(false);
               onOpenShare();
             }}
+            cursorLabel="Share"
             className={`rounded-md px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6] ${
               activeSection === 'share'
                 ? 'bg-[#5CE1E6] text-[#090D1A]'
@@ -152,7 +113,7 @@ export function TopNav({
             }`}
           >
             Share Experience
-          </button>
+          </MagneticButton>
 
           <button
             type="button"

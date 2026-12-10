@@ -1,5 +1,11 @@
-import { motion } from 'framer-motion';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from 'framer-motion';
 import { ArrowUpRight, Bookmark, Clock, MapPin } from 'lucide-react';
+import { MouseEvent, useRef } from 'react';
 import { HiddenCornerPlace } from '../../types/hiddenCorners';
 
 interface HiddenCornerCardProps {
@@ -21,30 +27,67 @@ export function HiddenCornerCard({
   onOpenDetail,
   onLocateOnMap,
 }: HiddenCornerCardProps) {
+  const prefersReduced = useReducedMotion();
+  const cardRef = useRef<HTMLElement | null>(null);
   const isVerified = place.listingSource === 'osm-verified';
   const coverPhoto = place.photos[0];
 
+  const rawRotateX = useMotionValue(0);
+  const rawRotateY = useMotionValue(0);
+  const rotateX = useSpring(rawRotateX, { stiffness: 220, damping: 22 });
+  const rotateY = useSpring(rawRotateY, { stiffness: 220, damping: 22 });
+
+  const handleMouseMove = (e: MouseEvent<HTMLElement>) => {
+    if (prefersReduced || !cardRef.current) return;
+    if (typeof window !== 'undefined' && !window.matchMedia('(pointer: fine)').matches) {
+      return;
+    }
+    const rect = cardRef.current.getBoundingClientRect();
+    const xPct = (e.clientX - rect.left) / rect.width - 0.5;
+    const yPct = (e.clientY - rect.top) / rect.height - 0.5;
+    rawRotateX.set(-yPct * 8);
+    rawRotateY.set(xPct * 8);
+  };
+
+  const handleMouseLeave = () => {
+    rawRotateX.set(0);
+    rawRotateY.set(0);
+  };
+
   return (
     <motion.article
-      initial={{ opacity: 0, y: 12 }}
+      ref={cardRef}
+      layout={!prefersReduced}
+      initial={prefersReduced ? undefined : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
-        duration: 0.25,
-        delay: Math.min(index * 0.04, 0.2),
+        duration: 0.28,
+        delay: Math.min(index * 0.04, 0.22),
         ease: [0.16, 1, 0.3, 1],
       }}
-      whileHover={{ y: -3 }}
-      className="group flex flex-col justify-between border border-[#F5EFE6]/12 bg-[#10172B] overflow-hidden transition-colors hover:border-[#5CE1E6]/45"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      data-cursor="Tilt"
+      style={
+        prefersReduced
+          ? undefined
+          : {
+              transformPerspective: 950,
+              rotateX,
+              rotateY,
+            }
+      }
+      className="group flex flex-col justify-between border border-[#F5EFE6]/14 bg-[#10172B] overflow-hidden transition-colors hover:border-[#5CE1E6]/50"
     >
       <div>
-        {/* Editorial Photo or Architectural Fallback */}
+        {/* Editorial Photo with Reveal Scale */}
         <div className="relative h-48 w-full overflow-hidden bg-[#090D1A]">
           {coverPhoto ? (
             <img
               src={coverPhoto}
               alt={`${place.name} in ${place.neighbourhood}, ${place.city}`}
               referrerPolicy="no-referrer"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
             />
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#10172B] to-[#090D1A] p-4 text-center">
@@ -60,15 +103,19 @@ export function HiddenCornerCard({
             </div>
           )}
 
-          <div className="absolute inset-0 bg-gradient-to-t from-[#090D1A]/80 via-transparent to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#090D1A]/85 via-transparent to-transparent pointer-events-none" />
 
           {/* Save to My Hidden Places Button */}
           <button
             type="button"
             onClick={() => onToggleSave(place.id)}
-            aria-label={isSaved ? `Remove ${place.name} from My Hidden Places` : `Save ${place.name} to My Hidden Places`}
+            aria-label={
+              isSaved
+                ? `Remove ${place.name} from My Hidden Places`
+                : `Save ${place.name} to My Hidden Places`
+            }
             aria-pressed={isSaved}
-            className={`absolute right-3 top-3 rounded-md border p-2 backdrop-blur-sm transition-colors ${
+            className={`absolute right-3 top-3 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-md border p-2 backdrop-blur-sm transition-colors ${
               isSaved
                 ? 'border-[#FF6B6B] bg-[#FF6B6B] text-[#090D1A]'
                 : 'border-[#F5EFE6]/25 bg-[#090D1A]/75 text-[#F5EFE6] hover:border-[#5CE1E6]'
@@ -86,7 +133,7 @@ export function HiddenCornerCard({
                 isVerified ? 'text-[#5CE1E6] font-medium' : 'text-[#F2C57C] font-medium'
               }
             >
-              {isVerified ? '● Verified OSM' : '◇ Community'}
+              {isVerified ? 'Verified OSM' : 'Community'}
             </span>
           </div>
         </div>
@@ -104,7 +151,6 @@ export function HiddenCornerCard({
             &ldquo;{place.personality}&rdquo;
           </p>
 
-          {/* Clean unboxed category & matched traits */}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#B8B2D8]">
             {place.categories.map((cat, idx) => (
               <span key={cat} className="inline-flex items-center gap-1.5">
@@ -131,9 +177,7 @@ export function HiddenCornerCard({
                 {place.openingHours ? place.openingHours : 'Hours not listed in OSM'}
               </span>
             </span>
-            <span className="font-mono-tabular text-[11px]">
-              {place.noiseLevel}
-            </span>
+            <span className="font-mono-tabular text-[11px]">{place.noiseLevel}</span>
           </div>
         </div>
       </div>

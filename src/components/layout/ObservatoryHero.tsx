@@ -1,6 +1,18 @@
-import { motion, useScroll, useTransform } from 'framer-motion';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import { ArrowDownRight, Compass, Feather } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { MouseEvent, useRef, useState } from 'react';
+import afterHoursPhoto from '../../assets/images/corner_after_hours_tea_window_1796910111280.jpg';
+import greenCourtyardPhoto from '../../assets/images/corner_green_courtyard_cafe_1796910108521.jpg';
+import artGalleryPhoto from '../../assets/images/viberadar_art_gallery_1796910956092.jpg';
+import botanicalGardenPhoto from '../../assets/images/viberadar_botanical_garden_1796910954960.jpg';
+import indieBookstorePhoto from '../../assets/images/viberadar_indie_bookstore_1796910955365.jpg';
 import { EMOTION_CATEGORIES } from '../../data/westBengalPlaces';
 import {
   EmotionCategory,
@@ -8,6 +20,7 @@ import {
   PlaceRecord,
 } from '../../types/place';
 import { formatCoordinates, formatCount } from '../../utils/formatters';
+import { MagneticButton } from '../motion/MagneticButton';
 
 interface ObservatoryHeroProps {
   summary: ObservatoryAggregateSummary;
@@ -18,12 +31,61 @@ interface ObservatoryHeroProps {
   onSelectPlace: (placeId: string) => void;
 }
 
-const FLOATING_COORDS = [
-  { label: '22.5448° N', x: '8%', y: '18%', delay: 0 },
-  { label: '88.3636° E', x: '82%', y: '22%', delay: 0.4 },
-  { label: '23.6788° N', x: '76%', y: '74%', delay: 0.8 },
-  { label: '27.0439° N', x: '12%', y: '78%', delay: 1.1 },
+interface FloatingPhotoItem {
+  id: string;
+  src: string;
+  alt: string;
+  caption: string;
+  emotion: EmotionCategory;
+  rotate: number;
+  depth: number;
+  positionClass: string;
+}
+
+const FLOATING_GALLERY: FloatingPhotoItem[] = [
+  {
+    id: 'garden',
+    src: botanicalGardenPhoto,
+    alt: 'Shaded botanical conservatory pathway at dusk',
+    caption: 'Quiet canopies · Peaceful',
+    emotion: 'Peaceful',
+    rotate: -4.5,
+    depth: 22,
+    positionClass: 'lg:top-2 lg:left-2 lg:w-52 lg:z-20',
+  },
+  {
+    id: 'bookstore',
+    src: indieBookstorePhoto,
+    alt: 'Misted window inside an independent neighbourhood bookstore',
+    caption: 'Rainlit stacks · Nostalgic',
+    emotion: 'Nostalgic',
+    rotate: 3.5,
+    depth: -18,
+    positionClass: 'lg:top-10 lg:right-2 lg:w-56 lg:z-10',
+  },
+  {
+    id: 'gallery',
+    src: artGalleryPhoto,
+    alt: 'Warmly lit plaster walls in an intimate art studio gallery',
+    caption: 'Studio stillness · Inspiring',
+    emotion: 'Inspiring',
+    rotate: 2.2,
+    depth: 15,
+    positionClass: 'lg:bottom-2 lg:left-10 lg:w-48 lg:z-30',
+  },
+  {
+    id: 'twilight',
+    src: afterHoursPhoto,
+    alt: 'Evening lamp reflection at a quiet tea window',
+    caption: 'Amber twilight · Joyful',
+    emotion: 'Joyful',
+    rotate: -2.8,
+    depth: -24,
+    positionClass: 'lg:bottom-6 lg:right-8 lg:w-48 lg:z-20',
+  },
 ];
+
+const HERO_WORDS = ['Every', 'place', 'leaves', 'an', 'emotional', 'echo.'];
 
 export function ObservatoryHero({
   summary,
@@ -33,13 +95,18 @@ export function ObservatoryHero({
   onFilterByEmotion,
   onSelectPlace,
 }: ObservatoryHeroProps) {
+  const prefersReduced = useReducedMotion();
   const heroRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const contourY = useTransform(scrollYProgress, [0, 1], [0, 56]);
-  const particleY = useTransform(scrollYProgress, [0, 1], [0, -32]);
+  const illustrationY = useTransform(scrollYProgress, [0, 1], [0, 48]);
+
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const smoothX = useSpring(mouseX, { stiffness: 120, damping: 20 });
+  const smoothY = useSpring(mouseY, { stiffness: 120, damping: 20 });
 
   const [spotlightEmotion, setSpotlightEmotion] = useState<EmotionCategory>('Peaceful');
   const spotlightMeta =
@@ -50,201 +117,199 @@ export function ObservatoryHero({
     places.find((p) => p.secondaryEmotion === spotlightEmotion) ??
     places[0];
 
+  const handlePointerMove = (e: MouseEvent<HTMLElement>) => {
+    if (prefersReduced || !heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    const normX = (e.clientX - rect.left) / rect.width - 0.5;
+    const normY = (e.clientY - rect.top) / rect.height - 0.5;
+    mouseX.set(normX);
+    mouseY.set(normY);
+  };
+
+  const handlePointerLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
   return (
     <section
       ref={heroRef}
-      className="relative overflow-hidden border-b border-[#F5EFE6]/10 bg-[#090D1A] atlas-grid"
+      onMouseMove={handlePointerMove}
+      onMouseLeave={handlePointerLeave}
+      className="relative overflow-hidden border-b border-[#F5EFE6]/10 bg-[#090D1A] editorial-grain"
     >
-      {/* Atmospheric Geographical SVG Contours + Subtle Parallax */}
+      {/* Floating Decorative Botanical & Celestial Illustrations */}
       <motion.div
-        style={{ y: contourY }}
+        style={prefersReduced ? undefined : { y: illustrationY }}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-55"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
       >
+        {/* Organic flowing ink ribbons */}
         <svg
           viewBox="0 0 1440 760"
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover opacity-55"
           preserveAspectRatio="xMidYMid slice"
           fill="none"
         >
-          <defs>
-            <radialGradient id="etho-aurora-cyan" cx="25%" cy="30%" r="48%">
-              <stop offset="0%" stopColor="#5CE1E6" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#090D1A" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="etho-aurora-coral" cx="80%" cy="62%" r="46%">
-              <stop offset="0%" stopColor="#FF6B6B" stopOpacity="0.14" />
-              <stop offset="100%" stopColor="#090D1A" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="etho-aurora-lavender" cx="55%" cy="20%" r="42%">
-              <stop offset="0%" stopColor="#B8B2D8" stopOpacity="0.14" />
-              <stop offset="100%" stopColor="#090D1A" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <rect width="1440" height="760" fill="url(#etho-aurora-cyan)" />
-          <rect width="1440" height="760" fill="url(#etho-aurora-coral)" />
-          <rect width="1440" height="760" fill="url(#etho-aurora-lavender)" />
-
-          {/* Topographic contour paths */}
           <path
-            d="M-80 490 C 180 380, 420 580, 740 440 C 1020 320, 1220 470, 1520 350"
+            d="M-80 510 C 200 370, 470 590, 770 430 C 1060 280, 1250 470, 1520 320"
             stroke="#B8B2D8"
-            strokeOpacity="0.18"
+            strokeOpacity="0.16"
             strokeWidth="1.2"
           />
           <path
-            d="M-60 540 C 210 430, 460 630, 780 485 C 1060 360, 1260 520, 1520 400"
-            stroke="#5CE1E6"
+            d="M40 160 C 310 260, 560 70, 890 210 C 1150 320, 1340 160, 1500 120"
+            stroke="#FF6B6B"
             strokeOpacity="0.14"
             strokeWidth="1"
-            strokeDasharray="6 6"
+            strokeDasharray="5 7"
           />
-          <path
-            d="M-40 240 C 260 150, 510 310, 820 200 C 1100 100, 1290 240, 1500 150"
-            stroke="#F5EFE6"
-            strokeOpacity="0.09"
-            strokeWidth="1"
-          />
-          <circle
-            cx="1050"
-            cy="270"
-            r="220"
-            stroke="#B8B2D8"
-            strokeOpacity="0.12"
-            strokeWidth="1"
-            strokeDasharray="3 7"
-          />
-          <circle
-            cx="1050"
-            cy="270"
-            r="145"
-            stroke="#5CE1E6"
-            strokeOpacity="0.16"
-            strokeWidth="1"
-          />
+          {/* Decorative botanical sprig silhouette */}
+          <g transform="translate(80, 520)" opacity="0.22" stroke="#6EE7B7" strokeWidth="1.2">
+            <path d="M0 110 C 15 65, 42 32, 74 0" />
+            <path d="M22 76 C 2 62, 0 42, 24 44 C 36 45, 34 66, 22 76 Z" />
+            <path d="M44 48 C 66 44, 78 24, 54 18 C 42 15, 34 36, 44 48 Z" />
+          </g>
         </svg>
       </motion.div>
 
-      {/* Floating Atmospheric Coordinate Markers */}
-      <motion.div
-        style={{ y: particleY }}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 hidden md:block"
-      >
-        {FLOATING_COORDS.map((node) => (
-          <motion.div
-            key={node.label}
-            initial={{ opacity: 0 }}
-            animate={{
-              opacity: [0.32, 0.72, 0.32],
-              y: [0, -8, 0],
-            }}
-            transition={{
-              duration: 5.5,
-              repeat: Infinity,
-              delay: node.delay,
-              ease: 'easeInOut',
-            }}
-            style={{ left: node.x, top: node.y }}
-            className="absolute flex items-center gap-2 font-mono-tabular text-[11px] text-[#B8B2D8]/65"
-          >
-            <span className="text-[#5CE1E6]">+</span>
-            <span>{node.label}</span>
-          </motion.div>
-        ))}
-      </motion.div>
-
-      {/* Hero Core Content */}
-      <div className="relative mx-auto max-w-[1360px] px-4 pt-14 pb-12 sm:px-6 sm:pt-20 sm:pb-16 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-8 space-y-6"
-          >
-            <div className="flex flex-wrap items-center gap-3 text-xs tracking-widest text-[#B8B2D8] uppercase">
-              <span>Interactive Emotional Atlas</span>
+      <div className="relative mx-auto max-w-[1360px] px-4 pt-12 pb-12 sm:px-6 sm:pt-16 sm:pb-16 lg:px-8">
+        {/* Main Hero Split */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+          {/* Left Column: Staggered Typography & Magnetic CTAs */}
+          <div className="lg:col-span-6 space-y-6">
+            <motion.div
+              initial={prefersReduced ? undefined : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-wrap items-center gap-3 text-xs tracking-widest text-[#B8B2D8] uppercase"
+            >
+              <span>ETHOSPACE</span>
               <span aria-hidden="true" className="text-[#FF6B6B]">
                 ·
               </span>
-              <span>West Bengal Prototype</span>
-            </div>
+              <span>Living Atlas of Human Feeling</span>
+            </motion.div>
 
-            <h1 className="font-display text-5xl font-bold tracking-tight text-[#F5EFE6] sm:text-6xl lg:text-[5.25rem] lg:leading-[0.98]">
-              ETHOSPACE
+            {/* Staggered Masked Headline */}
+            <h1 className="font-editorial text-4xl font-normal tracking-tight text-[#F5EFE6] sm:text-5xl lg:text-[4rem] lg:leading-[1.03] text-balance">
+              {HERO_WORDS.map((word, idx) => (
+                <span key={word} className="inline-block overflow-hidden mr-[0.26em] align-bottom">
+                  <motion.span
+                    initial={prefersReduced ? undefined : { y: '110%', opacity: 0 }}
+                    animate={{ y: '0%', opacity: 1 }}
+                    transition={{
+                      duration: 0.55,
+                      delay: 0.06 + idx * 0.065,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className={`inline-block ${
+                      word === 'emotional' ? 'italic text-[#FF6B6B]' : ''
+                    }`}
+                  >
+                    {word}
+                  </motion.span>
+                </span>
+              ))}
             </h1>
 
-            <p className="font-editorial text-2xl italic text-[#F5EFE6]/90 sm:text-3xl lg:text-[2.1rem] text-balance">
-              &ldquo;Every place has a feeling.&rdquo;
-            </p>
+            <motion.p
+              initial={prefersReduced ? undefined : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
+              className="max-w-xl text-sm sm:text-base leading-relaxed text-[#B8B2D8]"
+            >
+              Instead of reducing physical spaces to pins and street names, ETHOSPACE
+              gathers how neighbourhoods, quiet rooms, gardens, and stations make real
+              people feel—pairing expressive storytelling with live local discovery.
+            </motion.p>
 
-            <p className="max-w-xl text-sm sm:text-base leading-relaxed text-[#B8B2D8]">
-              Instead of reducing physical spaces to pins and street names, ETHOSPACE maps
-              the lived emotional atmosphere created by the people who walk, wait, study,
-              and gather inside them.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <button
-                type="button"
+            {/* Magnetic Action Buttons */}
+            <motion.div
+              initial={prefersReduced ? undefined : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.44, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-wrap items-center gap-3.5 pt-1"
+            >
+              <MagneticButton
                 onClick={onExploreEmotions}
-                className="inline-flex items-center gap-2.5 rounded-md bg-[#FF6B6B] px-5 py-3 text-sm font-semibold text-[#090D1A] hover:bg-[#ff8585] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6]"
+                cursorLabel="Explore"
+                className="inline-flex min-h-[46px] items-center gap-2.5 rounded-md bg-[#FF6B6B] px-5 py-3 text-sm font-semibold text-[#090D1A] hover:bg-[#ff8585] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6]"
               >
                 <Compass className="h-4 w-4" aria-hidden="true" />
                 <span>Explore the Emotions</span>
-              </button>
+              </MagneticButton>
 
-              <button
-                type="button"
+              <MagneticButton
                 onClick={onShareExperience}
-                className="inline-flex items-center gap-2.5 rounded-md border border-[#5CE1E6]/50 bg-[#10172B]/70 px-5 py-3 text-sm font-medium text-[#F5EFE6] hover:border-[#5CE1E6] hover:bg-[#151E36] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6]"
+                cursorLabel="Write"
+                className="inline-flex min-h-[46px] items-center gap-2.5 rounded-md border border-[#5CE1E6]/50 bg-[#10172B]/80 px-5 py-3 text-sm font-medium text-[#F5EFE6] hover:border-[#5CE1E6] hover:bg-[#151E36] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6]"
               >
                 <Feather className="h-4 w-4 text-[#5CE1E6]" aria-hidden="true" />
                 <span>Share Your Experience</span>
-              </button>
-            </div>
-          </motion.div>
+              </MagneticButton>
+            </motion.div>
 
-          {/* Right Editorial Coordinate Specimen */}
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-4 border border-[#F5EFE6]/12 bg-[#10172B]/80 p-5 sm:p-6"
-          >
-            <div className="flex items-center justify-between border-b border-[#F5EFE6]/10 pb-3 text-xs text-[#B8B2D8]">
-              <span>Atlas Field Ledger</span>
-              <span className="font-mono-tabular text-[#5CE1E6]">
-                {summary.totalPlaces} Sites
+            {/* Quiet Field Figures Strip */}
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#F5EFE6]/10 pt-5 text-xs text-[#B8B2D8]">
+              <span>
+                <strong className="font-mono-tabular text-[#F5EFE6]">
+                  {summary.totalPlaces}
+                </strong>{' '}
+                mapped places
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                <strong className="font-mono-tabular text-[#F5EFE6]">
+                  {formatCount(summary.totalExperiences)}
+                </strong>{' '}
+                shared impressions
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                Mean resonance{' '}
+                <strong className="font-mono-tabular text-[#5CE1E6]">
+                  {summary.averagePei}/100
+                </strong>
               </span>
             </div>
+          </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-xs text-[#B8B2D8]">Recorded Reflections</p>
-                <p className="mt-1 font-mono-tabular text-2xl font-semibold text-[#F5EFE6]">
-                  {formatCount(summary.totalExperiences)}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-[#B8B2D8]">Mean Resonance</p>
-                <p className="mt-1 font-mono-tabular text-2xl font-semibold text-[#5CE1E6]">
-                  {summary.averagePei}
-                  <span className="text-xs text-[#B8B2D8] font-normal"> / 100</span>
-                </p>
-              </div>
+          {/* Right Column: Floating Mouse-Responsive Destination Photographs */}
+          <div className="lg:col-span-6">
+            <div className="grid grid-cols-2 gap-4 lg:relative lg:block lg:h-[440px]">
+              {FLOATING_GALLERY.map((photo, idx) => (
+                <FloatingHeroPhoto
+                  key={photo.id}
+                  photo={photo}
+                  index={idx}
+                  smoothX={smoothX}
+                  smoothY={smoothY}
+                  prefersReduced={Boolean(prefersReduced)}
+                  onSelect={() => onFilterByEmotion(photo.emotion)}
+                />
+              ))}
+
+              {/* Subtle floating archival frame ornament on desktop */}
+              <motion.div
+                aria-hidden="true"
+                animate={
+                  prefersReduced
+                    ? undefined
+                    : { rotate: [0, 6, 0], y: [0, -6, 0] }
+                }
+                transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+                className="pointer-events-none hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-24 w-24 items-center justify-center rounded-full border border-[#F5EFE6]/15 bg-[#090D1A]/75 backdrop-blur-sm z-40"
+              >
+                <span className="font-editorial italic text-xs text-[#F5EFE6]/85 text-center leading-tight px-2">
+                  Click any frame
+                </span>
+              </motion.div>
             </div>
-
-            <p className="mt-4 border-t border-[#F5EFE6]/10 pt-3 text-[11px] leading-relaxed text-[#B8B2D8]/85">
-              Demonstration dataset across West Bengal paired with voluntary browser-saved
-              visitor reflections. Sample scores are illustrative, not empirical
-              measurements.
-            </p>
-          </motion.div>
+          </div>
         </div>
 
-        {/* Creative Editorial Storytelling Band */}
+        {/* Interactive Storytelling Band */}
         <div className="mt-14 border-t border-[#F5EFE6]/12 pt-10">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6 space-y-4">
@@ -257,22 +322,22 @@ export function ObservatoryHero({
               </h2>
               <p className="text-sm leading-relaxed text-[#B8B2D8] max-w-lg">
                 Two people can stand at the exact same latitude and longitude—one finds
-                quiet sanctuary, another feels sensory overwhelm. Select an emotion below
-                to preview how West Bengal transforms across human perception.
+                quiet sanctuary, another feels sensory overwhelm. Tap an emotion to
+                reveal how a single region transforms.
               </p>
 
-              {/* 7 Emotion Selector Strip */}
               <div className="flex flex-wrap gap-2 pt-1">
                 {EMOTION_CATEGORIES.map((emo) => {
                   const active = emo.id === spotlightEmotion;
                   return (
-                    <button
+                    <motion.button
                       key={emo.id}
                       type="button"
+                      whileTap={prefersReduced ? undefined : { scale: 0.96 }}
                       onClick={() => setSpotlightEmotion(emo.id)}
                       className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                         active
-                          ? 'border-[#F5EFE6]/45 bg-[#151E36] text-[#F5EFE6]'
+                          ? 'border-[#F5EFE6]/50 bg-[#151E36] text-[#F5EFE6]'
                           : 'border-[#F5EFE6]/10 bg-[#0D1324] text-[#B8B2D8] hover:border-[#F5EFE6]/25 hover:text-[#F5EFE6]'
                       }`}
                     >
@@ -280,7 +345,7 @@ export function ObservatoryHero({
                         {emo.glyph}
                       </span>
                       <span>{emo.label}</span>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -291,10 +356,10 @@ export function ObservatoryHero({
               {spotlightPlace && (
                 <motion.div
                   key={`${spotlightEmotion}-${spotlightPlace.id}`}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                  className="border border-[#F5EFE6]/15 bg-[#10172B] p-6 transition-colors"
+                  initial={prefersReduced ? undefined : { opacity: 0, y: 10, scale: 0.99 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative overflow-hidden border border-[#F5EFE6]/15 bg-[#10172B] p-6"
                   style={{
                     backgroundImage: `radial-gradient(circle at 88% 18%, ${spotlightMeta.atmosphereBg}, transparent 58%)`,
                   }}
@@ -311,12 +376,22 @@ export function ObservatoryHero({
                     </span>
                   </div>
 
-                  <h3 className="mt-3 font-display text-xl font-semibold text-[#F5EFE6]">
-                    {spotlightPlace.name}
-                  </h3>
-                  <p className="mt-0.5 text-xs text-[#B8B2D8]">
-                    {spotlightPlace.location} · {spotlightPlace.city}
-                  </p>
+                  <div className="mt-4 flex flex-col sm:flex-row gap-4 sm:items-center">
+                    <img
+                      src={greenCourtyardPhoto}
+                      alt={spotlightPlace.name}
+                      referrerPolicy="no-referrer"
+                      className="h-20 w-full sm:w-24 object-cover border border-[#F5EFE6]/15 shrink-0"
+                    />
+                    <div>
+                      <h3 className="font-display text-xl font-semibold text-[#F5EFE6]">
+                        {spotlightPlace.name}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-[#B8B2D8]">
+                        {spotlightPlace.location} · {spotlightPlace.city}
+                      </p>
+                    </div>
+                  </div>
 
                   <p className="mt-4 font-editorial text-base italic leading-relaxed text-[#F5EFE6]/90">
                     &ldquo;{spotlightPlace.emotionalIdentity}&rdquo;
@@ -359,5 +434,65 @@ export function ObservatoryHero({
         </div>
       </div>
     </section>
+  );
+}
+
+interface FloatingHeroPhotoProps {
+  photo: FloatingPhotoItem;
+  index: number;
+  smoothX: ReturnType<typeof useSpring>;
+  smoothY: ReturnType<typeof useSpring>;
+  prefersReduced: boolean;
+  onSelect: () => void;
+}
+
+function FloatingHeroPhoto({
+  photo,
+  index,
+  smoothX,
+  smoothY,
+  prefersReduced,
+  onSelect,
+}: FloatingHeroPhotoProps) {
+  const x = useTransform(smoothX, [-0.5, 0.5], [-photo.depth, photo.depth]);
+  const y = useTransform(smoothY, [-0.5, 0.5], [-photo.depth * 0.75, photo.depth * 0.75]);
+
+  return (
+    <motion.button
+      type="button"
+      onClick={onSelect}
+      data-cursor={photo.emotion}
+      initial={
+        prefersReduced
+          ? undefined
+          : { opacity: 0, y: 24, scale: 0.94, rotate: photo.rotate * 1.4 }
+      }
+      animate={{
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        rotate: photo.rotate,
+      }}
+      transition={{
+        duration: 0.65,
+        delay: 0.14 + index * 0.09,
+        ease: [0.16, 1, 0.3, 1],
+      }}
+      whileHover={prefersReduced ? undefined : { scale: 1.05, rotate: 0, zIndex: 50 }}
+      style={prefersReduced ? undefined : { x, y }}
+      className={`group relative overflow-hidden border border-[#F5EFE6]/20 bg-[#F5EFE6] p-2 pb-7 text-left shadow-2xl transition-shadow hover:shadow-[0_24px_48px_rgba(0,0,0,0.65)] lg:absolute ${photo.positionClass}`}
+    >
+      <div className="relative h-32 sm:h-36 lg:h-40 w-full overflow-hidden bg-[#090D1A]">
+        <img
+          src={photo.src}
+          alt={photo.alt}
+          referrerPolicy="no-referrer"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      </div>
+      <span className="mt-2 block font-editorial italic text-xs text-[#090D1A] truncate">
+        {photo.caption}
+      </span>
+    </motion.button>
   );
 }

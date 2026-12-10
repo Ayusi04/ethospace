@@ -49,13 +49,21 @@ export function DiscoveryCategoriesGrid({
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.24, delay: idx * 0.03 }}
-              whileHover={{ y: -2 }}
-              className={`group flex flex-col justify-between border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6] ${
+              whileHover={{ y: -3 }}
+              whileTap={{ scale: 0.98 }}
+              className={`group relative flex flex-col justify-between border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6] ${
                 isSelected
-                  ? 'border-[#5CE1E6]/70 bg-[#151E36]'
+                  ? 'border-[#5CE1E6]/80 bg-[#151E36]'
                   : 'border-[#F5EFE6]/12 bg-[#10172B] hover:border-[#F5EFE6]/30'
               }`}
             >
+              {isSelected && (
+                <motion.span
+                  layoutId="hc-category-active-bar"
+                  transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+                  className="absolute inset-x-0 top-0 h-0.5 bg-[#5CE1E6]"
+                />
+              )}
               <div className="flex items-center justify-between gap-2 w-full">
                 <span
                   className="text-lg leading-none"

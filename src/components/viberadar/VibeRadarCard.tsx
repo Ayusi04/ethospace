@@ -34,10 +34,17 @@ export function VibeRadarCard({
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, delay: Math.min(index * 0.035, 0.22) }}
-      className="group flex flex-col justify-between border border-[#F5EFE6]/12 bg-[#10172B] hover:border-[#5CE1E6]/45 transition-colors overflow-hidden"
+      layout
+      initial={{ opacity: 0, y: 18, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      whileHover={{ y: -4 }}
+      transition={{
+        duration: 0.32,
+        delay: Math.min(index * 0.045, 0.28),
+        ease: [0.16, 1, 0.3, 1],
+      }}
+      data-cursor="Inspect"
+      className="group flex flex-col justify-between border border-[#F5EFE6]/12 bg-[#10172B] hover:border-[#5CE1E6]/50 transition-colors overflow-hidden"
     >
       <div>
         <div className="relative h-44 w-full overflow-hidden bg-[#090D1A]">

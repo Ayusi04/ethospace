@@ -1,12 +1,14 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { EmotionalIntelligencePanel } from './components/charts/EmotionalIntelligencePanel';
 import { LocationDetailView } from './components/detail/LocationDetailView';
 import { ExplorePlacesSection } from './components/explore/ExplorePlacesSection';
+import { MoodConstellation } from './components/explore/MoodConstellation';
 import { HiddenCornersSection } from './components/hiddenCorners/HiddenCornersSection';
 import { ObservatoryHero } from './components/layout/ObservatoryHero';
 import { TopNav } from './components/layout/TopNav';
 import { ExperienceMapSection } from './components/map/ExperienceMapSection';
 import { MethodologyModal } from './components/modals/MethodologyModal';
+import { CustomCursor } from './components/motion/CustomCursor';
 import { ShareExperienceSection } from './components/share/ShareExperienceSection';
 import { VibeRadarSection } from './components/viberadar/VibeRadarSection';
 import { usePlaceExplorer } from './hooks/usePlaceExplorer';
@@ -70,46 +72,49 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#090D1A] text-[#F5EFE6]">
-      <TopNav
-        activeSection={activeSection}
-        hasActiveDetail={Boolean(detailPlace)}
-        onNavigate={navigateToSection}
-        onOpenMethodology={() => setIsMethodologyOpen(true)}
-        onOpenShare={() => openShareForPlace()}
-      />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col bg-[#090D1A] text-[#F5EFE6]">
+        <CustomCursor />
+        <TopNav
+          activeSection={activeSection}
+          hasActiveDetail={Boolean(detailPlace)}
+          onNavigate={navigateToSection}
+          onOpenMethodology={() => setIsMethodologyOpen(true)}
+          onOpenShare={() => openShareForPlace()}
+        />
 
-      <main className="flex-1">
-        <AnimatePresence mode="wait">
-          {detailPlace ? (
-            <LocationDetailView
-              key={detailPlace.id}
-              place={detailPlace}
-              onBack={closePlaceDetail}
-              onOpenOnMap={handleLocateOnMap}
-              onShareForPlace={openShareForPlace}
-            />
-          ) : (
-            <motion.div
-              key={activeSection}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              {activeSection === 'explore' && (
-                <>
-                  <ObservatoryHero
-                    summary={globalSummary}
-                    places={allPlaces}
-                    onExploreEmotions={handleExploreEmotions}
-                    onShareExperience={() => openShareForPlace()}
-                    onFilterByEmotion={handleFilterFromHero}
-                    onSelectPlace={openPlaceDetail}
-                  />
-                  <ExplorePlacesSection
-                    places={filteredPlaces}
-                    totalCount={allPlaces.length}
+        <main className="flex-1">
+          <AnimatePresence mode="wait">
+            {detailPlace ? (
+              <LocationDetailView
+                key={detailPlace.id}
+                place={detailPlace}
+                onBack={closePlaceDetail}
+                onOpenOnMap={handleLocateOnMap}
+                onShareForPlace={openShareForPlace}
+              />
+            ) : (
+              <motion.div
+                key={activeSection}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              >
+                {activeSection === 'explore' && (
+                  <>
+                    <ObservatoryHero
+                      summary={globalSummary}
+                      places={allPlaces}
+                      onExploreEmotions={handleExploreEmotions}
+                      onShareExperience={() => openShareForPlace()}
+                      onFilterByEmotion={handleFilterFromHero}
+                      onSelectPlace={openPlaceDetail}
+                    />
+                    <ExplorePlacesSection
+                      allPlaces={allPlaces}
+                      places={filteredPlaces}
+                      totalCount={allPlaces.length}
                     summary={observatorySummary}
                     searchQuery={searchQuery}
                     onSearchChange={setSearchQuery}
@@ -148,7 +153,14 @@ export function App() {
               )}
 
               {activeSection === 'visualize' && (
-                <div className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6 lg:px-8">
+                <div className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+                  <MoodConstellation
+                    places={allPlaces}
+                    activeEmotion={selectedEmotion}
+                    onSelectEmotion={setSelectedEmotion}
+                    onSelectPlace={openPlaceDetail}
+                    onLocateOnMap={handleLocateOnMap}
+                  />
                   <EmotionalIntelligencePanel
                     places={filteredPlaces}
                     summary={observatorySummary}
@@ -241,7 +253,8 @@ export function App() {
         isOpen={isMethodologyOpen}
         onClose={() => setIsMethodologyOpen(false)}
       />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
 

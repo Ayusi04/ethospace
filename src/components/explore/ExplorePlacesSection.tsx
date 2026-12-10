@@ -7,10 +7,13 @@ import {
   SortOption,
 } from '../../types/place';
 import { EmotionalIntelligencePanel } from '../charts/EmotionalIntelligencePanel';
+import { MoodBubbleGarden } from './MoodBubbleGarden';
+import { MoodConstellation } from './MoodConstellation';
 import { PlaceCard } from './PlaceCard';
 import { SearchAndFilterBar } from './SearchAndFilterBar';
 
 interface ExplorePlacesSectionProps {
+  allPlaces: PlaceRecord[];
   places: PlaceRecord[];
   totalCount: number;
   summary: ObservatoryAggregateSummary;
@@ -31,6 +34,7 @@ interface ExplorePlacesSectionProps {
 }
 
 export function ExplorePlacesSection({
+  allPlaces,
   places,
   totalCount,
   summary,
@@ -68,6 +72,13 @@ export function ExplorePlacesSection({
           how built environments shape human feeling.
         </p>
       </div>
+
+      <MoodBubbleGarden
+        allPlaces={allPlaces}
+        selectedEmotion={selectedEmotion}
+        onSelectEmotion={onEmotionChange}
+        onInspectPlace={onSelectPlace}
+      />
 
       <SearchAndFilterBar
         searchQuery={searchQuery}
@@ -116,6 +127,14 @@ export function ExplorePlacesSection({
           ))}
         </div>
       )}
+
+      <MoodConstellation
+        places={allPlaces}
+        activeEmotion={selectedEmotion}
+        onSelectEmotion={onEmotionChange}
+        onSelectPlace={onSelectPlace}
+        onLocateOnMap={onLocateOnMap}
+      />
 
       <EmotionalIntelligencePanel
         places={places}

@@ -9,6 +9,7 @@ import { HiddenCornerDetailView } from './HiddenCornerDetailView';
 import { HiddenCornersHero } from './HiddenCornersHero';
 import { HiddenCornersMap } from './HiddenCornersMap';
 import { MyHiddenPlacesView } from './MyHiddenPlacesView';
+import { PolaroidGalleryRail } from './PolaroidGalleryRail';
 
 export function HiddenCornersSection() {
   const {
@@ -98,6 +99,11 @@ export function HiddenCornersSection() {
               transition={{ duration: 0.2 }}
               className="space-y-10"
             >
+              <PolaroidGalleryRail
+                corners={allCorners}
+                onOpenDetail={handleOpenDetail}
+              />
+
               <DiscoveryCategoriesGrid
                 allCorners={allCorners}
                 selectedCategory={selectedCategory}
@@ -158,25 +164,34 @@ export function HiddenCornersSection() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-                        {displayedCorners.map((place, idx) => (
-                          <HiddenCornerCard
-                            key={place.id}
-                            place={place}
-                            matchedTraits={matchedTraitsById[place.id]}
-                            isSaved={savedIds.includes(place.id)}
-                            index={idx}
-                            onToggleSave={toggleSaveCorner}
-                            onOpenDetail={handleOpenDetail}
-                            onLocateOnMap={(id) => {
-                              setActiveMapCornerId(id);
-                              document
-                                .getElementById('hc-map-anchor')
-                                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                            }}
-                          />
-                        ))}
-                      </div>
+                      <AnimatePresence mode="popLayout">
+                        <motion.div
+                          key={`${selectedCategory}-${emotionQuery}`}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.25 }}
+                          className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
+                        >
+                          {displayedCorners.map((place, idx) => (
+                            <HiddenCornerCard
+                              key={place.id}
+                              place={place}
+                              matchedTraits={matchedTraitsById[place.id]}
+                              isSaved={savedIds.includes(place.id)}
+                              index={idx}
+                              onToggleSave={toggleSaveCorner}
+                              onOpenDetail={handleOpenDetail}
+                              onLocateOnMap={(id) => {
+                                setActiveMapCornerId(id);
+                                document
+                                  .getElementById('hc-map-anchor')
+                                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                              }}
+                            />
+                          ))}
+                        </motion.div>
+                      </AnimatePresence>
                     </section>
                   )}
                 </>

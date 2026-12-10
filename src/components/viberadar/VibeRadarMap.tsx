@@ -131,6 +131,7 @@ export function VibeRadarMap({
     const beaconIcon = L.divIcon({
       className: 'etho-marker-wrapper',
       html: `<div class="radar-user-beacon" aria-label="Your selected radar anchor">
+        <span class="radar-user-beacon__ring--outer"></span>
         <span class="radar-user-beacon__ring"></span>
         <span class="radar-user-beacon__core"></span>
       </div>`,
@@ -151,7 +152,7 @@ export function VibeRadarMap({
     map.fitBounds(radiusCircle.getBounds(), { padding: [28, 28], animate: true });
   }, [anchor, radiusKm, viewMode]);
 
-  // Draw category-distinct place markers
+  // Draw category-distinct place markers with staggered drop-in
   useEffect(() => {
     const map = mapRef.current;
     const markersLayer = markersLayerRef.current;
@@ -159,15 +160,16 @@ export function VibeRadarMap({
 
     markersLayer.clearLayers();
 
-    places.forEach((place) => {
+    places.forEach((place, idx) => {
       const catMeta = RADAR_CATEGORY_META[place.category];
       const isActive = place.id === activePlace?.id;
+      const delayMs = Math.min(idx * 40, 440);
 
       const icon = L.divIcon({
         className: 'etho-marker-wrapper',
         html: `<div class="radar-marker ${catMeta.markerClass} ${
           isActive ? 'radar-marker--active' : ''
-        }" aria-label="${place.name}">
+        }" style="animation-delay:${delayMs}ms" aria-label="${place.name}">
           <span class="text-xs leading-none">${catMeta.glyph}</span>
         </div>`,
         iconSize: [34, 34],

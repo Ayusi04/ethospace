@@ -25,6 +25,7 @@ import {
   RadarVibe,
 } from '../../types/vibeRadar';
 import { formatCoordinates } from '../../utils/formatters';
+import { MagneticButton } from '../motion/MagneticButton';
 
 interface VibeRadarControlsProps {
   anchor: RadarAnchor | null;
@@ -121,32 +122,44 @@ export function VibeRadarControls({
       </div>
 
       <div className="relative mx-auto max-w-[1360px] px-4 pt-8 pb-8 sm:px-6 lg:px-8 space-y-6">
-        {/* Top Header + Collection & Surprise Controls */}
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-2.5 max-w-2xl">
-            <p className="text-xs font-medium tracking-widest text-[#5CE1E6] uppercase">
-              Ethospace · VibeRadar
-            </p>
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-[#F5EFE6] sm:text-4xl text-balance">
-              Tune the city around your mood right now.
-            </h1>
-            <p className="text-sm leading-relaxed text-[#B8B2D8]">
-              Detect your current coordinates with explicit permission or pick any
-              neighbourhood manually to discover nearby cafés, bookstores, libraries,
-              gardens, and galleries matched to your selected vibes.
-            </p>
+        {/* Top Header + Animated Radar Dial + Collection & Surprise Controls */}
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-start gap-4 max-w-2xl">
+            {/* Animated Radar Scanning Dial */}
+            <div
+              aria-hidden="true"
+              className="relative hidden sm:flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#5CE1E6]/40 bg-[#10172B] overflow-hidden mt-1"
+            >
+              <div className="radar-sweep-beam absolute inset-0 rounded-full" />
+              <div className="h-9 w-9 rounded-full border border-[#5CE1E6]/30" />
+              <div className="absolute h-2 w-2 rounded-full bg-[#5CE1E6]" />
+            </div>
+
+            <div className="space-y-2.5">
+              <p className="text-xs font-medium tracking-widest text-[#5CE1E6] uppercase">
+                Ethospace · VibeRadar
+              </p>
+              <h1 className="font-editorial text-3xl font-normal tracking-tight text-[#F5EFE6] sm:text-4xl text-balance">
+                Tune the city around your mood right now.
+              </h1>
+              <p className="text-sm leading-relaxed text-[#B8B2D8]">
+                Detect your current coordinates with explicit permission or pick any
+                neighbourhood manually to discover nearby cafés, bookstores, libraries,
+                gardens, and galleries matched to your selected vibes.
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button
-              type="button"
+            <MagneticButton
               onClick={onTriggerSurprise}
               disabled={!anchor || filteredCount === 0 || isDiscovering}
+              cursorLabel="Spin"
               className="inline-flex min-h-[42px] items-center gap-2 rounded-md border border-[#FF6B6B]/60 bg-[#FF6B6B]/15 px-4 py-2 text-xs font-semibold text-[#F5EFE6] hover:bg-[#FF6B6B] hover:text-[#090D1A] disabled:opacity-45 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0"
             >
               <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Surprise Me</span>
-            </button>
+            </MagneticButton>
 
             <button
               type="button"
@@ -168,10 +181,10 @@ export function VibeRadarControls({
           className="border border-[#F5EFE6]/15 bg-[#10172B] p-4 sm:p-5 space-y-4"
         >
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-            <button
-              type="button"
+            <MagneticButton
               onClick={onDiscoverAroundMe}
               disabled={locationState === 'locating'}
+              cursorLabel="Scan"
               className="inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-md bg-[#5CE1E6] px-5 py-2.5 text-sm font-semibold text-[#090D1A] hover:bg-[#7ce8ec] disabled:opacity-70 transition-colors whitespace-nowrap shrink-0"
             >
               {locationState === 'locating' ? (
@@ -184,7 +197,7 @@ export function VibeRadarControls({
                   ? 'Detecting Location...'
                   : 'Discover Around Me'}
               </span>
-            </button>
+            </MagneticButton>
 
             <form
               onSubmit={handleManualSubmit}

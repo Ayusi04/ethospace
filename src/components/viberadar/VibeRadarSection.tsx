@@ -121,23 +121,29 @@ export function VibeRadarSection() {
           </motion.div>
         )}
 
-        {/* Loading State */}
+        {/* Animated Radar Scanning Loading State */}
         {(locationState === 'locating' || isDiscovering) && (
-          <div
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             role="status"
-            className="flex flex-col items-center justify-center border border-[#5CE1E6]/25 bg-[#10172B] px-6 py-12 text-center space-y-3"
+            className="flex flex-col items-center justify-center border border-[#5CE1E6]/25 bg-[#10172B] px-6 py-12 text-center space-y-4"
           >
-            <Loader2 className="h-8 w-8 animate-spin text-[#5CE1E6]" aria-hidden="true" />
+            <div className="relative flex h-24 w-24 items-center justify-center rounded-full border border-[#5CE1E6]/45 bg-[#090D1A] overflow-hidden">
+              <div className="radar-sweep-beam absolute inset-0 rounded-full" />
+              <div className="h-14 w-14 rounded-full border border-[#5CE1E6]/30" />
+              <Loader2 className="relative h-6 w-6 animate-spin text-[#5CE1E6]" aria-hidden="true" />
+            </div>
             <p className="font-display text-lg font-medium text-[#F5EFE6]">
               {locationState === 'locating'
                 ? 'Requesting current coordinates...'
                 : `Scanning OpenStreetMap within ${radiusKm} km...`}
             </p>
-            <p className="text-xs text-[#B8B2D8]">
+            <p className="text-xs text-[#B8B2D8] max-w-md">
               Looking for cafés, bakeries, bookstores, libraries, gardens, and art
               spaces without storing your location.
             </p>
-          </div>
+          </motion.div>
         )}
 
         {/* Warnings / Errors */}
