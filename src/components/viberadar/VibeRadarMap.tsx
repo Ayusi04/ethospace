@@ -118,10 +118,10 @@ export function VibeRadarMap({
       [anchor.coordinates.lat, anchor.coordinates.lng],
       {
         radius: radiusKm * 1000,
-        color: '#5CE1E6',
+        color: '#F7D97E',
         weight: 1.5,
-        opacity: 0.55,
-        fillColor: '#5CE1E6',
+        opacity: 0.6,
+        fillColor: '#F7D97E',
         fillOpacity: 0.06,
         dashArray: '6 6',
       }
@@ -207,17 +207,17 @@ export function VibeRadarMap({
   return (
     <section className="space-y-5">
       {/* Legend + Map/List Toggle */}
-      <div className="flex flex-col gap-3 border border-[#F5EFE6]/12 bg-[#10172B] p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#B8B2D8]">
-          <span className="inline-flex items-center gap-1.5 text-[#5CE1E6]">
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#5CE1E6]" />
+      <div className="flex flex-col gap-3 border border-[#FBF7F0]/12 bg-[#1D162B] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#C7B8E8]">
+          <span className="inline-flex items-center gap-1.5 text-[#F7D97E]">
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#F7D97E]" />
             <span>Your Anchor ({radiusKm} km ring)</span>
           </span>
           {(['Café', 'Bakery', 'Bookstore', 'Library', 'Garden', 'Art Gallery'] as const).map(
             (cat) => {
               const meta = RADAR_CATEGORY_META[cat];
               return (
-                <span key={cat} className="inline-flex items-center gap-1 text-[#F5EFE6]/85">
+                <span key={cat} className="inline-flex items-center gap-1 text-[#FBF7F0]/85">
                   <span aria-hidden="true">{meta.glyph}</span>
                   <span>{meta.label}</span>
                 </span>
@@ -229,15 +229,15 @@ export function VibeRadarMap({
         <div
           role="group"
           aria-label="Switch VibeRadar between map and list views"
-          className="inline-flex items-center gap-1 self-start rounded-md border border-[#F5EFE6]/15 bg-[#090D1A] p-1 shrink-0"
+          className="inline-flex items-center gap-1 self-start rounded-md border border-[#FBF7F0]/15 bg-[#130E1E] p-1 shrink-0"
         >
           <button
             type="button"
             onClick={() => onViewModeChange('map')}
             className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
               viewMode === 'map'
-                ? 'bg-[#5CE1E6] text-[#090D1A]'
-                : 'text-[#B8B2D8] hover:text-[#F5EFE6]'
+                ? 'bg-[#F7D97E] text-[#130E1E]'
+                : 'text-[#C7B8E8] hover:text-[#FBF7F0]'
             }`}
           >
             <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -248,8 +248,8 @@ export function VibeRadarMap({
             onClick={() => onViewModeChange('list')}
             className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
               viewMode === 'list'
-                ? 'bg-[#5CE1E6] text-[#090D1A]'
-                : 'text-[#B8B2D8] hover:text-[#F5EFE6]'
+                ? 'bg-[#F7D97E] text-[#130E1E]'
+                : 'text-[#C7B8E8] hover:text-[#FBF7F0]'
             }`}
           >
             <List className="h-3.5 w-3.5" aria-hidden="true" />
@@ -261,7 +261,7 @@ export function VibeRadarMap({
       {viewMode === 'map' ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           {/* Interactive Radar Map */}
-          <div className="relative lg:col-span-7 h-[440px] sm:h-[540px] overflow-hidden border border-[#F5EFE6]/15 bg-[#090D1A]">
+          <div className="relative lg:col-span-7 h-[440px] sm:h-[540px] overflow-hidden border border-[#FBF7F0]/15 bg-[#130E1E]">
             <div
               ref={containerRef}
               className="h-full w-full"
@@ -271,17 +271,17 @@ export function VibeRadarMap({
               <button
                 type="button"
                 onClick={handleFitRadar}
-                className="pointer-events-auto inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-[#F5EFE6]/20 bg-[#090D1A]/92 px-3 py-1.5 text-xs font-medium text-[#F5EFE6] hover:border-[#5CE1E6] backdrop-blur-sm transition-colors"
+                className="pointer-events-auto inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-[#FBF7F0]/20 bg-[#130E1E]/92 px-3 py-1.5 text-xs font-medium text-[#FBF7F0] hover:border-[#F7D97E] backdrop-blur-sm transition-colors"
               >
-                <Maximize2 className="h-3.5 w-3.5 text-[#5CE1E6]" aria-hidden="true" />
+                <Maximize2 className="h-3.5 w-3.5 text-[#F7D97E]" aria-hidden="true" />
                 <span>Fit {radiusKm} km Radar</span>
               </button>
               <button
                 type="button"
                 onClick={() => setDarkTone((prev) => !prev)}
-                className="pointer-events-auto inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-[#F5EFE6]/20 bg-[#090D1A]/92 px-3 py-1.5 text-xs font-medium text-[#F5EFE6] hover:border-[#5CE1E6] backdrop-blur-sm transition-colors"
+                className="pointer-events-auto inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-[#FBF7F0]/20 bg-[#130E1E]/92 px-3 py-1.5 text-xs font-medium text-[#FBF7F0] hover:border-[#F7D97E] backdrop-blur-sm transition-colors"
               >
-                <SunMoon className="h-3.5 w-3.5 text-[#FF6B6B]" aria-hidden="true" />
+                <SunMoon className="h-3.5 w-3.5 text-[#FF6B5A]" aria-hidden="true" />
                 <span>{darkTone ? 'Natural OSM' : 'Midnight Atlas'}</span>
               </button>
             </div>
@@ -297,16 +297,16 @@ export function VibeRadarMap({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.2 }}
-                  className="border border-[#F5EFE6]/15 bg-[#10172B] overflow-hidden"
+                  className="border border-[#FBF7F0]/15 bg-[#1D162B] overflow-hidden"
                 >
-                  <div className="relative h-48 w-full bg-[#090D1A] overflow-hidden">
+                  <div className="relative h-48 w-full bg-[#130E1E] overflow-hidden">
                     <img
                       src={activePlace.image}
                       alt={activePlace.name}
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#090D1A]/90 via-[#090D1A]/25 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#130E1E]/90 via-[#130E1E]/25 to-transparent" />
                     <button
                       type="button"
                       onClick={() => onToggleSave(activePlace)}
@@ -317,8 +317,8 @@ export function VibeRadarMap({
                       }
                       className={`absolute right-3 top-3 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-md border p-2 backdrop-blur-sm transition-colors ${
                         savedIds.includes(activePlace.id)
-                          ? 'border-[#FF6B6B] bg-[#FF6B6B] text-[#090D1A]'
-                          : 'border-[#F5EFE6]/25 bg-[#090D1A]/80 text-[#F5EFE6] hover:border-[#5CE1E6]'
+                          ? 'border-[#FF6B5A] bg-[#FF6B5A] text-[#130E1E]'
+                          : 'border-[#FBF7F0]/25 bg-[#130E1E]/80 text-[#FBF7F0] hover:border-[#F7D97E]'
                       }`}
                     >
                       <Bookmark
@@ -328,10 +328,10 @@ export function VibeRadarMap({
                     </button>
 
                     <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-[#F5EFE6]">
+                      <span className="font-medium text-[#FBF7F0]">
                         {RADAR_CATEGORY_META[activePlace.category].glyph} {activePlace.category}
                       </span>
-                      <span className="font-mono-tabular font-semibold text-[#5CE1E6]">
+                      <span className="font-mono-tabular font-semibold text-[#F7D97E]">
                         {formatDistance(activePlace.distanceKm)} away
                       </span>
                     </div>
@@ -339,33 +339,33 @@ export function VibeRadarMap({
 
                   <div className="p-5 space-y-3.5">
                     <div>
-                      <h3 className="font-display text-xl font-semibold text-[#F5EFE6]">
+                      <h3 className="font-display text-xl font-semibold text-[#FBF7F0]">
                         {activePlace.name}
                       </h3>
-                      <p className="mt-0.5 text-xs text-[#B8B2D8]">{activePlace.address}</p>
+                      <p className="mt-0.5 text-xs text-[#C7B8E8]">{activePlace.address}</p>
                     </div>
 
                     {/* Why it matches */}
-                    <div className="border border-[#5CE1E6]/25 bg-[#090D1A] p-3 space-y-1">
-                      <p className="text-[11px] font-medium tracking-wider text-[#5CE1E6] uppercase">
+                    <div className="border border-[#F7D97E]/25 bg-[#130E1E] p-3 space-y-1">
+                      <p className="text-[11px] font-medium tracking-wider text-[#F7D97E] uppercase">
                         Why It Matches
                       </p>
-                      <p className="text-xs leading-relaxed text-[#F5EFE6]/90">
+                      <p className="text-xs leading-relaxed text-[#FBF7F0]/90">
                         {activePlace.matchReasons.join(' · ')}
                       </p>
                     </div>
 
                     {/* Unboxed metadata */}
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#B8B2D8]">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#C7B8E8]">
                       <span>{activePlace.priceCategory}</span>
                       <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5 text-[#5CE1E6]" aria-hidden="true" />
+                        <Clock className="h-3.5 w-3.5 text-[#F7D97E]" aria-hidden="true" />
                         <span>{activePlace.openingStatus.label}</span>
                       </span>
                     </div>
 
-                    <p className="text-[11px] text-[#B8B2D8]/80">
+                    <p className="text-[11px] text-[#C7B8E8]/80">
                       {activePlace.tagTransparencyNote} ·{' '}
                       <span className="font-mono-tabular">
                         {formatCoordinates(activePlace.coordinates)}
@@ -377,7 +377,7 @@ export function VibeRadarMap({
                         href={`https://www.openstreetmap.org/directions?from=${anchor.coordinates.lat}%2C${anchor.coordinates.lng}&to=${activePlace.coordinates.lat}%2C${activePlace.coordinates.lng}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-[#F5EFE6]/20 bg-[#090D1A] px-3 py-2 text-xs font-medium text-[#F5EFE6] hover:border-[#5CE1E6] transition-colors"
+                        className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-[#FBF7F0]/20 bg-[#130E1E] px-3 py-2 text-xs font-medium text-[#FBF7F0] hover:border-[#F7D97E] transition-colors"
                       >
                         <span>Directions</span>
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -385,7 +385,7 @@ export function VibeRadarMap({
                       <button
                         type="button"
                         onClick={() => onOpenDetail(activePlace.id)}
-                        className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md bg-[#5CE1E6] px-3 py-2 text-xs font-semibold text-[#090D1A] hover:bg-[#7ae9ed] transition-colors"
+                        className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md bg-[#F7D97E] px-3 py-2 text-xs font-semibold text-[#130E1E] hover:bg-[#fae29c] transition-colors"
                       >
                         <span>Place Details</span>
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -394,7 +394,7 @@ export function VibeRadarMap({
                   </div>
                 </motion.div>
               ) : (
-                <div className="border border-[#F5EFE6]/12 bg-[#10172B] p-6 text-center text-sm text-[#B8B2D8]">
+                <div className="border border-[#FBF7F0]/12 bg-[#1D162B] p-6 text-center text-sm text-[#C7B8E8]">
                   No nearby places matched your current filters inside {radiusKm} km.
                 </div>
               )}
@@ -402,8 +402,8 @@ export function VibeRadarMap({
 
             {/* Compact Nearby Selector List */}
             {places.length > 0 && (
-              <div className="border border-[#F5EFE6]/12 bg-[#10172B] p-4">
-                <p className="mb-2 text-xs font-medium text-[#B8B2D8]">
+              <div className="border border-[#FBF7F0]/12 bg-[#1D162B] p-4">
+                <p className="mb-2 text-xs font-medium text-[#C7B8E8]">
                   Ranked Nearby Matches ({places.length})
                 </p>
                 <div className="max-h-40 space-y-1 overflow-y-auto pr-1">
@@ -416,14 +416,14 @@ export function VibeRadarMap({
                         onClick={() => onSelectPlace(p.id)}
                         className={`flex w-full items-center justify-between rounded-sm px-2.5 py-2 text-left text-xs transition-colors ${
                           selected
-                            ? 'border border-[#5CE1E6]/45 bg-[#151E36] text-[#F5EFE6]'
-                            : 'text-[#B8B2D8] hover:bg-[#090D1A]/60 hover:text-[#F5EFE6]'
+                            ? 'border border-[#F7D97E]/45 bg-[#261E3A] text-[#FBF7F0]'
+                            : 'text-[#C7B8E8] hover:bg-[#130E1E]/60 hover:text-[#FBF7F0]'
                         }`}
                       >
                         <span className="truncate pr-2">
                           {RADAR_CATEGORY_META[p.category].glyph} {p.name}
                         </span>
-                        <span className="font-mono-tabular text-[11px] text-[#5CE1E6] shrink-0">
+                        <span className="font-mono-tabular text-[11px] text-[#F7D97E] shrink-0">
                           {formatDistance(p.distanceKm)}
                         </span>
                       </button>

@@ -44,7 +44,7 @@ export function VibeRadarDetailModal({
     <AnimatePresence>
       {place && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#090D1A]/85 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#130E1E]/85 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="viberadar-detail-title"
@@ -54,35 +54,35 @@ export function VibeRadarDetailModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
             transition={{ duration: 0.2 }}
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-[#F5EFE6]/20 bg-[#10172B]"
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-[#FBF7F0]/20 bg-[#1D162B]"
           >
             {/* Header Photo */}
-            <div className="relative h-56 sm:h-64 w-full bg-[#090D1A]">
+            <div className="relative h-56 sm:h-64 w-full bg-[#130E1E]">
               <img
                 src={place.image}
                 alt={place.name}
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#10172B] via-[#090D1A]/35 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1D162B] via-[#130E1E]/35 to-transparent" />
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close place details"
-                className="absolute right-4 top-4 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-md border border-[#F5EFE6]/25 bg-[#090D1A]/85 text-[#F5EFE6] hover:border-[#5CE1E6]"
+                className="absolute right-4 top-4 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-md border border-[#FBF7F0]/25 bg-[#130E1E]/85 text-[#FBF7F0] hover:border-[#F7D97E]"
               >
                 <X className="h-4 w-4" />
               </button>
 
               <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-end justify-between gap-2">
                 <div>
-                  <p className="text-xs font-medium text-[#5CE1E6]">
+                  <p className="text-xs font-medium text-[#F7D97E]">
                     {RADAR_CATEGORY_META[place.category].glyph} {place.category} ·{' '}
                     {formatDistance(place.distanceKm)} away
                   </p>
                   <h2
                     id="viberadar-detail-title"
-                    className="mt-1 font-display text-2xl font-semibold text-[#F5EFE6]"
+                    className="mt-1 font-display text-2xl font-semibold text-[#FBF7F0]"
                   >
                     {place.name}
                   </h2>
@@ -92,7 +92,7 @@ export function VibeRadarDetailModal({
 
             {/* Content */}
             <div className="p-5 sm:p-6 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#B8B2D8]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#C7B8E8]">
                 <span>{place.address}</span>
                 <span className="font-mono-tabular">
                   {formatCoordinates(place.coordinates)}
@@ -100,14 +100,14 @@ export function VibeRadarDetailModal({
               </div>
 
               {/* Why It Matches */}
-              <div className="border border-[#5CE1E6]/25 bg-[#090D1A] p-4 space-y-2">
-                <p className="text-xs font-medium tracking-widest text-[#5CE1E6] uppercase">
+              <div className="border border-[#F7D97E]/25 bg-[#130E1E] p-4 space-y-2">
+                <p className="text-xs font-medium tracking-widest text-[#F7D97E] uppercase">
                   Why VibeRadar Matched This Place
                 </p>
-                <ul className="space-y-1 text-sm text-[#F5EFE6]/90">
+                <ul className="space-y-1 text-sm text-[#FBF7F0]/90">
                   {place.matchReasons.map((reason) => (
                     <li key={reason} className="flex items-start gap-2">
-                      <span className="text-[#5CE1E6]" aria-hidden="true">
+                      <span className="text-[#F7D97E]" aria-hidden="true">
                         ·
                       </span>
                       <span>{reason}</span>
@@ -117,23 +117,23 @@ export function VibeRadarDetailModal({
               </div>
 
               {/* Key Facts */}
-              <div className="grid grid-cols-1 gap-4 border-y border-[#F5EFE6]/10 py-4 sm:grid-cols-3 text-xs">
+              <div className="grid grid-cols-1 gap-4 border-y border-[#FBF7F0]/10 py-4 sm:grid-cols-3 text-xs">
                 <div>
-                  <p className="text-[#B8B2D8]">Opening Status</p>
-                  <p className="mt-1 inline-flex items-center gap-1.5 font-medium text-[#F5EFE6]">
-                    <Clock className="h-3.5 w-3.5 text-[#5CE1E6]" aria-hidden="true" />
+                  <p className="text-[#C7B8E8]">Opening Status</p>
+                  <p className="mt-1 inline-flex items-center gap-1.5 font-medium text-[#FBF7F0]">
+                    <Clock className="h-3.5 w-3.5 text-[#F7D97E]" aria-hidden="true" />
                     <span>{place.openingStatus.label}</span>
                   </p>
                 </div>
                 <div>
-                  <p className="text-[#B8B2D8]">Price Category</p>
-                  <p className="mt-1 font-medium text-[#F5EFE6]">
+                  <p className="text-[#C7B8E8]">Price Category</p>
+                  <p className="mt-1 font-medium text-[#FBF7F0]">
                     {place.priceCategory}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[#B8B2D8]">Matched Vibes</p>
-                  <p className="mt-1 font-medium text-[#F5EFE6]">
+                  <p className="text-[#C7B8E8]">Matched Vibes</p>
+                  <p className="mt-1 font-medium text-[#FBF7F0]">
                     {place.matchedVibes.length > 0
                       ? place.matchedVibes.join(', ')
                       : 'Within radius'}
@@ -143,37 +143,37 @@ export function VibeRadarDetailModal({
 
               {/* Atmosphere Tags & Verified Facilities */}
               <div className="space-y-2">
-                <p className="text-xs font-medium tracking-widest text-[#B8B2D8] uppercase">
+                <p className="text-xs font-medium tracking-widest text-[#C7B8E8] uppercase">
                   Atmosphere &amp; Verified Tags
                 </p>
-                <p className="text-sm text-[#F5EFE6]/90">
+                <p className="text-sm text-[#FBF7F0]/90">
                   {place.atmosphereTags.join(' · ')}
                 </p>
               </div>
 
               {place.facilities.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-xs font-medium tracking-widest text-[#B8B2D8] uppercase">
+                  <p className="text-xs font-medium tracking-widest text-[#C7B8E8] uppercase">
                     Listed OpenStreetMap Facilities
                   </p>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {place.facilities.map((fac) => (
                       <div
                         key={fac.label}
-                        className="flex items-center justify-between border border-[#F5EFE6]/10 bg-[#090D1A] px-3 py-2 text-xs"
+                        className="flex items-center justify-between border border-[#FBF7F0]/10 bg-[#130E1E] px-3 py-2 text-xs"
                       >
-                        <span className="text-[#F5EFE6]">{fac.label}</span>
+                        <span className="text-[#FBF7F0]">{fac.label}</span>
                         {fac.available === true && (
-                          <span className="inline-flex items-center gap-1 text-[#6EE7B7]">
+                          <span className="inline-flex items-center gap-1 text-[#A9DFC9]">
                             <Check className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Listed</span>
                           </span>
                         )}
                         {fac.available === 'limited' && (
-                          <span className="text-[#F2C57C]">Limited</span>
+                          <span className="text-[#F6AE8D]">Limited</span>
                         )}
                         {fac.available === false && (
-                          <span className="inline-flex items-center gap-1 text-[#FF6B6B]">
+                          <span className="inline-flex items-center gap-1 text-[#FF6B5A]">
                             <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>No</span>
                           </span>
@@ -185,8 +185,8 @@ export function VibeRadarDetailModal({
               )}
 
               {/* Data Transparency Note */}
-              <div className="flex items-start gap-2.5 border border-[#F5EFE6]/10 bg-[#090D1A] p-3 text-xs text-[#B8B2D8]">
-                <Info className="h-4 w-4 text-[#5CE1E6] shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="flex items-start gap-2.5 border border-[#FBF7F0]/10 bg-[#130E1E] p-3 text-xs text-[#C7B8E8]">
+                <Info className="h-4 w-4 text-[#F7D97E] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
                   {place.tagTransparencyNote}. VibeRadar never fabricates ratings,
                   reviews, or opening hours when OpenStreetMap entries are incomplete.
@@ -201,8 +201,8 @@ export function VibeRadarDetailModal({
                     onClick={() => onToggleSave(place)}
                     className={`inline-flex min-h-[42px] items-center gap-2 rounded-md border px-4 py-2 text-xs font-semibold transition-colors ${
                       isSaved
-                        ? 'border-[#FF6B6B] bg-[#FF6B6B] text-[#090D1A]'
-                        : 'border-[#F5EFE6]/20 bg-[#090D1A] text-[#F5EFE6] hover:border-[#5CE1E6]'
+                        ? 'border-[#FF6B5A] bg-[#FF6B5A] text-[#130E1E]'
+                        : 'border-[#FBF7F0]/20 bg-[#130E1E] text-[#FBF7F0] hover:border-[#F7D97E]'
                     }`}
                   >
                     <Bookmark
@@ -217,9 +217,9 @@ export function VibeRadarDetailModal({
                       href={place.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md border border-[#F5EFE6]/20 bg-[#090D1A] px-3.5 py-2 text-xs font-medium text-[#B8B2D8] hover:text-[#F5EFE6]"
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md border border-[#FBF7F0]/20 bg-[#130E1E] px-3.5 py-2 text-xs font-medium text-[#C7B8E8] hover:text-[#FBF7F0]"
                     >
-                      <Globe className="h-3.5 w-3.5 text-[#5CE1E6]" aria-hidden="true" />
+                      <Globe className="h-3.5 w-3.5 text-[#F7D97E]" aria-hidden="true" />
                       <span>Website</span>
                     </a>
                   )}
@@ -233,7 +233,7 @@ export function VibeRadarDetailModal({
                   }
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#5CE1E6] px-4 py-2 text-xs font-semibold text-[#090D1A] hover:bg-[#7ce8ec] transition-colors"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#F7D97E] px-4 py-2 text-xs font-semibold text-[#130E1E] hover:bg-[#fae29c] transition-colors"
                 >
                   <span>Get Directions</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

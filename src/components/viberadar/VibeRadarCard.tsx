@@ -44,17 +44,17 @@ export function VibeRadarCard({
         ease: [0.16, 1, 0.3, 1],
       }}
       data-cursor="Inspect"
-      className="group flex flex-col justify-between border border-[#F5EFE6]/12 bg-[#10172B] hover:border-[#5CE1E6]/50 transition-colors overflow-hidden"
+      className="group flex flex-col justify-between border border-[#FBF7F0]/12 bg-[#1D162B] hover:border-[#F7D97E]/50 transition-colors overflow-hidden"
     >
       <div>
-        <div className="relative h-44 w-full overflow-hidden bg-[#090D1A]">
+        <div className="relative h-44 w-full overflow-hidden bg-[#130E1E]">
           <img
             src={place.image}
             alt={place.name}
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#090D1A]/90 via-[#090D1A]/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#130E1E]/90 via-[#130E1E]/20 to-transparent" />
 
           <button
             type="button"
@@ -64,8 +64,8 @@ export function VibeRadarCard({
             }
             className={`absolute right-3 top-3 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-md border p-2 backdrop-blur-sm transition-colors ${
               isSaved
-                ? 'border-[#FF6B6B] bg-[#FF6B6B] text-[#090D1A]'
-                : 'border-[#F5EFE6]/25 bg-[#090D1A]/80 text-[#F5EFE6] hover:border-[#5CE1E6]'
+                ? 'border-[#FF6B5A] bg-[#FF6B5A] text-[#130E1E]'
+                : 'border-[#FBF7F0]/25 bg-[#130E1E]/80 text-[#FBF7F0] hover:border-[#F7D97E]'
             }`}
           >
             <Bookmark
@@ -75,10 +75,10 @@ export function VibeRadarCard({
           </button>
 
           <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 text-xs">
-            <span className="font-medium text-[#F5EFE6]">
+            <span className="font-medium text-[#FBF7F0]">
               {catMeta.glyph} {place.category}
             </span>
-            <span className="font-mono-tabular font-semibold text-[#5CE1E6]">
+            <span className="font-mono-tabular font-semibold text-[#F7D97E]">
               {formatDistance(place.distanceKm)}
             </span>
           </div>
@@ -86,42 +86,42 @@ export function VibeRadarCard({
 
         <div className="p-5 space-y-3">
           <div>
-            <h3 className="font-display text-lg font-semibold text-[#F5EFE6] leading-snug">
+            <h3 className="font-display text-lg font-semibold text-[#FBF7F0] leading-snug">
               {place.name}
             </h3>
-            <p className="mt-1 text-xs text-[#B8B2D8] line-clamp-1">
+            <p className="mt-1 text-xs text-[#C7B8E8] line-clamp-1">
               {place.address}
             </p>
           </div>
 
-          <p className="text-xs leading-relaxed text-[#F5EFE6]/88">
-            <span className="font-medium text-[#5CE1E6]">Why it matches: </span>
+          <p className="text-xs leading-relaxed text-[#FBF7F0]/88">
+            <span className="font-medium text-[#F7D97E]">Why it matches: </span>
             {place.matchReasons.join(' · ')}
           </p>
 
           {/* Unboxed Metadata */}
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#B8B2D8]">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#C7B8E8]">
             <span>{place.priceCategory}</span>
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1">
-              <Clock className="h-3 w-3 text-[#5CE1E6]" aria-hidden="true" />
+              <Clock className="h-3 w-3 text-[#F7D97E]" aria-hidden="true" />
               <span>{place.openingStatus.label}</span>
             </span>
           </div>
 
-          <div className="text-[11px] text-[#B8B2D8]/85">
+          <div className="text-[11px] text-[#C7B8E8]/85">
             {place.atmosphereTags.slice(0, 4).join(' · ')}
             {place.isEstimatedAtmosphere && ' · Estimated from category'}
           </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-t border-[#F5EFE6]/10 px-5 py-3">
+      <div className="flex items-center justify-between gap-2 border-t border-[#FBF7F0]/10 px-5 py-3">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => onLocateOnMap(place.id)}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#B8B2D8] hover:text-[#5CE1E6] transition-colors"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#C7B8E8] hover:text-[#F7D97E] transition-colors"
           >
             <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Map</span>
@@ -130,7 +130,7 @@ export function VibeRadarCard({
             href={`https://www.openstreetmap.org/directions?from=${anchorCoordinates.lat}%2C${anchorCoordinates.lng}&to=${place.coordinates.lat}%2C${place.coordinates.lng}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#B8B2D8] hover:text-[#F5EFE6] transition-colors"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#C7B8E8] hover:text-[#FBF7F0] transition-colors"
           >
             <span>Directions</span>
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -140,7 +140,7 @@ export function VibeRadarCard({
         <button
           type="button"
           onClick={() => onOpenDetail(place.id)}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-[#5CE1E6] hover:text-[#F5EFE6] transition-colors"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-[#F7D97E] hover:text-[#FBF7F0] transition-colors"
         >
           <span>Details</span>
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

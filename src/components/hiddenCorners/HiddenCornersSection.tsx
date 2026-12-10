@@ -117,19 +117,19 @@ export function HiddenCornersSection() {
               />
 
               {displayedCorners.length === 0 ? (
-                <div className="flex flex-col items-center justify-center border border-[#F5EFE6]/12 bg-[#10172B] px-6 py-14 text-center">
-                  <Compass className="h-9 w-9 text-[#B8B2D8]" aria-hidden="true" />
-                  <h3 className="mt-3 font-display text-lg font-medium text-[#F5EFE6]">
+                <div className="flex flex-col items-center justify-center border border-[#FBF7F0]/12 bg-[#1D162B] px-6 py-14 text-center">
+                  <Compass className="h-9 w-9 text-[#C7B8E8]" aria-hidden="true" />
+                  <h3 className="mt-3 font-display text-lg font-medium text-[#FBF7F0]">
                     No hidden corners matched those cues
                   </h3>
-                  <p className="mt-1 max-w-md text-sm text-[#B8B2D8]">
+                  <p className="mt-1 max-w-md text-sm text-[#C7B8E8]">
                     Try another emotional description, switch category, or clear active
                     filters.
                   </p>
                   <button
                     type="button"
                     onClick={clearHiddenCornerFilters}
-                    className="mt-5 rounded-md bg-[#5CE1E6] px-4 py-2 text-xs font-semibold text-[#090D1A] hover:bg-[#7ae9ed] transition-colors"
+                    className="mt-5 rounded-md bg-[#F7D97E] px-4 py-2 text-xs font-semibold text-[#130E1E] hover:bg-[#fae29c] transition-colors"
                   >
                     Reset filters
                   </button>
@@ -153,12 +153,12 @@ export function HiddenCornersSection() {
 
                   {viewMode === 'map' && (
                     <section className="space-y-5 pt-2">
-                      <div className="flex items-end justify-between border-b border-[#F5EFE6]/10 pb-3">
+                      <div className="flex items-end justify-between border-b border-[#FBF7F0]/10 pb-3">
                         <div>
-                          <p className="text-xs font-medium tracking-widest text-[#B8B2D8] uppercase">
+                          <p className="text-xs font-medium tracking-widest text-[#C7B8E8] uppercase">
                             Curated &amp; Discovered Listings
                           </p>
-                          <h3 className="mt-1 font-display text-xl font-semibold text-[#F5EFE6]">
+                          <h3 className="mt-1 font-display text-xl font-semibold text-[#FBF7F0]">
                             All Matching Corners ({displayedCorners.length})
                           </h3>
                         </div>

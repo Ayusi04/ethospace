@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import L from 'leaflet';
 import {
   ArrowLeft,
@@ -14,6 +14,7 @@ import {
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { HiddenCornerPlace } from '../../types/hiddenCorners';
 import { formatCoordinates } from '../../utils/formatters';
+import { DigitalPassportStamp } from '../common/DigitalPassportStamp';
 
 interface HiddenCornerDetailViewProps {
   place: HiddenCornerPlace;
@@ -30,6 +31,7 @@ export function HiddenCornerDetailView({
   onBack,
   onAddExperience,
 }: HiddenCornerDetailViewProps) {
+  const shouldReduceMotion = useReducedMotion();
   const miniMapRef = useRef<HTMLDivElement | null>(null);
   const [reflection, setReflection] = useState('');
   const [atmosphereFelt, setAtmosphereFelt] = useState('Peaceful & Cozy');
@@ -83,24 +85,32 @@ export function HiddenCornerDetailView({
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.25 }}
+      initial={
+        shouldReduceMotion
+          ? { opacity: 0 }
+          : { opacity: 0, clipPath: 'inset(0 0 8% 0)', y: 18 }
+      }
+      animate={
+        shouldReduceMotion
+          ? { opacity: 1 }
+          : { opacity: 1, clipPath: 'inset(0 0 0% 0)', y: 0 }
+      }
+      exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
       className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8 space-y-8"
     >
       {/* Top Action Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#F5EFE6]/10 pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#FBF7F0]/10 pb-5">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 rounded-md border border-[#F5EFE6]/15 bg-[#10172B] px-3.5 py-2 text-xs font-medium text-[#F5EFE6] hover:border-[#5CE1E6] transition-colors"
+            className="inline-flex items-center gap-2 rounded-md border border-[#FBF7F0]/15 bg-[#1D162B] px-3.5 py-2 text-xs font-medium text-[#FBF7F0] hover:border-[#F7D97E] transition-colors whitespace-nowrap shrink-0"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back to Hidden Corners</span>
           </button>
-          <span className="text-xs text-[#B8B2D8]">
+          <span className="text-xs text-[#C7B8E8]">
             {place.city} · {place.neighbourhood}
           </span>
         </div>
@@ -110,10 +120,10 @@ export function HiddenCornerDetailView({
             type="button"
             onClick={() => onToggleSave(place.id)}
             aria-pressed={isSaved}
-            className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               isSaved
-                ? 'bg-[#FF6B6B] text-[#090D1A]'
-                : 'border border-[#F5EFE6]/20 bg-[#10172B] text-[#F5EFE6] hover:border-[#FF6B6B]'
+                ? 'bg-[#FF6B5A] text-[#130E1E]'
+                : 'border border-[#FBF7F0]/20 bg-[#1D162B] text-[#FBF7F0] hover:border-[#FF6B5A]'
             }`}
           >
             <Bookmark className="h-3.5 w-3.5" fill={isSaved ? 'currentColor' : 'none'} />
@@ -124,7 +134,7 @@ export function HiddenCornerDetailView({
             href={`https://www.openstreetmap.org/directions?to=${place.coordinates.lat}%2C${place.coordinates.lng}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-md bg-[#5CE1E6] px-4 py-2 text-xs font-semibold text-[#090D1A] hover:bg-[#7ae9ed] transition-colors"
+            className="inline-flex items-center gap-2 rounded-md bg-[#F7D97E] px-4 py-2 text-xs font-semibold text-[#130E1E] hover:bg-[#fae29c] transition-colors whitespace-nowrap shrink-0"
           >
             <span>Get Directions</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -134,41 +144,53 @@ export function HiddenCornerDetailView({
 
       {/* Main Header + Photographs */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
-        <div className="lg:col-span-7 border border-[#F5EFE6]/15 bg-[#10172B] p-6 sm:p-8 flex flex-col justify-between space-y-5">
+        <div className="lg:col-span-7 border border-[#FBF7F0]/15 bg-[#1D162B] p-6 sm:p-8 flex flex-col justify-between space-y-5">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-[#B8B2D8]">
+              <span className="text-[#C7B8E8]">
                 {place.placeKind} · {place.categories.join(' / ')}
               </span>
               <span
                 className={
-                  isVerified ? 'text-[#5CE1E6] font-medium' : 'text-[#F2C57C] font-medium'
+                  isVerified ? 'text-[#F7D97E] font-medium' : 'text-[#F6AE8D] font-medium'
                 }
               >
                 {place.verifiedLabel}
               </span>
             </div>
 
-            <h1 className="mt-2.5 font-display text-3xl font-semibold text-[#F5EFE6] sm:text-4xl text-balance">
-              {place.name}
-            </h1>
-            <p className="mt-1.5 flex items-center gap-1.5 text-sm text-[#B8B2D8]">
-              <MapPin className="h-4 w-4 text-[#5CE1E6] shrink-0" aria-hidden="true" />
-              <span>{place.address}</span>
-            </p>
+            <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <h1 className="font-display text-3xl font-semibold text-[#FBF7F0] sm:text-4xl text-balance">
+                  {place.name}
+                </h1>
+                <p className="mt-1.5 flex items-center gap-1.5 text-sm text-[#C7B8E8]">
+                  <MapPin className="h-4 w-4 text-[#F7D97E] shrink-0" aria-hidden="true" />
+                  <span>{place.address}</span>
+                </p>
+              </div>
+              <DigitalPassportStamp
+                title={place.name}
+                city={place.city}
+                category={place.placeKind}
+                dateLabel={isVerified ? 'OSM Verified' : 'Community'}
+                variant={isVerified ? 'butter' : 'peach'}
+                compact
+              />
+            </div>
           </div>
 
-          <div className="border-y border-[#F5EFE6]/10 py-5 space-y-2">
-            <p className="text-xs font-medium tracking-widest text-[#FF6B6B] uppercase">
+          <div className="border-y border-[#FBF7F0]/10 py-5 space-y-2">
+            <p className="text-xs font-medium tracking-widest text-[#FF6B5A] uppercase">
               Atmosphere &amp; Personality
             </p>
-            <p className="font-editorial italic text-lg leading-relaxed text-[#F5EFE6]">
+            <p className="font-editorial italic text-lg leading-relaxed text-[#FBF7F0]">
               &ldquo;{place.personality}&rdquo;
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#B8B2D8]">
-            <span className="text-[#F5EFE6] font-medium">Atmosphere cues:</span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#C7B8E8]">
+            <span className="text-[#FBF7F0] font-medium">Atmosphere cues:</span>
             {place.atmosphereTags.map((tag, idx) => (
               <span key={tag} className="inline-flex items-center gap-2">
                 {idx > 0 && <span aria-hidden="true">·</span>}
@@ -184,7 +206,7 @@ export function HiddenCornerDetailView({
             place.photos.slice(0, 2).map((src, idx) => (
               <div
                 key={src + idx}
-                className={`overflow-hidden border border-[#F5EFE6]/15 bg-[#090D1A] ${
+                className={`overflow-hidden border border-[#FBF7F0]/15 bg-[#130E1E] ${
                   place.photos.length === 1 ? 'h-full min-h-[260px]' : 'h-48 sm:h-52'
                 }`}
               >
@@ -197,14 +219,14 @@ export function HiddenCornerDetailView({
               </div>
             ))
           ) : (
-            <div className="flex min-h-[260px] flex-col items-center justify-center border border-[#F5EFE6]/15 bg-[#10172B] p-8 text-center">
-              <span className="text-3xl text-[#F2C57C]" aria-hidden="true">
+            <div className="flex min-h-[260px] flex-col items-center justify-center border border-[#FBF7F0]/15 bg-[#1D162B] p-8 text-center">
+              <span className="text-3xl text-[#F6AE8D]" aria-hidden="true">
                 ◇
               </span>
-              <p className="mt-3 font-editorial italic text-base text-[#F5EFE6]">
+              <p className="mt-3 font-editorial italic text-base text-[#FBF7F0]">
                 No photograph uploaded yet
               </p>
-              <p className="mt-1 text-xs text-[#B8B2D8] max-w-xs">
+              <p className="mt-1 text-xs text-[#C7B8E8] max-w-xs">
                 Submitted by the community without an attached photo.
               </p>
             </div>
@@ -214,42 +236,42 @@ export function HiddenCornerDetailView({
 
       {/* Metadata Strip: Price, Noise Level, Opening Hours, Coordinates */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="border border-[#F5EFE6]/12 bg-[#10172B] p-4">
-          <div className="flex items-center gap-2 text-xs text-[#B8B2D8]">
-            <Wallet className="h-4 w-4 text-[#5CE1E6]" aria-hidden="true" />
+        <div className="border border-[#FBF7F0]/12 bg-[#1D162B] p-4">
+          <div className="flex items-center gap-2 text-xs text-[#C7B8E8]">
+            <Wallet className="h-4 w-4 text-[#F7D97E]" aria-hidden="true" />
             <span>Price Category</span>
           </div>
-          <p className="mt-2 font-display text-base font-semibold text-[#F5EFE6]">
+          <p className="mt-2 font-display text-base font-semibold text-[#FBF7F0]">
             {place.priceCategory}
           </p>
         </div>
 
-        <div className="border border-[#F5EFE6]/12 bg-[#10172B] p-4">
-          <div className="flex items-center gap-2 text-xs text-[#B8B2D8]">
-            <Volume2 className="h-4 w-4 text-[#FF6B6B]" aria-hidden="true" />
+        <div className="border border-[#FBF7F0]/12 bg-[#1D162B] p-4">
+          <div className="flex items-center gap-2 text-xs text-[#C7B8E8]">
+            <Volume2 className="h-4 w-4 text-[#FF6B5A]" aria-hidden="true" />
             <span>Noise Level</span>
           </div>
-          <p className="mt-2 font-display text-base font-semibold text-[#F5EFE6]">
+          <p className="mt-2 font-display text-base font-semibold text-[#FBF7F0]">
             {place.noiseLevel}
           </p>
         </div>
 
-        <div className="border border-[#F5EFE6]/12 bg-[#10172B] p-4">
-          <div className="flex items-center gap-2 text-xs text-[#B8B2D8]">
-            <Clock className="h-4 w-4 text-[#5CE1E6]" aria-hidden="true" />
+        <div className="border border-[#FBF7F0]/12 bg-[#1D162B] p-4">
+          <div className="flex items-center gap-2 text-xs text-[#C7B8E8]">
+            <Clock className="h-4 w-4 text-[#F6AE8D]" aria-hidden="true" />
             <span>Opening Hours</span>
           </div>
-          <p className="mt-2 font-mono-tabular text-sm font-medium text-[#F5EFE6]">
+          <p className="mt-2 font-mono-tabular text-sm font-medium text-[#FBF7F0]">
             {place.openingHours ? place.openingHours : 'Not verified in OSM'}
           </p>
         </div>
 
-        <div className="border border-[#F5EFE6]/12 bg-[#10172B] p-4">
-          <div className="flex items-center gap-2 text-xs text-[#B8B2D8]">
-            <MapPin className="h-4 w-4 text-[#5CE1E6]" aria-hidden="true" />
+        <div className="border border-[#FBF7F0]/12 bg-[#1D162B] p-4">
+          <div className="flex items-center gap-2 text-xs text-[#C7B8E8]">
+            <MapPin className="h-4 w-4 text-[#F7D97E]" aria-hidden="true" />
             <span>Verified Coordinates</span>
           </div>
-          <p className="mt-2 font-mono-tabular text-sm font-medium text-[#F5EFE6]">
+          <p className="mt-2 font-mono-tabular text-sm font-medium text-[#FBF7F0]">
             {formatCoordinates(place.coordinates)}
           </p>
         </div>
@@ -259,25 +281,25 @@ export function HiddenCornerDetailView({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-5 space-y-6">
           {/* Available Facilities */}
-          <div className="border border-[#F5EFE6]/12 bg-[#10172B] p-5 space-y-3">
-            <h2 className="font-display text-lg font-semibold text-[#F5EFE6]">
+          <div className="border border-[#FBF7F0]/12 bg-[#1D162B] p-5 space-y-3">
+            <h2 className="font-display text-lg font-semibold text-[#FBF7F0]">
               Available Facilities
             </h2>
             {place.facilities.length > 0 ? (
-              <ul className="divide-y divide-[#F5EFE6]/10 text-xs">
+              <ul className="divide-y divide-[#FBF7F0]/10 text-xs">
                 {place.facilities.map((fac) => (
                   <li
                     key={fac.label}
                     className="flex items-center justify-between py-2.5"
                   >
-                    <span className="text-[#F5EFE6]">{fac.label}</span>
+                    <span className="text-[#FBF7F0]">{fac.label}</span>
                     <span
                       className={
                         fac.available === true
-                          ? 'text-[#5CE1E6] font-medium'
+                          ? 'text-[#A9DFC9] font-medium'
                           : fac.available === 'limited'
-                            ? 'text-[#F2C57C]'
-                            : 'text-[#B8B2D8]/70'
+                            ? 'text-[#F7D97E]'
+                            : 'text-[#C7B8E8]/70'
                       }
                     >
                       {fac.available === true
@@ -292,37 +314,37 @@ export function HiddenCornerDetailView({
                 ))}
               </ul>
             ) : (
-              <p className="text-xs text-[#B8B2D8]">
+              <p className="text-xs text-[#C7B8E8]">
                 No facility tags recorded yet in OpenStreetMap for this listing.
               </p>
             )}
           </div>
 
           {/* Embedded Mini Map */}
-          <div className="border border-[#F5EFE6]/12 bg-[#10172B] overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#F5EFE6]/10 px-4 py-3 text-xs">
-              <span className="font-medium text-[#F5EFE6]">Map Location</span>
+          <div className="border border-[#FBF7F0]/12 bg-[#1D162B] overflow-hidden">
+            <div className="flex items-center justify-between border-b border-[#FBF7F0]/10 px-4 py-3 text-xs">
+              <span className="font-medium text-[#FBF7F0]">Map Location</span>
               <a
                 href={`https://www.openstreetmap.org/?mlat=${place.coordinates.lat}&mlon=${place.coordinates.lng}#map=17/${place.coordinates.lat}/${place.coordinates.lng}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#5CE1E6] hover:underline"
+                className="text-[#F7D97E] hover:underline"
               >
                 View on OpenStreetMap
               </a>
             </div>
-            <div ref={miniMapRef} className="h-64 w-full bg-[#090D1A]" />
+            <div ref={miniMapRef} className="h-64 w-full bg-[#130E1E]" />
           </div>
         </div>
 
         {/* Community Experiences (Real User-Submitted Only) */}
-        <div className="lg:col-span-7 border border-[#F5EFE6]/12 bg-[#10172B] p-5 sm:p-6 flex flex-col justify-between space-y-6">
+        <div className="lg:col-span-7 border border-[#FBF7F0]/12 bg-[#1D162B] p-5 sm:p-6 flex flex-col justify-between space-y-6">
           <div className="space-y-4">
             <div>
-              <h2 className="font-display text-lg font-semibold text-[#F5EFE6]">
+              <h2 className="font-display text-lg font-semibold text-[#FBF7F0]">
                 Community Experiences
               </h2>
-              <p className="mt-1 text-xs text-[#B8B2D8]">
+              <p className="mt-1 text-xs text-[#C7B8E8]">
                 Real reflections contributed by visitors—never fabricated or synthesized.
               </p>
             </div>
@@ -332,28 +354,28 @@ export function HiddenCornerDetailView({
                 {place.communityExperiences.map((exp) => (
                   <div
                     key={exp.id}
-                    className="border border-[#F5EFE6]/10 bg-[#090D1A] p-4 space-y-1.5"
+                    className="border border-[#FBF7F0]/10 bg-[#130E1E] p-4 space-y-1.5"
                   >
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[#5CE1E6]">
+                      <span className="font-medium text-[#F7D97E]">
                         Felt {exp.atmosphereFelt}
                       </span>
-                      <span className="font-mono-tabular text-[#B8B2D8]">
+                      <span className="font-mono-tabular text-[#C7B8E8]">
                         {exp.submittedAt}
                       </span>
                     </div>
-                    <p className="font-editorial italic text-sm leading-relaxed text-[#F5EFE6]">
+                    <p className="font-editorial italic text-sm leading-relaxed text-[#FBF7F0]">
                       &ldquo;{exp.reflection}&rdquo;
                     </p>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="border border-dashed border-[#F5EFE6]/15 bg-[#090D1A]/70 p-6 text-center">
-                <p className="font-editorial italic text-sm text-[#F5EFE6]">
+              <div className="border border-dashed border-[#FBF7F0]/15 bg-[#130E1E]/70 p-6 text-center">
+                <p className="font-editorial italic text-sm text-[#FBF7F0]">
                   No community reflections recorded here yet.
                 </p>
-                <p className="mt-1 text-xs text-[#B8B2D8]">
+                <p className="mt-1 text-xs text-[#C7B8E8]">
                   Have you visited {place.name}? Share what the corner felt like below.
                 </p>
               </div>
@@ -363,12 +385,12 @@ export function HiddenCornerDetailView({
           {/* Add Reflection Form */}
           <form
             onSubmit={handleSubmit}
-            className="border-t border-[#F5EFE6]/10 pt-5 space-y-3"
+            className="border-t border-[#FBF7F0]/10 pt-5 space-y-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor="cafe-exp-input"
-                className="text-xs font-medium text-[#F5EFE6]"
+                className="text-xs font-medium text-[#FBF7F0]"
               >
                 Leave a reflection for {place.name}
               </label>
@@ -376,7 +398,7 @@ export function HiddenCornerDetailView({
                 aria-label="Atmosphere felt"
                 value={atmosphereFelt}
                 onChange={(e) => setAtmosphereFelt(e.target.value)}
-                className="rounded-md border border-[#F5EFE6]/15 bg-[#090D1A] px-2.5 py-1 text-xs text-[#F5EFE6]"
+                className="rounded-md border border-[#FBF7F0]/15 bg-[#130E1E] px-2.5 py-1 text-xs text-[#FBF7F0]"
               >
                 <option value="Peaceful & Cozy">Peaceful &amp; Cozy</option>
                 <option value="Nostalgic">Nostalgic</option>
@@ -392,24 +414,24 @@ export function HiddenCornerDetailView({
               value={reflection}
               onChange={(e) => setReflection(e.target.value)}
               placeholder="What stood out—the window light, tea aroma, seating, or quietness?"
-              className="w-full rounded-md border border-[#F5EFE6]/15 bg-[#090D1A] p-3 text-sm text-[#F5EFE6] placeholder:text-[#B8B2D8]/50 focus:border-[#5CE1E6] focus:outline-none"
+              className="w-full rounded-md border border-[#FBF7F0]/15 bg-[#130E1E] p-3 text-sm text-[#FBF7F0] placeholder:text-[#C7B8E8]/50 focus:border-[#F7D97E] focus:outline-none"
             />
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               {submittedNotice ? (
-                <span className="inline-flex items-center gap-1.5 text-xs text-[#5CE1E6]">
+                <span className="inline-flex items-center gap-1.5 text-xs text-[#A9DFC9]">
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
                   Reflection saved to your local atlas.
                 </span>
               ) : (
-                <span className="text-[11px] text-[#B8B2D8]">
+                <span className="text-[11px] text-[#C7B8E8]">
                   Voluntary &amp; stored locally in your browser
                 </span>
               )}
               <button
                 type="submit"
                 disabled={!reflection.trim()}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#FF6B6B] px-4 py-2 text-xs font-semibold text-[#090D1A] hover:bg-[#ff8585] disabled:opacity-50 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#FF6B5A] px-4 py-2 text-xs font-semibold text-[#130E1E] hover:bg-[#ff8374] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
               >
                 <Feather className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Post Reflection</span>

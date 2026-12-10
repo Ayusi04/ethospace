@@ -25,9 +25,9 @@ export function getSentimentProfile(peiScore: number): SentimentProfile {
       tier: 'restorative',
       label: 'Positive & Restorative',
       symbol: '●',
-      textClass: 'text-[#5CE1E6]',
-      accentHex: '#5CE1E6',
-      borderClass: 'border-[#5CE1E6]/30',
+      textClass: 'text-[#F7D97E]',
+      accentHex: '#F7D97E',
+      borderClass: 'border-[#F7D97E]/30',
       markerClass: 'etho-marker--peaceful',
       description: 'Predominantly calm, welcoming, and emotionally restorative.',
     };
@@ -37,9 +37,9 @@ export function getSentimentProfile(peiScore: number): SentimentProfile {
       tier: 'mixed',
       label: 'Mixed & Dynamic',
       symbol: '◐',
-      textClass: 'text-[#F2C57C]',
-      accentHex: '#F2C57C',
-      borderClass: 'border-[#F2C57C]/30',
+      textClass: 'text-[#F6AE8D]',
+      accentHex: '#F6AE8D',
+      borderClass: 'border-[#F6AE8D]/30',
       markerClass: 'etho-marker--nostalgic',
       description: 'Energetic and culturally vivid with noticeable spatial friction.',
     };
@@ -48,9 +48,9 @@ export function getSentimentProfile(peiScore: number): SentimentProfile {
     tier: 'tense',
     label: 'High Sensory Load',
     symbol: '▲',
-    textClass: 'text-[#FF6B6B]',
-    accentHex: '#FF6B6B',
-    borderClass: 'border-[#FF6B6B]/30',
+    textClass: 'text-[#FF6B5A]',
+    accentHex: '#FF6B5A',
+    borderClass: 'border-[#FF6B5A]/30',
     markerClass: 'etho-marker--overwhelming',
     description: 'Elevated crowding, navigational complexity, or sensory strain.',
   };
@@ -77,12 +77,12 @@ export function getObservationBadgeStyle(sentiment: SentimentTier): {
   textClass: string;
 } {
   if (sentiment === 'positive') {
-    return { symbol: '●', label: 'Resonant', textClass: 'text-[#5CE1E6]' };
+    return { symbol: '●', label: 'Resonant', textClass: 'text-[#F7D97E]' };
   }
   if (sentiment === 'neutral') {
-    return { symbol: '◐', label: 'Reflective', textClass: 'text-[#B8B2D8]' };
+    return { symbol: '◐', label: 'Reflective', textClass: 'text-[#C7B8E8]' };
   }
-  return { symbol: '▲', label: 'Sensory Load', textClass: 'text-[#FF6B6B]' };
+  return { symbol: '▲', label: 'Sensory Load', textClass: 'text-[#FF6B5A]' };
 }
 
 export function loadStoredContributions(): StoredContribution[] {

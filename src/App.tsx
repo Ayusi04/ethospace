@@ -73,7 +73,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#090D1A] text-[#F5EFE6]">
+      <div className="min-h-screen flex flex-col bg-[#130E1E] text-[#FBF7F0]">
         <CustomCursor />
         <TopNav
           activeSection={activeSection}
@@ -110,149 +110,153 @@ export function App() {
                       onShareExperience={() => openShareForPlace()}
                       onFilterByEmotion={handleFilterFromHero}
                       onSelectPlace={openPlaceDetail}
+                      onOpenVibeRadar={() => navigateToSection('viberadar')}
+                      onOpenHiddenCorners={() => navigateToSection('hidden-corners')}
                     />
                     <ExplorePlacesSection
                       allPlaces={allPlaces}
                       places={filteredPlaces}
                       totalCount={allPlaces.length}
-                    summary={observatorySummary}
+                      summary={observatorySummary}
+                      searchQuery={searchQuery}
+                      onSearchChange={setSearchQuery}
+                      selectedCategory={selectedCategory}
+                      onCategoryChange={setSelectedCategory}
+                      selectedEmotion={selectedEmotion}
+                      onEmotionChange={setSelectedEmotion}
+                      sentimentFilter={sentimentFilter}
+                      onSentimentFilterChange={setSentimentFilter}
+                      sortBy={sortBy}
+                      onSortChange={setSortBy}
+                      onResetFilters={resetFilters}
+                      onSelectPlace={openPlaceDetail}
+                      onShareForPlace={openShareForPlace}
+                      onLocateOnMap={handleLocateOnMap}
+                      onOpenHiddenCorners={() => navigateToSection('hidden-corners')}
+                      onOpenVibeRadar={() => navigateToSection('viberadar')}
+                    />
+                  </>
+                )}
+
+                {activeSection === 'map' && (
+                  <ExperienceMapSection
+                    places={filteredPlaces}
                     searchQuery={searchQuery}
                     onSearchChange={setSearchQuery}
                     selectedCategory={selectedCategory}
                     onCategoryChange={setSelectedCategory}
                     selectedEmotion={selectedEmotion}
                     onEmotionChange={setSelectedEmotion}
-                    sentimentFilter={sentimentFilter}
-                    onSentimentFilterChange={setSentimentFilter}
-                    sortBy={sortBy}
-                    onSortChange={setSortBy}
-                    onResetFilters={resetFilters}
-                    onSelectPlace={openPlaceDetail}
+                    activePlaceId={mapActivePlaceId}
+                    onSelectPlaceOnMap={setMapActivePlaceId}
+                    mapViewMode={mapViewMode}
+                    onViewModeChange={setMapViewMode}
+                    onOpenDetail={openPlaceDetail}
                     onShareForPlace={openShareForPlace}
-                    onLocateOnMap={handleLocateOnMap}
                   />
-                </>
-              )}
+                )}
 
-              {activeSection === 'map' && (
-                <ExperienceMapSection
-                  places={filteredPlaces}
-                  searchQuery={searchQuery}
-                  onSearchChange={setSearchQuery}
-                  selectedCategory={selectedCategory}
-                  onCategoryChange={setSelectedCategory}
-                  selectedEmotion={selectedEmotion}
-                  onEmotionChange={setSelectedEmotion}
-                  activePlaceId={mapActivePlaceId}
-                  onSelectPlaceOnMap={setMapActivePlaceId}
-                  mapViewMode={mapViewMode}
-                  onViewModeChange={setMapViewMode}
-                  onOpenDetail={openPlaceDetail}
-                  onShareForPlace={openShareForPlace}
-                />
-              )}
+                {activeSection === 'visualize' && (
+                  <div className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+                    <MoodConstellation
+                      places={allPlaces}
+                      activeEmotion={selectedEmotion}
+                      onSelectEmotion={setSelectedEmotion}
+                      onSelectPlace={openPlaceDetail}
+                      onLocateOnMap={handleLocateOnMap}
+                    />
+                    <EmotionalIntelligencePanel
+                      places={filteredPlaces}
+                      summary={observatorySummary}
+                      activeEmotion={selectedEmotion}
+                      onSelectEmotion={setSelectedEmotion}
+                      onSelectPlace={openPlaceDetail}
+                      onLocateOnMap={handleLocateOnMap}
+                    />
+                  </div>
+                )}
 
-              {activeSection === 'visualize' && (
-                <div className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6 lg:px-8 space-y-8">
-                  <MoodConstellation
+                {activeSection === 'viberadar' && <VibeRadarSection />}
+
+                {activeSection === 'hidden-corners' && <HiddenCornersSection />}
+
+                {activeSection === 'share' && (
+                  <ShareExperienceSection
                     places={allPlaces}
-                    activeEmotion={selectedEmotion}
-                    onSelectEmotion={setSelectedEmotion}
-                    onSelectPlace={openPlaceDetail}
-                    onLocateOnMap={handleLocateOnMap}
+                    presetPlaceId={sharePresetPlaceId}
+                    onSubmitExperience={submitExperience}
+                    onInspectPlace={openPlaceDetail}
                   />
-                  <EmotionalIntelligencePanel
-                    places={filteredPlaces}
-                    summary={observatorySummary}
-                    activeEmotion={selectedEmotion}
-                    onSelectEmotion={setSelectedEmotion}
-                    onSelectPlace={openPlaceDetail}
-                    onLocateOnMap={handleLocateOnMap}
-                  />
-                </div>
-              )}
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </main>
 
-              {activeSection === 'viberadar' && <VibeRadarSection />}
-
-              {activeSection === 'hidden-corners' && <HiddenCornersSection />}
-
-              {activeSection === 'share' && (
-                <ShareExperienceSection
-                  places={allPlaces}
-                  presetPlaceId={sharePresetPlaceId}
-                  onSubmitExperience={submitExperience}
-                  onInspectPlace={openPlaceDetail}
-                />
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </main>
-
-      <footer className="mt-16 border-t border-[#F5EFE6]/10 bg-[#090D1A]">
-        <div className="mx-auto flex max-w-[1360px] flex-col gap-3 px-4 py-6 text-xs text-[#B8B2D8] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <p>
-            ETHOSPACE — Every place has a feeling · Demonstration atlas across West
-            Bengal
-          </p>
-          <div className="flex flex-wrap items-center gap-5">
-            <button
-              type="button"
-              onClick={() => navigateToSection('explore')}
-              className="hover:text-[#F5EFE6] transition-colors"
-            >
-              Explore
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateToSection('viberadar')}
-              className="hover:text-[#F5EFE6] transition-colors"
-            >
-              VibeRadar
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateToSection('hidden-corners')}
-              className="hover:text-[#F5EFE6] transition-colors"
-            >
-              Hidden Corners
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateToSection('map')}
-              className="hover:text-[#F5EFE6] transition-colors"
-            >
-              Experience Map
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateToSection('visualize')}
-              className="hover:text-[#F5EFE6] transition-colors"
-            >
-              Visualizations
-            </button>
-            <button
-              type="button"
-              onClick={() => openShareForPlace()}
-              className="hover:text-[#FF6B6B] transition-colors"
-            >
-              Share Experience
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsMethodologyOpen(true)}
-              className="hover:text-[#F5EFE6] transition-colors"
-            >
-              Methodology
-            </button>
+        <footer className="mt-16 border-t border-[#FBF7F0]/10 bg-[#130E1E]">
+          <div className="mx-auto flex max-w-[1360px] flex-col gap-3 px-4 py-6 text-xs text-[#C7B8E8] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <p>
+              ETHOSPACE — Every place has a feeling · Demonstration atlas across West
+              Bengal
+            </p>
+            <div className="flex flex-wrap items-center gap-5">
+              <button
+                type="button"
+                onClick={() => navigateToSection('explore')}
+                className="hover:text-[#FBF7F0] transition-colors"
+              >
+                Explore
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToSection('viberadar')}
+                className="hover:text-[#FBF7F0] transition-colors"
+              >
+                VibeRadar
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToSection('hidden-corners')}
+                className="hover:text-[#FBF7F0] transition-colors"
+              >
+                Hidden Corners
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToSection('map')}
+                className="hover:text-[#FBF7F0] transition-colors"
+              >
+                Experience Map
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToSection('visualize')}
+                className="hover:text-[#FBF7F0] transition-colors"
+              >
+                Visualizations
+              </button>
+              <button
+                type="button"
+                onClick={() => openShareForPlace()}
+                className="hover:text-[#FF6B5A] transition-colors"
+              >
+                Share Experience
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsMethodologyOpen(true)}
+                className="hover:text-[#FBF7F0] transition-colors"
+              >
+                Methodology
+              </button>
+            </div>
           </div>
-        </div>
-      </footer>
+        </footer>
 
-      <MethodologyModal
-        isOpen={isMethodologyOpen}
-        onClose={() => setIsMethodologyOpen(false)}
-      />
+        <MethodologyModal
+          isOpen={isMethodologyOpen}
+          onClose={() => setIsMethodologyOpen(false)}
+        />
       </div>
     </MotionConfig>
   );

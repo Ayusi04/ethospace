@@ -100,17 +100,17 @@ export function MoodConstellation({
   const originPos = STAR_COORDS[selectedStar];
 
   return (
-    <section className="mt-10 border border-[#F5EFE6]/12 bg-[#090D1A] p-5 sm:p-8">
-      <div className="flex flex-col gap-3 border-b border-[#F5EFE6]/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <section className="mt-10 border border-[#FBF7F0]/12 bg-[#130E1E] p-5 sm:p-8">
+      <div className="flex flex-col gap-3 border-b border-[#FBF7F0]/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-medium tracking-widest text-[#B8B2D8] uppercase">
+          <p className="text-xs font-medium tracking-widest text-[#C7B8E8] uppercase">
             Mood Constellation
           </p>
-          <h3 className="mt-1 font-editorial text-2xl font-normal text-[#F5EFE6] sm:text-3xl">
+          <h3 className="mt-1 font-editorial text-2xl font-normal text-[#FBF7F0] sm:text-3xl">
             Navigate by Emotional Stars
           </h3>
         </div>
-        <p className="text-xs text-[#B8B2D8] max-w-md leading-relaxed">
+        <p className="text-xs text-[#C7B8E8] max-w-md leading-relaxed">
           Move across the sky or tap any emotion star to illuminate connecting filaments
           and reveal the West Bengal places resonating with that feeling.
         </p>
@@ -123,7 +123,7 @@ export function MoodConstellation({
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
           data-cursor="Star"
-          className="relative lg:col-span-7 h-[340px] sm:h-[400px] overflow-hidden border border-[#F5EFE6]/12 bg-[#070A14]"
+          className="relative lg:col-span-7 h-[340px] sm:h-[400px] overflow-hidden border border-[#FBF7F0]/12 bg-[#0D0916]"
           style={{
             backgroundImage: `radial-gradient(circle at ${originPos.x}% ${originPos.y}%, ${selectedMeta.atmosphereBg}, transparent 55%)`,
           }}
@@ -138,7 +138,7 @@ export function MoodConstellation({
             {/* Subtle structural sky links between emotion stars */}
             <path
               d="M18 26 L35 18 L52 28 L70 20 L84 42 M30 66 L52 28 M64 72 L52 28"
-              stroke="rgba(184, 178, 216, 0.16)"
+              stroke="rgba(199, 184, 232, 0.18)"
               strokeWidth="0.25"
               strokeDasharray="1.2 1.2"
               fill="none"
@@ -154,9 +154,9 @@ export function MoodConstellation({
                   y1={originPos.y}
                   x2={pos.x}
                   y2={pos.y}
-                  stroke={isBright ? selectedMeta.hex : 'rgba(245, 239, 230, 0.12)'}
+                  stroke={isBright ? selectedMeta.hex : 'rgba(251, 247, 240, 0.12)'}
                   strokeWidth={isBright ? '0.45' : '0.2'}
-                  strokeOpacity={isBright ? 0.78 : 0.3}
+                  strokeOpacity={isBright ? 0.8 : 0.3}
                   initial={prefersReduced ? undefined : { pathLength: 0 }}
                   animate={{ pathLength: 1 }}
                   transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
@@ -178,11 +178,11 @@ export function MoodConstellation({
                   type="button"
                   onClick={() => onSelectPlace(place.id)}
                   style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
-                  className="group absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6] rounded-sm"
+                  className="group absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7D97E] rounded-sm"
                 >
                   <span
                     className={`h-2.5 w-2.5 rounded-full transition-transform group-hover:scale-150 ${
-                      isHighlighted ? 'bg-[#F5EFE6]' : 'bg-[#B8B2D8]/45'
+                      isHighlighted ? 'bg-[#FBF7F0]' : 'bg-[#C7B8E8]/45'
                     }`}
                     style={
                       isHighlighted
@@ -190,7 +190,7 @@ export function MoodConstellation({
                         : undefined
                     }
                   />
-                  <span className="mt-1 max-w-[100px] truncate text-[10px] text-[#B8B2D8] group-hover:text-[#F5EFE6]">
+                  <span className="mt-1 max-w-[100px] truncate text-[10px] text-[#C7B8E8] group-hover:text-[#FBF7F0]">
                     {place.name}
                   </span>
                 </button>
@@ -217,12 +217,12 @@ export function MoodConstellation({
                       : { scale: isSelected ? 1.24 : 1 }
                   }
                   whileTap={prefersReduced ? undefined : { scale: 0.94 }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6] rounded-full p-1"
+                  className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7D97E] rounded-full p-1"
                 >
                   <span
-                    className="flex h-8 w-8 items-center justify-center rounded-full border bg-[#090D1A]/90 text-sm transition-shadow"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border bg-[#130E1E]/95 text-sm transition-shadow"
                     style={{
-                      borderColor: isSelected ? emo.hex : 'rgba(245, 239, 230, 0.25)',
+                      borderColor: isSelected ? emo.hex : 'rgba(251, 247, 240, 0.25)',
                       color: emo.hex,
                       boxShadow: isSelected ? `0 0 20px ${emo.hex}66` : 'none',
                     }}
@@ -232,7 +232,7 @@ export function MoodConstellation({
                   </span>
                   <span
                     className={`mt-1 text-[11px] font-medium whitespace-nowrap ${
-                      isSelected ? 'text-[#F5EFE6]' : 'text-[#B8B2D8]'
+                      isSelected ? 'text-[#FBF7F0]' : 'text-[#C7B8E8]'
                     }`}
                   >
                     {emo.label}
@@ -244,7 +244,7 @@ export function MoodConstellation({
         </div>
 
         {/* Selected Star Matching Places Panel */}
-        <div className="lg:col-span-5 flex flex-col justify-between border border-[#F5EFE6]/12 bg-[#10172B] p-5">
+        <div className="lg:col-span-5 flex flex-col justify-between border border-[#FBF7F0]/12 bg-[#1D162B] p-5">
           <AnimatePresence mode="wait">
             <motion.div
               key={selectedStar}
@@ -254,13 +254,13 @@ export function MoodConstellation({
               transition={{ duration: 0.22 }}
               className="space-y-4"
             >
-              <div className="flex items-start justify-between gap-2 border-b border-[#F5EFE6]/10 pb-3">
+              <div className="flex items-start justify-between gap-2 border-b border-[#FBF7F0]/10 pb-3">
                 <div>
-                  <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5CE1E6]">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#F7D97E]">
                     <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Selected Star Resonance</span>
                   </p>
-                  <h4 className="mt-1 flex items-center gap-2 font-display text-xl font-semibold text-[#F5EFE6]">
+                  <h4 className="mt-1 flex items-center gap-2 font-display text-xl font-semibold text-[#FBF7F0]">
                     <span style={{ color: selectedMeta.hex }} aria-hidden="true">
                       {selectedMeta.glyph}
                     </span>
@@ -274,13 +274,13 @@ export function MoodConstellation({
                       activeEmotion === selectedStar ? 'All' : selectedStar
                     )
                   }
-                  className="rounded-md border border-[#F5EFE6]/20 bg-[#090D1A] px-2.5 py-1 text-xs font-medium text-[#F5EFE6] hover:border-[#5CE1E6]"
+                  className="rounded-md border border-[#FBF7F0]/20 bg-[#130E1E] px-2.5 py-1 text-xs font-medium text-[#FBF7F0] hover:border-[#F7D97E]"
                 >
                   {activeEmotion === selectedStar ? 'Clear filter' : 'Apply filter'}
                 </button>
               </div>
 
-              <p className="font-editorial italic text-sm text-[#B8B2D8]">
+              <p className="font-editorial italic text-sm text-[#C7B8E8]">
                 {selectedMeta.description}
               </p>
 
@@ -288,17 +288,17 @@ export function MoodConstellation({
                 {matchedPlaces.map(({ place, weight }) => (
                   <div
                     key={place.id}
-                    className="flex items-center justify-between gap-3 border border-[#F5EFE6]/10 bg-[#090D1A] px-3.5 py-2.5"
+                    className="flex items-center justify-between gap-3 border border-[#FBF7F0]/10 bg-[#130E1E] px-3.5 py-2.5"
                   >
                     <div className="min-w-0">
                       <button
                         type="button"
                         onClick={() => onSelectPlace(place.id)}
-                        className="text-left text-sm font-medium text-[#F5EFE6] hover:text-[#5CE1E6] truncate block max-w-full"
+                        className="text-left text-sm font-medium text-[#FBF7F0] hover:text-[#F7D97E] truncate block max-w-full"
                       >
                         {place.name}
                       </button>
-                      <p className="text-xs text-[#B8B2D8]">
+                      <p className="text-xs text-[#C7B8E8]">
                         {place.city} · {place.category}
                       </p>
                     </div>
@@ -313,7 +313,7 @@ export function MoodConstellation({
                         type="button"
                         onClick={() => onLocateOnMap(place.id)}
                         aria-label={`Locate ${place.name} on map`}
-                        className="rounded-sm border border-[#F5EFE6]/15 p-1.5 text-[#B8B2D8] hover:text-[#5CE1E6]"
+                        className="rounded-sm border border-[#FBF7F0]/15 p-1.5 text-[#C7B8E8] hover:text-[#F7D97E]"
                       >
                         <MapPin className="h-3.5 w-3.5" />
                       </button>
@@ -321,7 +321,7 @@ export function MoodConstellation({
                         type="button"
                         onClick={() => onSelectPlace(place.id)}
                         aria-label={`Open ${place.name}`}
-                        className="rounded-sm border border-[#F5EFE6]/15 p-1.5 text-[#B8B2D8] hover:text-[#FF6B6B]"
+                        className="rounded-sm border border-[#FBF7F0]/15 p-1.5 text-[#C7B8E8] hover:text-[#FF6B5A]"
                       >
                         <ArrowUpRight className="h-3.5 w-3.5" />
                       </button>
