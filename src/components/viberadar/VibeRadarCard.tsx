@@ -1,0 +1,144 @@
+import { motion } from 'framer-motion';
+import {
+  ArrowUpRight,
+  Bookmark,
+  Clock,
+  ExternalLink,
+  MapPin,
+} from 'lucide-react';
+import { RADAR_CATEGORY_META } from '../../data/vibeRadarConfig';
+import { formatDistance } from '../../services/vibeRadarService';
+import { Coordinates } from '../../types/place';
+import { RadarPlaceRecord } from '../../types/vibeRadar';
+
+interface VibeRadarCardProps {
+  place: RadarPlaceRecord;
+  anchorCoordinates: Coordinates;
+  isSaved: boolean;
+  index: number;
+  onToggleSave: (place: RadarPlaceRecord) => void;
+  onOpenDetail: (id: string) => void;
+  onLocateOnMap: (id: string) => void;
+}
+
+export function VibeRadarCard({
+  place,
+  anchorCoordinates,
+  isSaved,
+  index,
+  onToggleSave,
+  onOpenDetail,
+  onLocateOnMap,
+}: VibeRadarCardProps) {
+  const catMeta = RADAR_CATEGORY_META[place.category];
+
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, delay: Math.min(index * 0.035, 0.22) }}
+      className="group flex flex-col justify-between border border-[#F5EFE6]/12 bg-[#10172B] hover:border-[#5CE1E6]/45 transition-colors overflow-hidden"
+    >
+      <div>
+        <div className="relative h-44 w-full overflow-hidden bg-[#090D1A]">
+          <img
+            src={place.image}
+            alt={place.name}
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#090D1A]/90 via-[#090D1A]/20 to-transparent" />
+
+          <button
+            type="button"
+            onClick={() => onToggleSave(place)}
+            aria-label={
+              isSaved ? 'Remove from My Collection' : 'Save to My Collection'
+            }
+            className={`absolute right-3 top-3 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-md border p-2 backdrop-blur-sm transition-colors ${
+              isSaved
+                ? 'border-[#FF6B6B] bg-[#FF6B6B] text-[#090D1A]'
+                : 'border-[#F5EFE6]/25 bg-[#090D1A]/80 text-[#F5EFE6] hover:border-[#5CE1E6]'
+            }`}
+          >
+            <Bookmark
+              className="h-3.5 w-3.5"
+              fill={isSaved ? 'currentColor' : 'none'}
+            />
+          </button>
+
+          <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 text-xs">
+            <span className="font-medium text-[#F5EFE6]">
+              {catMeta.glyph} {place.category}
+            </span>
+            <span className="font-mono-tabular font-semibold text-[#5CE1E6]">
+              {formatDistance(place.distanceKm)}
+            </span>
+          </div>
+        </div>
+
+        <div className="p-5 space-y-3">
+          <div>
+            <h3 className="font-display text-lg font-semibold text-[#F5EFE6] leading-snug">
+              {place.name}
+            </h3>
+            <p className="mt-1 text-xs text-[#B8B2D8] line-clamp-1">
+              {place.address}
+            </p>
+          </div>
+
+          <p className="text-xs leading-relaxed text-[#F5EFE6]/88">
+            <span className="font-medium text-[#5CE1E6]">Why it matches: </span>
+            {place.matchReasons.join(' · ')}
+          </p>
+
+          {/* Unboxed Metadata */}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#B8B2D8]">
+            <span>{place.priceCategory}</span>
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="h-3 w-3 text-[#5CE1E6]" aria-hidden="true" />
+              <span>{place.openingStatus.label}</span>
+            </span>
+          </div>
+
+          <div className="text-[11px] text-[#B8B2D8]/85">
+            {place.atmosphereTags.slice(0, 4).join(' · ')}
+            {place.isEstimatedAtmosphere && ' · Estimated from category'}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 border-t border-[#F5EFE6]/10 px-5 py-3">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => onLocateOnMap(place.id)}
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#B8B2D8] hover:text-[#5CE1E6] transition-colors"
+          >
+            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Map</span>
+          </button>
+          <a
+            href={`https://www.openstreetmap.org/directions?from=${anchorCoordinates.lat}%2C${anchorCoordinates.lng}&to=${place.coordinates.lat}%2C${place.coordinates.lng}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#B8B2D8] hover:text-[#F5EFE6] transition-colors"
+          >
+            <span>Directions</span>
+            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+          </a>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onOpenDetail(place.id)}
+          className="inline-flex items-center gap-1 text-xs font-semibold text-[#5CE1E6] hover:text-[#F5EFE6] transition-colors"
+        >
+          <span>Details</span>
+          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </div>
+    </motion.article>
+  );
+}

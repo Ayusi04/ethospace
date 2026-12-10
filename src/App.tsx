@@ -8,6 +8,7 @@ import { TopNav } from './components/layout/TopNav';
 import { ExperienceMapSection } from './components/map/ExperienceMapSection';
 import { MethodologyModal } from './components/modals/MethodologyModal';
 import { ShareExperienceSection } from './components/share/ShareExperienceSection';
+import { VibeRadarSection } from './components/viberadar/VibeRadarSection';
 import { usePlaceExplorer } from './hooks/usePlaceExplorer';
 import { EmotionCategory } from './types/place';
 
@@ -159,6 +160,8 @@ export function App() {
                 </div>
               )}
 
+              {activeSection === 'viberadar' && <VibeRadarSection />}
+
               {activeSection === 'hidden-corners' && <HiddenCornersSection />}
 
               {activeSection === 'share' && (
@@ -187,6 +190,13 @@ export function App() {
               className="hover:text-[#F5EFE6] transition-colors"
             >
               Explore
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateToSection('viberadar')}
+              className="hover:text-[#F5EFE6] transition-colors"
+            >
+              VibeRadar
             </button>
             <button
               type="button"

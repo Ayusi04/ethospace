@@ -51,7 +51,7 @@ export function TopNav({
         {/* Zone 2: Concise single-line navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7"
+          className="hidden md:flex items-center gap-5 lg:gap-7"
         >
           <button
             type="button"
@@ -64,6 +64,21 @@ export function TopNav({
           >
             Explore
             {activeSection === 'explore' && !hasActiveDetail && (
+              <span className="absolute inset-x-0 -bottom-[15px] h-0.5 bg-[#5CE1E6]" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleNav('viberadar')}
+            className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5CE1E6] ${
+              activeSection === 'viberadar' && !hasActiveDetail
+                ? 'text-[#5CE1E6]'
+                : 'text-[#B8B2D8] hover:text-[#F5EFE6]'
+            }`}
+          >
+            VibeRadar
+            {activeSection === 'viberadar' && !hasActiveDetail && (
               <span className="absolute inset-x-0 -bottom-[15px] h-0.5 bg-[#5CE1E6]" />
             )}
           </button>
@@ -163,6 +178,15 @@ export function TopNav({
               }`}
             >
               Explore Places
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNav('viberadar')}
+              className={`rounded-md px-3 py-2.5 text-left text-sm font-medium ${
+                activeSection === 'viberadar' ? 'bg-[#10172B] text-[#5CE1E6]' : 'text-[#F5EFE6]'
+              }`}
+            >
+              VibeRadar
             </button>
             <button
               type="button"
