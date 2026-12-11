@@ -1,142 +1,130 @@
-\<div align="center">
+<div align="center">
 
-\<img src="[https://readme-typing-svg.demolab.com?font=Space+Grotesk&weight=600&size=38&duration=3000&pause=1000&color=8B7CF6&center=true&vCenter=true&width=650&lines=ETHOSPACE.;Feel+the+place.+Find+your+vibe.;Discover+places+that+feel+like+you](https://readme-typing-svg.demolab.com?font=Space+Grotesk\&weight=600\&size=38\&duration=3000\&pause=1000\&color=8B7CF6\&center=true\&vCenter=true\&width=650\&lines=ETHOSPACE.;Feel+the+place.+Find+your+vibe.;Discover+places+that+feel+like+you)." alt="Ethospace" />
+<img src="https://capsule-render.vercel.app/api?type=venom&height=220&text=ETHOSPACE&fontSize=65&color=0:8B7CF6,50:C3A6FF,100:FFC5DA&stroke=8B7CF6&fontColor=ffffff&animation=twinkling&desc=Feel%20the%20place.%20Find%20your%20vibe.&descSize=18&descAlignY=70" width="100%"/>
 
-### ✦ Every place has a personality. Discover yours. ✦
+<img src="https://readme-typing-svg.demolab.com?font=Outfit&weight=600&size=23&duration=2500&pause=800&color=A78BFA&center=true&vCenter=true&width=600&lines=Discover+places+that+feel+like+you.;Find+hidden+gems+around+you.;Explore+the+world+through+your+vibe." />
 
-A vibe-first place discovery experience that helps you find cafes, hidden gems, peaceful corners, and interesting places based on how you feel.
+<br/>
 
-\<br/>
+**Every place has a personality. Discover yours.**
 
-\<a href="[https://ethospace.vercel.app](https://ethospace.vercel.app)"> \<img src="[https://img.shields.io/badge/EXPLORE-ETHOSPACE-8B7CF6?style=for-the-badge&logo=googleearth&logoColor=white](https://img.shields.io/badge/EXPLORE-ETHOSPACE-8B7CF6?style=for-the-badge\&logo=googleearth\&logoColor=white)" /> \</a>
+<br/>
 
-\<img src="[https://img.shields.io/badge/STATUS-IN%20DEVELOPMENT-9B8CFF?style=for-the-badge](https://img.shields.io/badge/STATUS-IN%20DEVELOPMENT-9B8CFF?style=for-the-badge)" /> \<img src="[https://img.shields.io/badge/MADE%20WITH-CREATIVITY-FF9EBC?style=for-the-badge](https://img.shields.io/badge/MADE%20WITH-CREATIVITY-FF9EBC?style=for-the-badge)" />
+<a href="https://ethospace.vercel.app">
+<img src="https://img.shields.io/badge/✦_EXPLORE_ETHOSPACE-8B7CF6?style=for-the-badge&logoColor=white"/>
+</a>
 
-\</div>
+<br/><br/>
 
----
+![Status](https://img.shields.io/badge/STATUS-ONGOING%20PROJECT-C3A6FF?style=flat-square)
+![Made with](https://img.shields.io/badge/MADE%20WITH-CREATIVITY-FFB6D9?style=flat-square)
 
-## ✧ THE IDEA
-
-What if discovering a place wasn't just about finding the nearest cafe?
-
-What if it was about finding somewhere that matches your mood?
-
-**Ethospace** explores the emotional side of location discovery.
-
-Instead of simply searching for places, users can explore destinations based on their vibe, discover hidden gems around them, and experience places through real-world photographs.
-
-It's not just about WHERE you go.
-
-It's about HOW a place makes you feel.
+</div>
 
 ---
 
-## ⟡ WHAT MAKES ETHOSPACE DIFFERENT?
+<div align="center">
 
-| Feature                | Experience                                          |
-| ---------------------- | --------------------------------------------------- |
-| 📍 Location Discovery  | Find places around your current location.           |
-| ✨ Vibe Finder          | Discover places based on your mood and preferences. |
-| ☕ Hidden Gems          | Explore interesting lesser-known spots.             |
-| 📸 Real Place Photos   | See authentic photographs of actual locations.      |
-| 🗺️ Nearby Exploration | Discover cafes, restaurants, parks and more.        |
-| 🔎 Smart Search        | Find places by name, category or location.          |
-| 🌿 Place Details       | Explore location information and available details. |
+## ✧ NOT JUST A PLACE. A FEELING.
+
+</div>
+
+What if finding a place was about more than distance?
+
+What if you could discover a cafe that matches your mood, a hidden corner worth exploring, or a peaceful escape just around the corner?
+
+**Ethospace** brings a different perspective to location discovery.
+
+It connects people with places through atmosphere, interests, and personal vibes.
 
 ---
 
-## ⟡ THE EXPERIENCE
+## ⟡ EXPLORE THE EXPERIENCE
 
-**01 — Find Your Vibe**
+| ✨ Feature | 🌷 What it does |
+|---|---|
+| Vibe Finder | Discover places matching your mood. |
+| Nearby Discovery | Find interesting places around you. |
+| Hidden Gems | Explore lesser-known spots. |
+| Real Photography | See actual photographs of places. |
+| Smart Search | Search locations and categories. |
+| Place Details | Explore photographs and location information. |
+| Location Detection | Discover places using your current location. |
 
-Choose the atmosphere you're looking for.
+---
 
-**02 — Discover Your Space**
+<div align="center">
+
+## ✦ THE ETHOSPACE JOURNEY
+
+<img src="https://media.giphy.com/media/l0HlNQ03J5JxX6lva/giphy.gif" width="180"/>
+
+**01. DISCOVER YOUR VIBE**
+
+Choose the atmosphere you want.
+
+⬇️
+
+**02. FIND YOUR SPACE**
 
 Explore places that match your preferences.
 
-**03 — See It Before You Go**
+⬇️
 
-Browse real photographs and discover the atmosphere.
+**03. SEE THE REAL WORLD**
 
-**04 — Explore Around You**
+Discover actual photographs and locations.
 
-Find interesting places using location-based discovery.
+⬇️
 
-**05 — Make It Your Next Destination**
+**04. EXPLORE SOMETHING NEW**
 
-Explore the details and plan your next outing.
+Find your next favourite place.
 
----
-
-## ✧ TECH STACK
-
-The technologies used in Ethospace:
-
-- **Frontend:** React / TypeScript
-- **Styling:** Tailwind CSS
-- **Location Services:** Browser Geolocation API
-- **Maps & Places:** Google Maps / Places API (where configured)
-- **Deployment:** Vercel
-
-*Update this section if your actual implementation uses different technologies.*
+</div>
 
 ---
 
-## ⟡ WHY ETHOSPACE?
+## ✧ TECHNOLOGY BEHIND THE EXPERIENCE
 
-Traditional discovery platforms often focus on distance, ratings, and popularity.
-
-Ethospace introduces another perspective:
-
-**Discover places by atmosphere, not just proximity.**
-
-Whether you're looking for a quiet reading corner, a cozy cafe, a nature escape, or an interesting hidden spot, Ethospace aims to make discovery more personal.
-
----
-
-## ✧ PROJECT PREVIEW
-
-\<div align="center">
-
-\<!-- Add your actual application screenshots here -->
-
-|   Landing Page   |  Vibe Discovery  |
-| :--------------: | :--------------: |
-| Add Screenshot 1 | Add Screenshot 2 |
-
-|   Nearby Places  |   Place Details  |
-| :--------------: | :--------------: |
-| Add Screenshot 3 | Add Screenshot 4 |
-
-\</div>
+- React
+- TypeScript
+- Tailwind CSS
+- Browser Geolocation API
+- Google Maps / Places API (where configured)
+- Vercel
 
 ---
 
-## ⟡ RUN LOCALLY
+## ⟡ PROJECT PREVIEW
 
-Clone the repository:
+<div align="center">
+
+*Screenshots coming soon.*
+
+<!-- Replace these placeholders with actual screenshots -->
+
+| Landing Page | Vibe Finder |
+|:---:|:---:|
+| Coming Soon | Coming Soon |
+
+| Nearby Discovery | Place Details |
+|:---:|:---:|
+| Coming Soon | Coming Soon |
+
+</div>
+
+---
+
+## ✦ RUN LOCALLY
 
 ```bash
 git clone https://github.com/Ayusi04/ethospace.git
-```
 
-Navigate to the project:
-
-```bash
 cd ethospace
-```
 
-Install dependencies:
-
-```bash
 npm install
-```
 
-Start the development server:
-
-```bash
 npm run dev
 ```
 
@@ -144,30 +132,22 @@ Configure the required environment variables before running API-dependent featur
 
 ---
 
-## ✧ FUTURE POSSIBILITIES
+<div align="center">
 
-- More personalized vibe-based recommendations.
-- Community-driven hidden gem discovery.
-- More detailed place experiences.
-- Better location intelligence.
-- Personalized exploration history.
+## 🌙 THE IDEA BEHIND ETHOSPACE
 
----
+*Not every beautiful place is famous.*
 
-## ⟡ MADE WITH CURIOSITY
+*Not every destination is about distance.*
 
-\<div align="center">
+*Sometimes, the best places are the ones that simply feel right.*
 
-**ETHOSPACE**
+<br/>
 
-*Places have vibes. Find yours.*
+**ETHOSPACE — FIND YOUR KIND OF PLACE.**
 
-\<br/>
+<br/>
 
-Designed and developed with curiosity, creativity, and a little obsession with discovering beautiful places.
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:8B7CF6,50:C3A6FF,100:FFC5DA&height=140&section=footer&animation=twinkling" width="100%"/>
 
-\<br/>
-
-\<img src="[https://capsule-render.vercel.app/api?type=waving&color=0:8B7CF6,50\:C3A6FF,100\:FFC5DA&height=120&section=footer](https://capsule-render.vercel.app/api?type=waving\&color=0:8B7CF6,50\:C3A6FF,100\:FFC5DA\&height=120\&section=footer)" />
-
-\</div>
+</div>
