@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { RADAR_CATEGORY_META } from '../../data/vibeRadarConfig';
 import { SavedRadarPlace } from '../../types/vibeRadar';
 import { DigitalPassportStamp } from '../common/DigitalPassportStamp';
+import { VenuePhoto } from '../common/VenuePhoto';
 
 interface VibeCollectionDrawerProps {
   isOpen: boolean;
@@ -120,11 +121,11 @@ export function VibeCollectionDrawer({
                       className="border border-[#F5EFE2]/12 bg-[#0E231B] overflow-hidden"
                     >
                       <div className="flex gap-3 p-3.5">
-                        <img
+                        <VenuePhoto
                           src={item.image}
                           alt={item.name}
-                          referrerPolicy="no-referrer"
-                          className="h-20 w-20 object-cover shrink-0 bg-[#143025]"
+                          fallbackLabel="Location photo unavailable"
+                          className="h-20 w-20 shrink-0 object-cover bg-[#143025]"
                         />
                         <div className="min-w-0 flex-1 space-y-1">
                           <p className="text-[11px] text-[#D8FF4B]">

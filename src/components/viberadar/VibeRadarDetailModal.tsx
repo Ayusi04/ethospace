@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect } from 'react';
 import { RADAR_CATEGORY_META } from '../../data/vibeRadarConfig';
+import { VenuePhoto } from '../common/VenuePhoto';
 import { formatDistance } from '../../services/vibeRadarService';
 import { Coordinates } from '../../types/place';
 import { RadarPlaceRecord } from '../../types/vibeRadar';
@@ -58,10 +59,10 @@ export function VibeRadarDetailModal({
           >
             {/* Header Photo */}
             <div className="relative h-56 sm:h-64 w-full bg-[#0E231B]">
-              <img
+              <VenuePhoto
                 src={place.image}
                 alt={place.name}
-                referrerPolicy="no-referrer"
+                fallbackLabel="Location photo unavailable"
                 className="h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#143025] via-[#0E231B]/35 to-transparent" />

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { RADAR_CATEGORY_META } from '../../data/vibeRadarConfig';
+import { VenuePhoto } from '../common/VenuePhoto';
 import { formatDistance } from '../../services/vibeRadarService';
 import { RadarAnchor, RadarPlaceRecord } from '../../types/vibeRadar';
 import { formatCoordinates } from '../../utils/formatters';
@@ -311,12 +312,12 @@ export function VibeRadarMap({
                   className="border border-[#F5EFE2]/15 bg-[#143025] overflow-hidden"
                 >
                   <div className="relative h-48 w-full bg-[#0E231B] overflow-hidden">
-                    <img
-                      src={activePlace.image}
-                      alt={activePlace.name}
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
-                    />
+            <VenuePhoto
+              src={activePlace.image}
+              alt={activePlace.name}
+              fallbackLabel="Location photo unavailable"
+              className="h-full w-full object-cover"
+            />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/25 to-transparent" />
                     <button
                       type="button"

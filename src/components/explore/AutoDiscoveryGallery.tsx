@@ -8,10 +8,7 @@ import {
   Play,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import botanicalGardenPhoto from '../../assets/images/viberadar_botanical_garden_1796910954960.jpg';
-import indieBookstorePhoto from '../../assets/images/viberadar_indie_bookstore_1796910955365.jpg';
-import librarySanctuaryPhoto from '../../assets/images/viberadar_library_sanctuary_1796910954364.jpg';
-import heroLandscapePhoto from '../../assets/images/hero_atmospheric_landscape_1796912946040.jpg';
+import { VenuePhoto } from '../common/VenuePhoto';
 import { VERIFIED_HIDDEN_CORNERS } from '../../data/hiddenCornersData';
 import { WEST_BENGAL_PLACES } from '../../data/westBengalPlaces';
 
@@ -57,31 +54,30 @@ export function AutoDiscoveryGallery({
         category: c.placeKind,
         moodLabel: c.categories[0] ?? 'Hidden Corner',
         caption: c.personality,
-        image: c.photos[0],
+        image: '',
         coordinates: `${c.coordinates.lat.toFixed(2)}°N, ${c.coordinates.lng.toFixed(2)}°E`,
       })
     );
 
-    const placePhotos: Record<string, string> = {
-      'wb-presidency-university': librarySanctuaryPhoto,
-      'wb-rabindra-sarobar': botanicalGardenPhoto,
-      'wb-college-street-boi-para': indieBookstorePhoto,
-      'wb-darjeeling-chowrasta': heroLandscapePhoto,
-    };
-
-    const atlasHighlights: DiscoveryReelItem[] = WEST_BENGAL_PLACES.filter((p) =>
-      Boolean(placePhotos[p.id])
-    ).map((p) => ({
-      key: `place-${p.id}`,
+    const atlasHighlightIds = new Set([
+      'wb-presidency-university',
+      'wb-rabindra-sarobar',
+      'wb-college-street-boi-para',
+      'wb-darjeeling-chowrasta',
+    ]);
+    const atlasHighlights: DiscoveryReelItem[] = WEST_BENGAL_PLACES.filter((place) =>
+      atlasHighlightIds.has(place.id)
+    ).map((place) => ({
+      key: `place-${place.id}`,
       targetType: 'place',
-      targetId: p.id,
-      title: p.name,
-      location: `${p.location}, ${p.city}`,
-      category: p.category,
-      moodLabel: p.primaryEmotion,
-      caption: p.overview,
-      image: placePhotos[p.id],
-      coordinates: `${p.coordinates.lat.toFixed(2)}°N, ${p.coordinates.lng.toFixed(2)}°E`,
+      targetId: place.id,
+      title: place.name,
+      location: `${place.location}, ${place.city}`,
+      category: place.category,
+      moodLabel: place.primaryEmotion,
+      caption: place.overview,
+      image: '',
+      coordinates: `${place.coordinates.lat.toFixed(2)}°N, ${place.coordinates.lng.toFixed(2)}°E`,
     }));
 
     return [
@@ -263,11 +259,10 @@ export function AutoDiscoveryGallery({
             className="group relative flex w-[78vw] max-w-[340px] shrink-0 flex-col overflow-hidden border border-[#F5EFE2]/12 bg-[#143025] text-left transition-transform duration-300 hover:-translate-y-1 hover:border-[#D8FF4B]/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
           >
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0E231B]">
-              <img
+              <VenuePhoto
                 src={item.image}
                 alt={item.title}
-                referrerPolicy="no-referrer"
-                draggable={false}
+                fallbackLabel="Location photo unavailable"
                 className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/20 to-transparent" />

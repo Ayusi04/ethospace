@@ -1,8 +1,5 @@
 import { VERIFIED_HIDDEN_CORNERS } from '../data/hiddenCornersData';
-import {
-  RADAR_CATEGORY_META,
-  VIBE_LABEL_MAP,
-} from '../data/vibeRadarConfig';
+import { VIBE_LABEL_MAP } from '../data/vibeRadarConfig';
 import { WEST_BENGAL_PLACES } from '../data/westBengalPlaces';
 import { Coordinates } from '../types/place';
 import {
@@ -94,7 +91,10 @@ function isCurrentDayInToken(daySpec: string, todayIdx: number): boolean {
   return false;
 }
 
-export function parseOpeningHoursStatus(rawHours: string | null): OpeningStatusInfo {
+export function parseOpeningHoursStatus(
+  rawHours: string | null,
+  now = new Date()
+): OpeningStatusInfo {
   if (!rawHours || !rawHours.trim()) {
     return {
       state: 'unknown',
@@ -108,12 +108,12 @@ export function parseOpeningHoursStatus(rawHours: string | null): OpeningStatusI
     return { state: 'open', label: 'Open 24/7', rawHours: trimmed };
   }
 
-  const now = new Date();
   const todayIdx = now.getDay();
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
   const segments = trimmed.split(';').map((s) => s.trim()).filter(Boolean);
-  let matchedRule = false;
+  const matchedRanges: string[] = [];
+  let isOpen = false;
 
   for (const seg of segments) {
     const match = seg.match(
@@ -124,32 +124,28 @@ export function parseOpeningHoursStatus(rawHours: string | null): OpeningStatusI
     if (daySpec && !isCurrentDayInToken(daySpec, todayIdx)) {
       continue;
     }
-    matchedRule = true;
+    matchedRanges.push(`${startTime}–${endTime}`);
     const [sh, sm] = startTime.split(':').map(Number);
     const [eh, em] = endTime.split(':').map(Number);
     const startMins = sh * 60 + sm;
     const endMins = eh * 60 + em;
 
-    const isOpen =
+    isOpen ||=
       endMins >= startMins
         ? currentMinutes >= startMins && currentMinutes <= endMins
         : currentMinutes >= startMins || currentMinutes <= endMins;
+  }
 
-    if (isOpen) {
-      return {
-        state: 'open',
-        label: `Open now · ${startTime}–${endTime}`,
-        rawHours: trimmed,
-      };
-    }
+  if (matchedRanges.length > 0) {
+    const labelPrefix = isOpen ? 'Open now' : 'Closed now';
     return {
-      state: 'closed',
-      label: `Closed now · ${startTime}–${endTime}`,
+      state: isOpen ? 'open' : 'closed',
+      label: `${labelPrefix} · ${matchedRanges.join(', ')}`,
       rawHours: trimmed,
     };
   }
 
-  if (!matchedRule && segments.length > 0) {
+  if (segments.length > 0) {
     return {
       state: 'unknown',
       label: `Hours: ${trimmed}`,
@@ -369,7 +365,7 @@ function mapNominatimToRawRadarPlace(item: NominatimRawItem): RawRadarPlace | nu
       lat: Number(item.lat),
       lng: Number(item.lon),
     },
-    image: RADAR_CATEGORY_META[mappedCategory].photo,
+    image: '',
     openingStatus,
     priceCategory: inferPriceCategoryFromOsm(mappedCategory, tags),
     atmosphereTags: Array.from(new Set(atmosphereTags)),
@@ -404,7 +400,7 @@ function getLocalVerifiedPlaces(): RawRadarPlace[] {
       neighbourhood: item.neighbourhood,
       city: item.city,
       coordinates: item.coordinates,
-      image: item.photos[0] ?? RADAR_CATEGORY_META[category].photo,
+      image: '',
       openingStatus: parseOpeningHoursStatus(item.openingHours),
       priceCategory:
         item.priceCategory === 'Not Listed'
@@ -433,7 +429,7 @@ function getLocalVerifiedPlaces(): RawRadarPlace[] {
       neighbourhood: p.location.split(',')[0]?.trim() || p.city,
       city: p.city,
       coordinates: p.coordinates,
-      image: RADAR_CATEGORY_META[category].photo,
+      image: '',
       openingStatus: {
         state: 'unknown',
         label: 'Opening hours not listed',
@@ -814,7 +810,7 @@ async function fetchPhotonAndWikiNearbyPlaces(
             neighbourhood: 'Nearby Area',
             city: 'Nearby',
             coordinates: { lat: item.lat, lng: item.lon },
-            image: RADAR_CATEGORY_META[category].photo,
+            image: '',
             openingStatus: {
               state: 'unknown',
               label: 'Opening hours not listed',
@@ -1038,7 +1034,9 @@ export function loadVibeCollection(): SavedRadarPlace[] {
     const raw = window.localStorage.getItem(VIBE_COLLECTION_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed)
+      ? parsed.map((item) => ({ ...item, image: '' }))
+      : [];
   } catch {
     return [];
   }

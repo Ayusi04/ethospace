@@ -6,6 +6,7 @@ import {
 } from 'framer-motion';
 import { ArrowUpRight, Bookmark, Clock, MapPin } from 'lucide-react';
 import { MouseEvent, useRef } from 'react';
+import { VenuePhoto } from '../common/VenuePhoto';
 import { formatDistance } from '../../services/vibeRadarService';
 import { HiddenCornerPlace } from '../../types/hiddenCorners';
 
@@ -86,10 +87,10 @@ export function HiddenCornerCard({
         {/* Editorial Photo with Reveal Scale */}
         <div className="relative h-48 w-full overflow-hidden bg-[#0E231B]">
           {coverPhoto ? (
-            <img
+            <VenuePhoto
               src={coverPhoto}
               alt={`${place.name} in ${place.neighbourhood}, ${place.city}`}
-              referrerPolicy="no-referrer"
+              fallbackLabel="Location photo unavailable"
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
             />
           ) : (
@@ -101,7 +102,7 @@ export function HiddenCornerCard({
                 {place.name}
               </p>
               <p className="mt-0.5 text-[11px] text-[#C6B7E2]">
-                Community-contributed corner
+                {isVerified ? 'No venue photo available' : 'Community-contributed corner'}
               </p>
             </div>
           )}

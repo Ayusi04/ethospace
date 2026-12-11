@@ -1,6 +1,5 @@
 import {
   DISCOVERY_CATEGORIES,
-  HIDDEN_CORNER_PHOTOS,
   VERIFIED_HIDDEN_CORNERS,
 } from '../data/hiddenCornersData';
 import {
@@ -305,7 +304,7 @@ function mapOsmItemToHiddenCorner(item: NominatimItem): HiddenCornerPlace {
     categories: inferredCategories,
     atmosphereTags: Array.from(new Set(atmosphereTags)),
     personality: `Independent ${placeKind.toLowerCase()} mapped in OpenStreetMap near ${neighbourhood}, ${city}.`,
-    photos: [isBakery ? HIDDEN_CORNER_PHOTOS.artisanBakery : HIDDEN_CORNER_PHOTOS.heroCafe],
+    photos: [],
     openingHours: tags.opening_hours ?? null,
     priceCategory: 'Not Listed',
     noiseLevel: 'Unverified',
@@ -682,6 +681,7 @@ export function mergeHiddenCornersWithExperiences(
 
   return Array.from(byId.values()).map((place) => ({
     ...place,
+    photos: place.listingSource === 'osm-verified' ? [] : place.photos,
     communityExperiences: [
       ...(experiencesMap[place.id] ?? []),
       ...place.communityExperiences,

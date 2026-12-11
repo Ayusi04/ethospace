@@ -227,7 +227,9 @@ export function HiddenCornerDetailView({
                 No photograph uploaded yet
               </p>
               <p className="mt-1 text-xs text-[#C6B7E2] max-w-xs">
-                Submitted by the community without an attached photo.
+                {place.listingSource === 'community-submitted'
+                  ? 'Submitted by the community without an attached photo.'
+                  : 'No location-specific photograph is available for this listing.'}
               </p>
             </div>
           )}
