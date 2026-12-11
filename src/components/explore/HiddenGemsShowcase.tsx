@@ -1,10 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Compass, MapPin } from 'lucide-react';
-import editorialSanctuaryPhoto from '../../assets/images/editorial_hidden_sanctuary_1796912946215.jpg';
-import afterHoursPhoto from '../../assets/images/corner_after_hours_tea_window_1796910111280.jpg';
-import creativeRoasteryPhoto from '../../assets/images/corner_creative_roastery_space_1796910108630.jpg';
-import quietBookstorePhoto from '../../assets/images/corner_quiet_bookstore_cafe_1796910108344.jpg';
-import artGalleryPhoto from '../../assets/images/viberadar_art_gallery_1796910956092.jpg';
+import { VenuePhoto } from '../common/VenuePhoto';
 
 interface HiddenGemsShowcaseProps {
   onOpenHiddenCorner: (cornerId: string) => void;
@@ -37,7 +33,7 @@ const CURATED_GEMS: GemFeature[] = [
     coordinates: '23.69° N · 87.69° E',
     atmosphereNote:
       'Dappled leaf shade, quiet garden tables, and unhurried afternoon light away from transit roads.',
-    image: editorialSanctuaryPhoto,
+    image: '',
     alt: 'Sunlit botanical courtyard garden sanctuary with warm plaster arches and shaded tables',
     floatingTag: 'Garden · Botanical Calm',
   },
@@ -51,7 +47,7 @@ const CURATED_GEMS: GemFeature[] = [
     coordinates: '22.52° N · 88.36° E',
     atmosphereNote:
       'Independent pour-over counter tucked along Purna Das Road with warm timber reading corners.',
-    image: creativeRoasteryPhoto,
+    image: '',
     alt: 'Warmly lit independent coffee roastery with wooden tables and pour-over bar',
     floatingTag: 'Hidden Café · Warm Murmur',
   },
@@ -65,7 +61,7 @@ const CURATED_GEMS: GemFeature[] = [
     coordinates: '27.04° N · 88.27° E',
     atmosphereNote:
       'Hillside timber bookshelves overlooking mountain mist, built for silent reading and hot chocolate.',
-    image: quietBookstorePhoto,
+    image: '',
     alt: 'Quiet timber bookstore café corner framed by bookshelves and mist-softened window light',
     floatingTag: 'Bookstore · Quiet Solitude',
   },
@@ -79,7 +75,7 @@ const CURATED_GEMS: GemFeature[] = [
     coordinates: '23.68° N · 87.69° E',
     atmosphereNote:
       'Open-air murals, sculptural courtyards, and studios where creative stillness shapes every pathway.',
-    image: artGalleryPhoto,
+    image: '',
     alt: 'Minimalist sunlit art gallery and sculptural studio space with warm cream walls',
     floatingTag: 'Art Space · Inspiring',
   },
@@ -93,7 +89,7 @@ const CURATED_GEMS: GemFeature[] = [
     coordinates: '22.51° N · 88.35° E',
     atmosphereNote:
       'Playful retro neighbourhood window staying amber-lit into late hours for slow evening conversations.',
-    image: afterHoursPhoto,
+    image: '',
     alt: 'Amber-lit late evening tea window tucked into an atmospheric neighbourhood street',
     floatingTag: 'Local Secret · After Hours',
   },
@@ -181,10 +177,10 @@ export function HiddenGemsShowcase({
                 className="group relative block w-full overflow-hidden bg-[#143025] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E231B]"
               >
                 <div className="aspect-[3/4] w-full overflow-hidden">
-                  <img
+                  <VenuePhoto
                     src={leadGarden.image}
                     alt={leadGarden.alt}
-                    referrerPolicy="no-referrer"
+                    fallbackLabel="Location photo unavailable"
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   />
                 </div>
@@ -234,10 +230,10 @@ export function HiddenGemsShowcase({
                 className="grid w-full grid-cols-1 text-left md:grid-cols-12 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
               >
                 <div className="relative md:col-span-7 aspect-[16/10] md:aspect-auto md:min-h-[250px] overflow-hidden bg-[#0E231B]">
-                  <img
+                  <VenuePhoto
                     src={hiddenCafe.image}
                     alt={hiddenCafe.alt}
-                    referrerPolicy="no-referrer"
+                    fallbackLabel="Location photo unavailable"
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                   />
                   <div className="absolute inset-0 bg-gradient-to-r from-[#0E231B]/35 via-transparent to-transparent" />
@@ -283,10 +279,10 @@ export function HiddenGemsShowcase({
                 className="flex h-full w-full flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0E231B]">
-                  <img
+                  <VenuePhoto
                     src={bookstore.image}
                     alt={bookstore.alt}
-                    referrerPolicy="no-referrer"
+                    fallbackLabel="Location photo unavailable"
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                   />
                   <span className="absolute right-3 top-3 bg-[#0E231B]/88 px-2.5 py-1 text-[10px] font-mono-tabular uppercase tracking-wider text-[#C6B7E2]">
@@ -332,10 +328,10 @@ export function HiddenGemsShowcase({
                   className="flex w-full items-stretch text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
                 >
                   <div className="relative w-28 sm:w-32 shrink-0 overflow-hidden bg-[#0E231B]">
-                    <img
+                    <VenuePhoto
                       src={artSpace.image}
                       alt={artSpace.alt}
-                      referrerPolicy="no-referrer"
+                      fallbackLabel="Location photo unavailable"
                       className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                     />
                   </div>
@@ -372,10 +368,10 @@ export function HiddenGemsShowcase({
                   className="flex w-full items-stretch text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
                 >
                   <div className="relative w-28 sm:w-32 shrink-0 overflow-hidden bg-[#0E231B]">
-                    <img
+                    <VenuePhoto
                       src={unusualPlace.image}
                       alt={unusualPlace.alt}
-                      referrerPolicy="no-referrer"
+                      fallbackLabel="Location photo unavailable"
                       className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                     />
                   </div>

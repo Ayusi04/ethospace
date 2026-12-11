@@ -7,6 +7,7 @@ import {
   X,
 } from 'lucide-react';
 import { RADAR_CATEGORY_META } from '../../data/vibeRadarConfig';
+import { VenuePhoto } from '../common/VenuePhoto';
 import { formatDistance } from '../../services/vibeRadarService';
 import { Coordinates } from '../../types/place';
 import { RadarPlaceRecord } from '../../types/vibeRadar';
@@ -44,10 +45,10 @@ export function SurpriseRecommendationCard({
     >
       <div className="grid grid-cols-1 md:grid-cols-12">
         <div className="relative h-52 md:h-auto md:col-span-4 bg-[#0E231B]">
-          <img
+          <VenuePhoto
             src={place.image}
             alt={place.name}
-            referrerPolicy="no-referrer"
+            fallbackLabel="Location photo unavailable"
             className="h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0E231B]/88 via-transparent to-transparent" />

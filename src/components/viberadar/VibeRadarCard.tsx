@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { RADAR_CATEGORY_META } from '../../data/vibeRadarConfig';
 import { formatDistance } from '../../services/vibeRadarService';
+import { VenuePhoto } from '../common/VenuePhoto';
 import { Coordinates } from '../../types/place';
 import { RadarPlaceRecord } from '../../types/vibeRadar';
 
@@ -48,10 +49,10 @@ export function VibeRadarCard({
     >
       <div>
         <div className="relative h-44 w-full overflow-hidden bg-[#0E231B]">
-          <img
+          <VenuePhoto
             src={place.image}
             alt={place.name}
-            referrerPolicy="no-referrer"
+            fallbackLabel="Location photo unavailable"
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/20 to-transparent" />
