@@ -112,6 +112,8 @@ export interface PlaceRecord {
   experienceCount: number;
   isDemonstrationData: boolean;
   mlFeatures: MlFeatureVector;
+  googlePlaceId?: string;
+  wikiTitle?: string;
 }
 
 export interface SentimentProfile {

@@ -8,12 +8,11 @@ import {
   Play,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import botanicalGardenPhoto from '../../assets/images/viberadar_botanical_garden_1796910954960.jpg';
-import indieBookstorePhoto from '../../assets/images/viberadar_indie_bookstore_1796910955365.jpg';
-import librarySanctuaryPhoto from '../../assets/images/viberadar_library_sanctuary_1796910954364.jpg';
-import heroLandscapePhoto from '../../assets/images/hero_atmospheric_landscape_1796912946040.jpg';
 import { VERIFIED_HIDDEN_CORNERS } from '../../data/hiddenCornersData';
+import { ATLAS_LANDMARK_WIKI_TITLES } from '../../data/landmarkWikiTitles';
 import { WEST_BENGAL_PLACES } from '../../data/westBengalPlaces';
+import { Coordinates } from '../../types/place';
+import { PlacePhoto } from '../common/PlacePhoto';
 
 interface AutoDiscoveryGalleryProps {
   onOpenHiddenCorner: (cornerId: string) => void;
@@ -25,11 +24,16 @@ interface DiscoveryReelItem {
   targetType: 'corner' | 'place';
   targetId: string;
   title: string;
+  city: string;
+  address: string;
+  rawCoords: Coordinates;
+  googlePlaceId?: string;
+  wikiTitle?: string;
+  uploadedPhotos?: string[];
   location: string;
   category: string;
   moodLabel: string;
   caption: string;
-  image: string;
   coordinates: string;
 }
 
@@ -53,34 +57,42 @@ export function AutoDiscoveryGallery({
         targetType: 'corner',
         targetId: c.id,
         title: c.name,
+        city: c.city,
+        address: c.address,
+        rawCoords: c.coordinates,
+        googlePlaceId: c.googlePlaceId,
+        uploadedPhotos: c.photos,
         location: `${c.neighbourhood}, ${c.city}`,
         category: c.placeKind,
         moodLabel: c.categories[0] ?? 'Hidden Corner',
         caption: c.personality,
-        image: c.photos[0],
         coordinates: `${c.coordinates.lat.toFixed(2)}°N, ${c.coordinates.lng.toFixed(2)}°E`,
       })
     );
 
-    const placePhotos: Record<string, string> = {
-      'wb-presidency-university': librarySanctuaryPhoto,
-      'wb-rabindra-sarobar': botanicalGardenPhoto,
-      'wb-college-street-boi-para': indieBookstorePhoto,
-      'wb-darjeeling-chowrasta': heroLandscapePhoto,
-    };
+    const featuredAtlasIds = new Set([
+      'wb-presidency-university',
+      'wb-rabindra-sarobar',
+      'wb-college-street-boi-para',
+      'wb-darjeeling-chowrasta',
+    ]);
 
     const atlasHighlights: DiscoveryReelItem[] = WEST_BENGAL_PLACES.filter((p) =>
-      Boolean(placePhotos[p.id])
+      featuredAtlasIds.has(p.id)
     ).map((p) => ({
       key: `place-${p.id}`,
       targetType: 'place',
       targetId: p.id,
       title: p.name,
+      city: p.city,
+      address: p.location,
+      rawCoords: p.coordinates,
+      googlePlaceId: p.googlePlaceId,
+      wikiTitle: p.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[p.id],
       location: `${p.location}, ${p.city}`,
       category: p.category,
       moodLabel: p.primaryEmotion,
       caption: p.overview,
-      image: placePhotos[p.id],
       coordinates: `${p.coordinates.lat.toFixed(2)}°N, ${p.coordinates.lng.toFixed(2)}°E`,
     }));
 
@@ -263,21 +275,28 @@ export function AutoDiscoveryGallery({
             className="group relative flex w-[78vw] max-w-[340px] shrink-0 flex-col overflow-hidden border border-[#F5EFE2]/12 bg-[#143025] text-left transition-transform duration-300 hover:-translate-y-1 hover:border-[#D8FF4B]/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
           >
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0E231B]">
-              <img
-                src={item.image}
+              <PlacePhoto
+                placeKey={item.targetId}
+                name={item.title}
+                city={item.city}
+                address={item.address}
+                coordinates={item.rawCoords}
+                googlePlaceId={item.googlePlaceId}
+                wikiTitle={item.wikiTitle}
+                uploadedPhotos={item.uploadedPhotos}
+                showAttribution={false}
                 alt={item.title}
-                referrerPolicy="no-referrer"
-                draggable={false}
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                className="h-full w-full"
+                imgClassName="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/20 to-transparent" />
-              <div className="absolute left-3.5 right-3.5 top-3 flex items-center justify-between text-[10px] font-mono-tabular uppercase tracking-wider">
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/20 to-transparent" />
+              <div className="pointer-events-none absolute left-3.5 right-3.5 top-3 flex items-center justify-between text-[10px] font-mono-tabular uppercase tracking-wider">
                 <span className="bg-[#0E231B]/85 px-2 py-0.5 text-[#D8FF4B]">
                   {item.moodLabel}
                 </span>
                 <span className="text-[#F5EFE2]/80">{item.category}</span>
               </div>
-              <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2">
+              <div className="pointer-events-none absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2">
                 <div>
                   <h3 className="font-display text-lg font-medium leading-snug text-[#F5EFE2] group-hover:text-[#D8FF4B] transition-colors">
                     {item.title}

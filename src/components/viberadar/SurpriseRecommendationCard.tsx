@@ -10,6 +10,7 @@ import { RADAR_CATEGORY_META } from '../../data/vibeRadarConfig';
 import { formatDistance } from '../../services/vibeRadarService';
 import { Coordinates } from '../../types/place';
 import { RadarPlaceRecord } from '../../types/vibeRadar';
+import { PlacePhoto } from '../common/PlacePhoto';
 
 interface SurpriseRecommendationCardProps {
   place: RadarPlaceRecord;
@@ -44,21 +45,29 @@ export function SurpriseRecommendationCard({
     >
       <div className="grid grid-cols-1 md:grid-cols-12">
         <div className="relative h-52 md:h-auto md:col-span-4 bg-[#0E231B]">
-          <img
-            src={place.image}
+          <PlacePhoto
+            placeKey={place.id}
+            name={place.name}
+            city={place.city}
+            address={place.address}
+            coordinates={place.coordinates}
+            googlePlaceId={place.googlePlaceId}
+            wikiPageId={place.wikiPageId}
+            wikiTitle={place.wikiTitle}
+            lazy={false}
             alt={place.name}
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0E231B]/88 via-transparent to-transparent" />
-          <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs">
-            <span className="text-[#F5EFE2] font-medium">
-              {catMeta.glyph} {place.category}
-            </span>
-            <span className="font-mono-tabular text-[#D8FF4B] font-semibold">
-              {formatDistance(place.distanceKm)}
-            </span>
-          </div>
+            className="h-full w-full min-h-[208px]"
+          >
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/88 via-transparent to-transparent" />
+            <div className="pointer-events-none absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs">
+              <span className="text-[#F5EFE2] font-medium">
+                {catMeta.glyph} {place.category}
+              </span>
+              <span className="font-mono-tabular text-[#D8FF4B] font-semibold">
+                {formatDistance(place.distanceKm)}
+              </span>
+            </div>
+          </PlacePhoto>
         </div>
 
         <div className="md:col-span-8 p-5 sm:p-6 flex flex-col justify-between space-y-4">
@@ -130,7 +139,10 @@ export function SurpriseRecommendationCard({
 
             <div className="flex flex-wrap items-center gap-2">
               <a
-                href={`https://www.openstreetmap.org/directions?from=${anchorCoordinates.lat}%2C${anchorCoordinates.lng}&to=${place.coordinates.lat}%2C${place.coordinates.lng}`}
+                href={
+                  place.googleMapsUri ??
+                  `https://www.openstreetmap.org/directions?from=${anchorCoordinates.lat}%2C${anchorCoordinates.lng}&to=${place.coordinates.lat}%2C${place.coordinates.lng}`
+                }
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-[#F5EFE2]/20 bg-[#0E231B] px-3 py-1.5 text-xs font-medium text-[#F5EFE2] hover:border-[#D8FF4B] transition-colors"

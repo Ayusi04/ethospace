@@ -15,6 +15,7 @@ import { RADAR_CATEGORY_META } from '../../data/vibeRadarConfig';
 import { formatDistance } from '../../services/vibeRadarService';
 import { RadarAnchor, RadarPlaceRecord } from '../../types/vibeRadar';
 import { formatCoordinates } from '../../utils/formatters';
+import { PlacePhoto } from '../common/PlacePhoto';
 import { VibeRadarCard } from './VibeRadarCard';
 
 interface VibeRadarMapProps {
@@ -310,14 +311,30 @@ export function VibeRadarMap({
                   transition={{ duration: 0.2 }}
                   className="border border-[#F5EFE2]/15 bg-[#143025] overflow-hidden"
                 >
-                  <div className="relative h-48 w-full bg-[#0E231B] overflow-hidden">
-                    <img
-                      src={activePlace.image}
+                  <div className="relative">
+                    <PlacePhoto
+                      placeKey={activePlace.id}
+                      name={activePlace.name}
+                      city={activePlace.city}
+                      address={activePlace.address}
+                      coordinates={activePlace.coordinates}
+                      googlePlaceId={activePlace.googlePlaceId}
+                      wikiPageId={activePlace.wikiPageId}
+                      wikiTitle={activePlace.wikiTitle}
+                      lazy={false}
                       alt={activePlace.name}
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/25 to-transparent" />
+                      className="h-48 w-full"
+                    >
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/25 to-transparent" />
+                      <div className="pointer-events-none absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 text-xs">
+                        <span className="font-medium text-[#F5EFE2]">
+                          {RADAR_CATEGORY_META[activePlace.category].glyph} {activePlace.category}
+                        </span>
+                        <span className="font-mono-tabular font-semibold text-[#D8FF4B]">
+                          {formatDistance(activePlace.distanceKm)} away
+                        </span>
+                      </div>
+                    </PlacePhoto>
                     <button
                       type="button"
                       onClick={() => onToggleSave(activePlace)}
@@ -326,7 +343,7 @@ export function VibeRadarMap({
                           ? 'Remove from My Collection'
                           : 'Save to My Collection'
                       }
-                      className={`absolute right-3 top-3 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-md border p-2 backdrop-blur-sm transition-colors ${
+                      className={`absolute right-3 top-3 z-20 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-md border p-2 backdrop-blur-sm transition-colors ${
                         savedIds.includes(activePlace.id)
                           ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
                           : 'border-[#F5EFE2]/25 bg-[#0E231B]/80 text-[#F5EFE2] hover:border-[#D8FF4B]'
@@ -337,15 +354,6 @@ export function VibeRadarMap({
                         fill={savedIds.includes(activePlace.id) ? 'currentColor' : 'none'}
                       />
                     </button>
-
-                    <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-[#F5EFE2]">
-                        {RADAR_CATEGORY_META[activePlace.category].glyph} {activePlace.category}
-                      </span>
-                      <span className="font-mono-tabular font-semibold text-[#D8FF4B]">
-                        {formatDistance(activePlace.distanceKm)} away
-                      </span>
-                    </div>
                   </div>
 
                   <div className="p-5 space-y-3.5">
@@ -385,7 +393,10 @@ export function VibeRadarMap({
 
                     <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2">
                       <a
-                        href={`https://www.openstreetmap.org/directions?from=${anchor.coordinates.lat}%2C${anchor.coordinates.lng}&to=${activePlace.coordinates.lat}%2C${activePlace.coordinates.lng}`}
+                        href={
+                          activePlace.googleMapsUri ??
+                          `https://www.openstreetmap.org/directions?from=${anchor.coordinates.lat}%2C${anchor.coordinates.lng}&to=${activePlace.coordinates.lat}%2C${activePlace.coordinates.lng}`
+                        }
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-[#F5EFE2]/20 bg-[#0E231B] px-3 py-2 text-xs font-medium text-[#F5EFE2] hover:border-[#D8FF4B] transition-colors"

@@ -1,8 +1,6 @@
 import { VERIFIED_HIDDEN_CORNERS } from '../data/hiddenCornersData';
-import {
-  RADAR_CATEGORY_META,
-  VIBE_LABEL_MAP,
-} from '../data/vibeRadarConfig';
+import { ATLAS_LANDMARK_WIKI_TITLES } from '../data/landmarkWikiTitles';
+import { VIBE_LABEL_MAP } from '../data/vibeRadarConfig';
 import { WEST_BENGAL_PLACES } from '../data/westBengalPlaces';
 import { Coordinates } from '../types/place';
 import {
@@ -20,6 +18,11 @@ import {
   ReverseGeocodeResult,
   reverseGeocodeLocation,
 } from './geolocationService';
+import {
+  getCachedPlaceMediaSummary,
+  searchNearbyGooglePlacesForRadar,
+  seedPlaceMediaSummaryInSession,
+} from './googlePlacesService';
 
 const VIBE_COLLECTION_STORAGE_KEY = 'ethospace_viberadar_collection_v1';
 
@@ -369,7 +372,6 @@ function mapNominatimToRawRadarPlace(item: NominatimRawItem): RawRadarPlace | nu
       lat: Number(item.lat),
       lng: Number(item.lon),
     },
-    image: RADAR_CATEGORY_META[mappedCategory].photo,
     openingStatus,
     priceCategory: inferPriceCategoryFromOsm(mappedCategory, tags),
     atmosphereTags: Array.from(new Set(atmosphereTags)),
@@ -404,7 +406,8 @@ function getLocalVerifiedPlaces(): RawRadarPlace[] {
       neighbourhood: item.neighbourhood,
       city: item.city,
       coordinates: item.coordinates,
-      image: item.photos[0] ?? RADAR_CATEGORY_META[category].photo,
+      googlePlaceId: item.googlePlaceId,
+      googleMapsUri: item.googleMapsUri ?? null,
       openingStatus: parseOpeningHoursStatus(item.openingHours),
       priceCategory:
         item.priceCategory === 'Not Listed'
@@ -433,7 +436,8 @@ function getLocalVerifiedPlaces(): RawRadarPlace[] {
       neighbourhood: p.location.split(',')[0]?.trim() || p.city,
       city: p.city,
       coordinates: p.coordinates,
-      image: RADAR_CATEGORY_META[category].photo,
+      googlePlaceId: p.googlePlaceId,
+      wikiTitle: p.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[p.id],
       openingStatus: {
         state: 'unknown',
         label: 'Opening hours not listed',
@@ -808,13 +812,14 @@ async function fetchPhotonAndWikiNearbyPlaces(
         if (!mappedById.has(id)) {
           mappedById.set(id, {
             id,
+            wikiPageId: item.pageid,
+            wikiTitle: item.title,
             name: item.title,
             category,
             address: 'Nearby landmark & attraction',
             neighbourhood: 'Nearby Area',
             city: 'Nearby',
             coordinates: { lat: item.lat, lng: item.lon },
-            image: RADAR_CATEGORY_META[category].photo,
             openingStatus: {
               state: 'unknown',
               label: 'Opening hours not listed',
@@ -862,9 +867,17 @@ export async function fetchNearbyPlacesForRadar(
   let liveList: RawRadarPlace[] = [];
   let partialWarning: string | null = null;
 
-  try {
-    liveList = await fetchOverpassNearbyPlaces(anchor, fetchRadiusKm);
-  } catch {
+  const [googleRes, overpassRes] = await Promise.allSettled([
+    searchNearbyGooglePlacesForRadar(anchor, fetchRadiusKm),
+    fetchOverpassNearbyPlaces(anchor, fetchRadiusKm),
+  ]);
+
+  const googlePlaces = googleRes.status === 'fulfilled' ? googleRes.value : [];
+  const overpassPlaces = overpassRes.status === 'fulfilled' ? overpassRes.value : [];
+
+  liveList = [...googlePlaces, ...overpassPlaces];
+
+  if (overpassPlaces.length === 0 && googlePlaces.length === 0) {
     try {
       liveList = await fetchPhotonAndWikiNearbyPlaces(anchor, fetchRadiusKm);
       if (liveList.length === 0) {
@@ -874,7 +887,7 @@ export async function fetchNearbyPlacesForRadar(
     } catch (err) {
       console.error('[Ethospace Nearby] All live POI providers failed:', err);
       partialWarning =
-        'Live OpenStreetMap discovery services are temporarily unavailable. Showing any verified records within your selected radius.';
+        'Live nearby discovery services are temporarily unavailable. Showing any verified records within your selected radius.';
     }
   }
 
@@ -886,23 +899,68 @@ export async function fetchNearbyPlacesForRadar(
   return { places: merged, partialWarning };
 }
 
+function normalizePlaceNameForDedup(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function areSameVenue(a: RawRadarPlace, b: RawRadarPlace): boolean {
+  if (a.googlePlaceId && b.googlePlaceId && a.googlePlaceId === b.googlePlaceId) {
+    return true;
+  }
+  if (a.osmId && b.osmId && a.osmId === b.osmId) {
+    return true;
+  }
+  const dist = haversineDistanceKm(a.coordinates, b.coordinates);
+  if (dist > 0.14) return false;
+  const na = normalizePlaceNameForDedup(a.name);
+  const nb = normalizePlaceNameForDedup(b.name);
+  if (!na || !nb) return false;
+  return na === nb || na.includes(nb) || nb.includes(na);
+}
+
 function mergeRawPlaces(
   livePlaces: RawRadarPlace[],
   localPlaces: RawRadarPlace[]
 ): RawRadarPlace[] {
-  const map = new Map<string, RawRadarPlace>();
-  for (const p of localPlaces) {
-    map.set(p.id, p);
-  }
-  for (const p of livePlaces) {
-    const osmKeyMatch = p.osmId
-      ? Array.from(map.values()).find((existing) => existing.osmId === p.osmId)
-      : undefined;
-    if (!osmKeyMatch && !map.has(p.id)) {
-      map.set(p.id, p);
+  const merged: RawRadarPlace[] = localPlaces.map((item) => ({ ...item }));
+
+  for (const live of livePlaces) {
+    const matchIdx = merged.findIndex((existing) => areSameVenue(existing, live));
+    if (matchIdx >= 0) {
+      const existing = merged[matchIdx];
+      if (live.listingSource === 'google-places') {
+        merged[matchIdx] = {
+          ...existing,
+          googlePlaceId: existing.googlePlaceId ?? live.googlePlaceId,
+          googleMapsUri: existing.googleMapsUri ?? live.googleMapsUri ?? null,
+          rating: existing.rating ?? live.rating ?? null,
+          userRatingCount: existing.userRatingCount ?? live.userRatingCount ?? null,
+          weekdayDescriptions:
+            existing.weekdayDescriptions && existing.weekdayDescriptions.length > 0
+              ? existing.weekdayDescriptions
+              : live.weekdayDescriptions,
+          website: existing.website ?? live.website ?? null,
+        };
+        if (live.googlePlaceId) {
+          const cachedMedia = getCachedPlaceMediaSummary(`google-${live.googlePlaceId}`);
+          if (cachedMedia) {
+            seedPlaceMediaSummaryInSession({
+              ...cachedMedia,
+              placeKey: existing.id,
+            });
+          }
+        }
+      }
+    } else if (!merged.some((existing) => existing.id === live.id)) {
+      merged.push(live);
     }
   }
-  return Array.from(map.values());
+
+  return merged;
 }
 
 export function rankAndExplainPlaces(
@@ -1056,14 +1114,15 @@ export function toggleVibeCollectionPlace(
   } else {
     const savedEntry: SavedRadarPlace = {
       id: place.id,
+      googlePlaceId: place.googlePlaceId,
       name: place.name,
       category: place.category,
       address: place.address,
       city: place.city,
       coordinates: place.coordinates,
-      image: place.image,
       priceCategory: place.priceCategory,
       atmosphereTags: place.atmosphereTags,
+      googleMapsUri: place.googleMapsUri ?? null,
       savedAt: new Date().toLocaleDateString('en-IN', {
         month: 'short',
         day: 'numeric',

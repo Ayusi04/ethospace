@@ -8,11 +8,13 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { ATLAS_LANDMARK_WIKI_TITLES } from '../../../data/landmarkWikiTitles';
 import { getPlaceEmotionMeta } from '../../../services/placeAnalyticsService';
 import { HiddenCornerPlace } from '../../../types/hiddenCorners';
 import { ObservatoryAggregateSummary, PlaceRecord } from '../../../types/place';
 import { formatCount } from '../../../utils/formatters';
 import { EmotionalIntelligencePanel } from '../../charts/EmotionalIntelligencePanel';
+import { PlacePhoto } from '../../common/PlacePhoto';
 import { AutoDiscoveryGallery } from '../AutoDiscoveryGallery';
 
 type TrendingFilterTab =
@@ -108,32 +110,41 @@ export function TrendingDiscoveriesPage({
     return (
       <article
         key={place.id}
-        className="flex flex-col justify-between border border-[#F5EFE2]/12 bg-[#143025] p-5 hover:border-[#D8FF4B]/50 transition-colors"
+        className="group flex flex-col justify-between overflow-hidden border border-[#F5EFE2]/12 bg-[#143025] hover:border-[#D8FF4B]/50 transition-colors"
       >
         <div>
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-baseline gap-2.5 min-w-0">
-              <span className="font-mono-tabular text-xs font-semibold text-[#D8FF4B]">
-                0{rank}
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs text-[#C6B7E2]">
+          <div className="relative">
+            <PlacePhoto
+              placeKey={place.id}
+              name={place.name}
+              city={place.city}
+              address={place.location}
+              coordinates={place.coordinates}
+              googlePlaceId={place.googlePlaceId}
+              wikiTitle={place.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[place.id]}
+              alt={`${place.name} in ${place.city}`}
+              className="h-40 w-full"
+              imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            >
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/20 to-transparent" />
+              <div className="pointer-events-none absolute bottom-2.5 left-4 flex items-center gap-2 text-xs">
+                <span className="font-mono-tabular font-semibold text-[#D8FF4B]">
+                  0{rank}
+                </span>
+                <span className="text-[#F5EFE2]">
                   {place.category} · {place.city}
-                </p>
-                <h4 className="mt-0.5 font-display text-lg font-medium text-[#F5EFE2] truncate">
-                  {place.name}
-                </h4>
+                </span>
               </div>
-            </div>
+            </PlacePhoto>
             <button
               type="button"
               onClick={() => onToggleSaveAtlasPlace(place.id)}
               aria-label={isSaved ? `Unsave ${place.name}` : `Save ${place.name}`}
               aria-pressed={isSaved}
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border transition-colors ${
+              className={`absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
                 isSaved
                   ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
-                  : 'border-[#F5EFE2]/18 bg-[#0E231B] text-[#F5EFE2] hover:border-[#D8FF4B]'
+                  : 'border-[#F5EFE2]/25 bg-[#0E231B]/80 text-[#F5EFE2] hover:border-[#D8FF4B]'
               }`}
             >
               <Bookmark
@@ -143,12 +154,17 @@ export function TrendingDiscoveriesPage({
             </button>
           </div>
 
-          <p className="mt-3 text-xs leading-relaxed text-[#F5EFE2]/85 line-clamp-2">
-            {place.emotionalIdentity}
-          </p>
+          <div className="p-5 pb-0">
+            <h4 className="font-display text-lg font-medium text-[#F5EFE2] truncate group-hover:text-[#D8FF4B] transition-colors">
+              {place.name}
+            </h4>
+            <p className="mt-2 text-xs leading-relaxed text-[#F5EFE2]/85 line-clamp-2">
+              {place.emotionalIdentity}
+            </p>
+          </div>
         </div>
 
-        <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#F5EFE2]/10 pt-3 text-xs">
+        <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#F5EFE2]/10 px-5 py-3.5 text-xs">
           <span className="font-mono-tabular text-[#C6B7E2]">
             <span style={{ color: emotionMeta.hex }}>{emotionMeta.glyph}</span>{' '}
             {metricLabel}
@@ -310,20 +326,26 @@ export function TrendingDiscoveriesPage({
                     className="group flex flex-col justify-between border border-[#F5EFE2]/12 bg-[#143025] overflow-hidden hover:border-[#D8FF4B]/50 transition-colors"
                   >
                     <div>
-                      <div className="relative h-40 w-full overflow-hidden bg-[#0E231B]">
-                        {corner.photos[0] ? (
-                          <img
-                            src={corner.photos[0]}
-                            alt={corner.name}
-                            referrerPolicy="no-referrer"
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="flex h-full items-center justify-center text-sm text-[#C6B7E2]">
-                            {corner.name}
-                          </div>
-                        )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#0E231B]/85 via-transparent to-transparent" />
+                      <div className="relative">
+                        <PlacePhoto
+                          placeKey={corner.id}
+                          name={corner.name}
+                          city={corner.city}
+                          address={corner.address}
+                          coordinates={corner.coordinates}
+                          googlePlaceId={corner.googlePlaceId}
+                          uploadedPhotos={corner.photos}
+                          alt={`${corner.name} in ${corner.city}`}
+                          className="h-40 w-full"
+                          imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        >
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/85 via-transparent to-transparent" />
+                          <span className="pointer-events-none absolute bottom-2.5 left-3.5 text-[11px] font-medium text-[#D8FF4B]">
+                            {corner.listingSource === 'community-submitted'
+                              ? 'Community Added'
+                              : corner.verifiedLabel}
+                          </span>
+                        </PlacePhoto>
                         <button
                           type="button"
                           onClick={() => onToggleSaveCorner(corner.id)}
@@ -331,7 +353,7 @@ export function TrendingDiscoveriesPage({
                             isSaved ? `Unsave ${corner.name}` : `Save ${corner.name}`
                           }
                           aria-pressed={isSaved}
-                          className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
+                          className={`absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
                             isSaved
                               ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
                               : 'border-[#F5EFE2]/25 bg-[#0E231B]/80 text-[#F5EFE2] hover:border-[#D8FF4B]'
@@ -342,11 +364,6 @@ export function TrendingDiscoveriesPage({
                             fill={isSaved ? 'currentColor' : 'none'}
                           />
                         </button>
-                        <span className="absolute bottom-2.5 left-3.5 text-[11px] font-medium text-[#D8FF4B]">
-                          {corner.listingSource === 'community-submitted'
-                            ? 'Community Added'
-                            : corner.verifiedLabel}
-                        </span>
                       </div>
 
                       <div className="p-4 space-y-1.5">

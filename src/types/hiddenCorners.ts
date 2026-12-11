@@ -31,6 +31,7 @@ export interface CafeCommunityExperience {
 export interface HiddenCornerPlace {
   id: string;
   osmId?: number;
+  googlePlaceId?: string;
   name: string;
   placeKind: 'Café' | 'Bakery' | 'Tea House' | 'Bookstore Café' | 'Local Hangout';
   address: string;
@@ -43,12 +44,14 @@ export interface HiddenCornerPlace {
   atmosphereTags: string[];
   personality: string;
   whyDiscovered?: string;
+  /** User-uploaded data URLs only; verified real photos are fetched dynamically per place */
   photos: string[];
   openingHours: string | null;
   priceCategory: PriceCategory;
   noiseLevel: NoiseLevel;
   facilities: HiddenCornerFacility[];
   website?: string | null;
+  googleMapsUri?: string | null;
   communityExperiences: CafeCommunityExperience[];
 }
 

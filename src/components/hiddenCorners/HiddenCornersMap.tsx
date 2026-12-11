@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from 'react';
 import { HiddenCornerPlace } from '../../types/hiddenCorners';
 import { Coordinates } from '../../types/place';
 import { formatCoordinates } from '../../utils/formatters';
+import { PlacePhoto } from '../common/PlacePhoto';
 import { HiddenCornerCard } from './HiddenCornerCard';
 
 interface HiddenCornersMapProps {
@@ -247,25 +248,35 @@ export function HiddenCornersMap({
                   transition={{ duration: 0.2 }}
                   className="border border-[#F5EFE2]/15 bg-[#143025] overflow-hidden"
                 >
-                  <div className="relative h-48 w-full bg-[#0E231B] overflow-hidden">
-                    {activePlace.photos[0] ? (
-                      <img
-                        src={activePlace.photos[0]}
-                        alt={activePlace.name}
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center">
-                        <span className="text-2xl text-[#C6B7E2]" aria-hidden="true">
-                          ◇
+                  <div className="relative">
+                    <PlacePhoto
+                      placeKey={activePlace.id}
+                      name={activePlace.name}
+                      city={activePlace.city}
+                      address={activePlace.address}
+                      coordinates={activePlace.coordinates}
+                      googlePlaceId={activePlace.googlePlaceId}
+                      uploadedPhotos={activePlace.photos}
+                      lazy={false}
+                      alt={activePlace.name}
+                      className="h-48 w-full"
+                    >
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/88 via-transparent to-transparent" />
+                      <div className="pointer-events-none absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs">
+                        <span className="text-[#F5EFE2] font-medium">
+                          {activePlace.placeKind} · {activePlace.city}
                         </span>
-                        <p className="mt-1 font-editorial italic text-sm text-[#F5EFE2]">
-                          {activePlace.name}
-                        </p>
+                        <span
+                          className={
+                            activePlace.listingSource === 'osm-verified'
+                              ? 'text-[#D8FF4B]'
+                              : 'text-[#C6B7E2]'
+                          }
+                        >
+                          {activePlace.verifiedLabel}
+                        </span>
                       </div>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0E231B]/88 via-transparent to-transparent" />
+                    </PlacePhoto>
                     <button
                       type="button"
                       onClick={() => onToggleSave(activePlace.id)}
@@ -274,7 +285,7 @@ export function HiddenCornersMap({
                           ? 'Remove from My Hidden Places'
                           : 'Save to My Hidden Places'
                       }
-                      className={`absolute right-3 top-3 rounded-md border p-2 backdrop-blur-sm transition-colors ${
+                      className={`absolute right-3 top-3 z-20 rounded-md border p-2 backdrop-blur-sm transition-colors ${
                         savedIds.includes(activePlace.id)
                           ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
                           : 'border-[#F5EFE2]/25 bg-[#0E231B]/80 text-[#F5EFE2] hover:border-[#D8FF4B]'
@@ -285,20 +296,6 @@ export function HiddenCornersMap({
                         fill={savedIds.includes(activePlace.id) ? 'currentColor' : 'none'}
                       />
                     </button>
-                    <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs">
-                      <span className="text-[#F5EFE2] font-medium">
-                        {activePlace.placeKind} · {activePlace.city}
-                      </span>
-                      <span
-                        className={
-                          activePlace.listingSource === 'osm-verified'
-                            ? 'text-[#D8FF4B]'
-                            : 'text-[#C6B7E2]'
-                        }
-                      >
-                        {activePlace.verifiedLabel}
-                      </span>
-                    </div>
                   </div>
 
                   <div className="p-5 space-y-3.5">
@@ -336,7 +333,10 @@ export function HiddenCornersMap({
 
                     <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2">
                       <a
-                        href={`https://www.openstreetmap.org/directions?to=${activePlace.coordinates.lat}%2C${activePlace.coordinates.lng}`}
+                        href={
+                          activePlace.googleMapsUri ??
+                          `https://www.openstreetmap.org/directions?to=${activePlace.coordinates.lat}%2C${activePlace.coordinates.lng}`
+                        }
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#F5EFE2]/20 bg-[#0E231B] px-3 py-2.5 text-xs font-medium text-[#F5EFE2] hover:border-[#D8FF4B] transition-colors"

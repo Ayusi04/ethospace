@@ -21,6 +21,7 @@ import { useVibeRadar } from '../../hooks/useVibeRadar';
 import { formatDistance } from '../../services/vibeRadarService';
 import { EmotionCategory } from '../../types/place';
 import { RadarVibe } from '../../types/vibeRadar';
+import { PlacePhoto } from '../common/PlacePhoto';
 import { VibeRadarDetailModal } from '../viberadar/VibeRadarDetailModal';
 import { VibeRadarMap } from '../viberadar/VibeRadarMap';
 
@@ -302,11 +303,18 @@ export function NearbyDiscoverySection({
                         onClick={() => setDetailPlaceId(place.id)}
                         className="group flex items-start gap-3.5 border border-[#F5EFE2]/12 bg-[#143025] p-4 text-left hover:border-[#D8FF4B]/60 transition-colors"
                       >
-                        <img
-                          src={place.image}
+                        <PlacePhoto
+                          placeKey={place.id}
+                          name={place.name}
+                          city={place.city}
+                          address={place.address}
+                          coordinates={place.coordinates}
+                          googlePlaceId={place.googlePlaceId}
+                          wikiPageId={place.wikiPageId}
+                          wikiTitle={place.wikiTitle}
+                          showAttribution={false}
                           alt={place.name}
-                          referrerPolicy="no-referrer"
-                          className="h-16 w-16 shrink-0 object-cover bg-[#0E231B]"
+                          className="h-16 w-16 shrink-0"
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2 text-[10px] font-mono-tabular uppercase tracking-wider text-[#D8FF4B]">

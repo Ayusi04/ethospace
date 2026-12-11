@@ -51,7 +51,6 @@ export interface RadarCategoryMeta {
   glyph: string;
   hex: string;
   markerClass: string;
-  photo: string;
 }
 
 export interface RadarAnchor {
@@ -84,13 +83,16 @@ export interface RadarPlaceFacility {
 export interface RawRadarPlace {
   id: string;
   osmId?: number;
+  googlePlaceId?: string;
+  wikiPageId?: number;
+  wikiTitle?: string;
   name: string;
   category: RadarPlaceCategory;
   address: string;
   neighbourhood: string;
   city: string;
   coordinates: Coordinates;
-  image: string;
+  image?: string;
   openingStatus: OpeningStatusInfo;
   priceCategory: 'Free Entry' | 'Budget-Friendly' | 'Moderate' | 'Artisanal' | 'Price not listed';
   atmosphereTags: string[];
@@ -98,7 +100,11 @@ export interface RawRadarPlace {
   tagTransparencyNote: string;
   facilities: RadarPlaceFacility[];
   website?: string | null;
-  listingSource: 'osm-live' | 'osm-verified';
+  googleMapsUri?: string | null;
+  rating?: number | null;
+  userRatingCount?: number | null;
+  weekdayDescriptions?: string[];
+  listingSource: 'google-places' | 'osm-live' | 'osm-verified';
 }
 
 export interface RadarPlaceRecord extends RawRadarPlace {
@@ -111,13 +117,14 @@ export interface RadarPlaceRecord extends RawRadarPlace {
 
 export interface SavedRadarPlace {
   id: string;
+  googlePlaceId?: string;
   name: string;
   category: RadarPlaceCategory;
   address: string;
   city: string;
   coordinates: Coordinates;
-  image: string;
   priceCategory: RawRadarPlace['priceCategory'];
   atmosphereTags: string[];
+  googleMapsUri?: string | null;
   savedAt: string;
 }

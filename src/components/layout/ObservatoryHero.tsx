@@ -8,12 +8,13 @@ import {
 } from 'framer-motion';
 import { ArrowDownRight, Compass, Navigation } from 'lucide-react';
 import { MouseEvent, useRef } from 'react';
-import afterHoursPhoto from '../../assets/images/corner_after_hours_tea_window_1796910111280.jpg';
-import sanctuaryPhoto from '../../assets/images/editorial_hidden_sanctuary_1796912946215.jpg';
 import heroLandscape from '../../assets/images/hero_atmospheric_landscape_1796912946040.jpg';
-import gardenPhoto from '../../assets/images/viberadar_botanical_garden_1796910954960.jpg';
-import { EmotionCategory, ObservatoryAggregateSummary } from '../../types/place';
+import { VERIFIED_HIDDEN_CORNERS } from '../../data/hiddenCornersData';
+import { ATLAS_LANDMARK_WIKI_TITLES } from '../../data/landmarkWikiTitles';
+import { WEST_BENGAL_PLACES } from '../../data/westBengalPlaces';
+import { Coordinates, EmotionCategory, ObservatoryAggregateSummary } from '../../types/place';
 import { formatCount } from '../../utils/formatters';
+import { PlacePhoto } from '../common/PlacePhoto';
 import { MagneticButton } from '../motion/MagneticButton';
 
 interface ObservatoryHeroProps {
@@ -36,7 +37,11 @@ const MARQUEE_TOKENS = [
 
 interface HeroFloatingCard {
   id: string;
-  src: string;
+  placeKey: string;
+  placeName: string;
+  city: string;
+  coordinates?: Coordinates;
+  wikiTitle?: string;
   alt: string;
   label: string;
   moodLabel: string;
@@ -46,12 +51,19 @@ interface HeroFloatingCard {
   className: string;
 }
 
+const amoliCorner = VERIFIED_HIDDEN_CORNERS.find((c) => c.id === 'osm-12469343131');
+const sarobarPlace = WEST_BENGAL_PLACES.find((p) => p.id === 'wb-rabindra-sarobar');
+const afterHoursCorner = VERIFIED_HIDDEN_CORNERS.find((c) => c.id === 'osm-10682505618');
+
 const HERO_VIGNETTES: HeroFloatingCard[] = [
   {
     id: 'sanctuary',
-    src: sanctuaryPhoto,
-    alt: 'Sunlit hidden architectural courtyard with lush ferns and wooden bench',
-    label: 'Quiet Courtyard',
+    placeKey: amoliCorner?.id ?? 'osm-12469343131',
+    placeName: amoliCorner?.name ?? 'Amoli',
+    city: amoliCorner?.city ?? 'Santiniketan',
+    coordinates: amoliCorner?.coordinates,
+    alt: 'Amoli Courtyard in Santiniketan',
+    label: 'Amoli · Santiniketan',
     moodLabel: 'Serene',
     emotion: 'Peaceful',
     depth: 22,
@@ -60,9 +72,13 @@ const HERO_VIGNETTES: HeroFloatingCard[] = [
   },
   {
     id: 'garden',
-    src: gardenPhoto,
-    alt: 'Shaded botanical conservatory pathway',
-    label: 'Botanical Conservatory',
+    placeKey: sarobarPlace?.id ?? 'wb-rabindra-sarobar',
+    placeName: sarobarPlace?.name ?? 'Rabindra Sarobar Lake & Park',
+    city: sarobarPlace?.city ?? 'Kolkata',
+    coordinates: sarobarPlace?.coordinates,
+    wikiTitle: ATLAS_LANDMARK_WIKI_TITLES['wb-rabindra-sarobar'],
+    alt: 'Rabindra Sarobar Lake and Park in Kolkata',
+    label: 'Rabindra Sarobar',
     moodLabel: 'Dreamy',
     emotion: 'Lonely',
     depth: -18,
@@ -71,9 +87,12 @@ const HERO_VIGNETTES: HeroFloatingCard[] = [
   },
   {
     id: 'afterhours',
-    src: afterHoursPhoto,
-    alt: 'Amber twilight reflection at a quiet tea window',
-    label: 'Evening Tea Window',
+    placeKey: afterHoursCorner?.id ?? 'osm-10682505618',
+    placeName: afterHoursCorner?.name ?? 'Cheese Cherry Pineapple',
+    city: afterHoursCorner?.city ?? 'Kolkata',
+    coordinates: afterHoursCorner?.coordinates,
+    alt: 'Cheese Cherry Pineapple in Kolkata',
+    label: 'Kalighat Evening Spot',
     moodLabel: 'Cozy',
     emotion: 'Nostalgic',
     depth: 16,
@@ -415,14 +434,18 @@ function FloatingVignette({
       style={prefersReduced ? undefined : { x, y }}
       className={`group relative overflow-hidden border border-[#F5EFE2]/30 bg-[#F5EFE2] p-2 pb-5 text-left shadow-2xl transition-shadow hover:shadow-[0_24px_52px_rgba(0,0,0,0.65)] lg:absolute ${card.className}`}
     >
-      <div className="relative h-28 sm:h-32 lg:h-36 w-full overflow-hidden bg-[#0E231B]">
-        <img
-          src={card.src}
-          alt={card.alt}
-          referrerPolicy="no-referrer"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-      </div>
+      <PlacePhoto
+        placeKey={card.placeKey}
+        name={card.placeName}
+        city={card.city}
+        coordinates={card.coordinates}
+        wikiTitle={card.wikiTitle}
+        lazy={false}
+        showAttribution={false}
+        alt={card.alt}
+        className="h-28 sm:h-32 lg:h-36 w-full"
+        imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+      />
       <div className="mt-2 flex items-center justify-between gap-2">
         <span className="font-editorial italic text-[11px] font-medium text-[#0E231B] truncate">
           {card.label}

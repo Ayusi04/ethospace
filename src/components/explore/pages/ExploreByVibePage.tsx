@@ -8,9 +8,11 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { VERIFIED_HIDDEN_CORNERS } from '../../../data/hiddenCornersData';
+import { ATLAS_LANDMARK_WIKI_TITLES } from '../../../data/landmarkWikiTitles';
 import { getPlaceEmotionMeta } from '../../../services/placeAnalyticsService';
 import { HiddenCornerPlace } from '../../../types/hiddenCorners';
 import { EmotionCategory, PlaceRecord } from '../../../types/place';
+import { PlacePhoto } from '../../common/PlacePhoto';
 import { MoodConstellation } from '../MoodConstellation';
 
 export type VibeDiscoveryId =
@@ -399,18 +401,27 @@ export function ExploreByVibePage({
                 return (
                   <article
                     key={place.id}
-                    className="flex flex-col justify-between border border-[#F5EFE2]/12 bg-[#143025] p-5 hover:border-[#D8FF4B]/50 transition-colors"
+                    className="group flex flex-col justify-between overflow-hidden border border-[#F5EFE2]/12 bg-[#143025] hover:border-[#D8FF4B]/50 transition-colors"
                   >
                     <div>
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-xs text-[#C6B7E2]">
+                      <div className="relative">
+                        <PlacePhoto
+                          placeKey={place.id}
+                          name={place.name}
+                          city={place.city}
+                          address={place.location}
+                          coordinates={place.coordinates}
+                          googlePlaceId={place.googlePlaceId}
+                          wikiTitle={place.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[place.id]}
+                          alt={`${place.name} in ${place.city}`}
+                          className="h-40 w-full"
+                          imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        >
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/88 via-[#0E231B]/20 to-transparent" />
+                          <span className="pointer-events-none absolute bottom-2.5 left-4 text-[11px] font-medium text-[#F5EFE2]">
                             {place.category} · {place.city}
-                          </p>
-                          <h5 className="mt-1 font-display text-lg font-medium text-[#F5EFE2]">
-                            {place.name}
-                          </h5>
-                        </div>
+                          </span>
+                        </PlacePhoto>
                         <button
                           type="button"
                           onClick={() => onToggleSaveAtlasPlace(place.id)}
@@ -420,10 +431,10 @@ export function ExploreByVibePage({
                               : `Save ${place.name}`
                           }
                           aria-pressed={isSaved}
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                          className={`absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
                             isSaved
                               ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
-                              : 'border-[#F5EFE2]/18 bg-[#0E231B] text-[#F5EFE2] hover:border-[#D8FF4B]'
+                              : 'border-[#F5EFE2]/25 bg-[#0E231B]/80 text-[#F5EFE2] hover:border-[#D8FF4B]'
                           }`}
                         >
                           <Bookmark
@@ -433,12 +444,17 @@ export function ExploreByVibePage({
                         </button>
                       </div>
 
-                      <p className="mt-3 text-xs leading-relaxed text-[#F5EFE2]/85 line-clamp-2">
-                        {place.emotionalIdentity}
-                      </p>
+                      <div className="p-5 pb-0">
+                        <h5 className="font-display text-lg font-medium text-[#F5EFE2] group-hover:text-[#D8FF4B] transition-colors">
+                          {place.name}
+                        </h5>
+                        <p className="mt-2 text-xs leading-relaxed text-[#F5EFE2]/85 line-clamp-2">
+                          {place.emotionalIdentity}
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#F5EFE2]/10 pt-3">
+                    <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#F5EFE2]/10 px-5 py-3.5">
                       <span className="font-mono-tabular text-xs text-[#C6B7E2]">
                         <span style={{ color: emotionMeta.hex }}>{emotionMeta.glyph}</span>{' '}
                         {activeVibe.label} affinity:{' '}
@@ -486,20 +502,24 @@ export function ExploreByVibePage({
                     className="group flex flex-col justify-between border border-[#F5EFE2]/12 bg-[#143025] overflow-hidden hover:border-[#D8FF4B]/50 transition-colors"
                   >
                     <div>
-                      <div className="relative h-40 w-full overflow-hidden bg-[#0E231B]">
-                        {corner.photos[0] ? (
-                          <img
-                            src={corner.photos[0]}
-                            alt={corner.name}
-                            referrerPolicy="no-referrer"
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="flex h-full items-center justify-center text-sm text-[#C6B7E2]">
-                            {corner.name}
-                          </div>
-                        )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#0E231B]/85 via-transparent to-transparent" />
+                      <div className="relative">
+                        <PlacePhoto
+                          placeKey={corner.id}
+                          name={corner.name}
+                          city={corner.city}
+                          address={corner.address}
+                          coordinates={corner.coordinates}
+                          googlePlaceId={corner.googlePlaceId}
+                          uploadedPhotos={corner.photos}
+                          alt={`${corner.name} in ${corner.neighbourhood}`}
+                          className="h-40 w-full"
+                          imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        >
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/85 via-transparent to-transparent" />
+                          <span className="pointer-events-none absolute bottom-2.5 left-3.5 text-[11px] font-medium text-[#F5EFE2]">
+                            {corner.placeKind} · {corner.city}
+                          </span>
+                        </PlacePhoto>
                         <button
                           type="button"
                           onClick={() => onToggleSaveCorner(corner.id)}
@@ -507,7 +527,7 @@ export function ExploreByVibePage({
                             isSaved ? `Unsave ${corner.name}` : `Save ${corner.name}`
                           }
                           aria-pressed={isSaved}
-                          className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
+                          className={`absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
                             isSaved
                               ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
                               : 'border-[#F5EFE2]/25 bg-[#0E231B]/80 text-[#F5EFE2] hover:border-[#D8FF4B]'
@@ -518,9 +538,6 @@ export function ExploreByVibePage({
                             fill={isSaved ? 'currentColor' : 'none'}
                           />
                         </button>
-                        <span className="absolute bottom-2.5 left-3.5 text-[11px] font-medium text-[#F5EFE2]">
-                          {corner.placeKind} · {corner.city}
-                        </span>
                       </div>
 
                       <div className="p-4 space-y-1.5">

@@ -1,10 +1,10 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Compass, MapPin } from 'lucide-react';
-import editorialSanctuaryPhoto from '../../assets/images/editorial_hidden_sanctuary_1796912946215.jpg';
-import afterHoursPhoto from '../../assets/images/corner_after_hours_tea_window_1796910111280.jpg';
-import creativeRoasteryPhoto from '../../assets/images/corner_creative_roastery_space_1796910108630.jpg';
-import quietBookstorePhoto from '../../assets/images/corner_quiet_bookstore_cafe_1796910108344.jpg';
-import artGalleryPhoto from '../../assets/images/viberadar_art_gallery_1796910956092.jpg';
+import { VERIFIED_HIDDEN_CORNERS } from '../../data/hiddenCornersData';
+import { ATLAS_LANDMARK_WIKI_TITLES } from '../../data/landmarkWikiTitles';
+import { WEST_BENGAL_PLACES } from '../../data/westBengalPlaces';
+import { Coordinates } from '../../types/place';
+import { PlacePhoto } from '../common/PlacePhoto';
 
 interface HiddenGemsShowcaseProps {
   onOpenHiddenCorner: (cornerId: string) => void;
@@ -16,14 +16,31 @@ interface GemFeature {
   id: string;
   targetType: 'corner' | 'place';
   targetId: string;
+  lookupName: string;
+  city: string;
+  address?: string;
+  rawCoords?: Coordinates;
+  googlePlaceId?: string;
+  wikiTitle?: string;
   categoryLabel: string;
   title: string;
   locality: string;
   coordinates: string;
   atmosphereNote: string;
-  image: string;
   alt: string;
   floatingTag: string;
+}
+
+function cornerCoords(id: string): Coordinates | undefined {
+  return VERIFIED_HIDDEN_CORNERS.find((c) => c.id === id)?.coordinates;
+}
+
+function cornerPlaceId(id: string): string | undefined {
+  return VERIFIED_HIDDEN_CORNERS.find((c) => c.id === id)?.googlePlaceId;
+}
+
+function atlasCoords(id: string): Coordinates | undefined {
+  return WEST_BENGAL_PLACES.find((p) => p.id === id)?.coordinates;
 }
 
 const CURATED_GEMS: GemFeature[] = [
@@ -31,70 +48,90 @@ const CURATED_GEMS: GemFeature[] = [
     id: 'gem-garden',
     targetType: 'corner',
     targetId: 'osm-12469343131',
+    lookupName: 'Amoli',
+    city: 'Santiniketan',
+    address: 'Santiniketan, Bolpur, West Bengal',
+    rawCoords: cornerCoords('osm-12469343131'),
+    googlePlaceId: cornerPlaceId('osm-12469343131'),
     categoryLabel: 'Garden Sanctuary',
     title: 'Amoli Courtyard & Tea',
     locality: 'Santiniketan, Bolpur',
     coordinates: '23.69° N · 87.69° E',
     atmosphereNote:
       'Dappled leaf shade, quiet garden tables, and unhurried afternoon light away from transit roads.',
-    image: editorialSanctuaryPhoto,
-    alt: 'Sunlit botanical courtyard garden sanctuary with warm plaster arches and shaded tables',
+    alt: 'Amoli garden courtyard café in Santiniketan',
     floatingTag: 'Garden · Botanical Calm',
   },
   {
     id: 'gem-cafe',
     targetType: 'corner',
     targetId: 'osm-7030462685',
+    lookupName: 'Potboiler Coffee House',
+    city: 'Kolkata',
+    address: 'Purna Das Road, Kolkata',
+    rawCoords: cornerCoords('osm-7030462685'),
+    googlePlaceId: cornerPlaceId('osm-7030462685'),
     categoryLabel: 'Hidden Café',
     title: 'Potboiler Coffee House',
     locality: 'Manoharpukur, South Kolkata',
     coordinates: '22.52° N · 88.36° E',
     atmosphereNote:
       'Independent pour-over counter tucked along Purna Das Road with warm timber reading corners.',
-    image: creativeRoasteryPhoto,
-    alt: 'Warmly lit independent coffee roastery with wooden tables and pour-over bar',
+    alt: 'Potboiler Coffee House in South Kolkata',
     floatingTag: 'Hidden Café · Warm Murmur',
   },
   {
     id: 'gem-bookstore',
     targetType: 'corner',
     targetId: 'osm-5398188948',
+    lookupName: 'NERDvana Bookstore and Café',
+    city: 'Darjeeling',
+    address: 'Zakir Hussain Road, Darjeeling',
+    rawCoords: cornerCoords('osm-5398188948'),
+    googlePlaceId: cornerPlaceId('osm-5398188948'),
     categoryLabel: 'Bookstore',
     title: 'NERDvana Bookstore & Café',
     locality: 'Zakir Hussain Rd, Darjeeling',
     coordinates: '27.04° N · 88.27° E',
     atmosphereNote:
       'Hillside timber bookshelves overlooking mountain mist, built for silent reading and hot chocolate.',
-    image: quietBookstorePhoto,
-    alt: 'Quiet timber bookstore café corner framed by bookshelves and mist-softened window light',
+    alt: 'NERDvana Bookstore and Café in Darjeeling',
     floatingTag: 'Bookstore · Quiet Solitude',
   },
   {
     id: 'gem-art',
     targetType: 'place',
     targetId: 'wb-visva-bharati',
+    lookupName: 'Visva-Bharati Campus',
+    city: 'Santiniketan',
+    address: 'Santiniketan, Birbhum',
+    rawCoords: atlasCoords('wb-visva-bharati'),
+    wikiTitle: ATLAS_LANDMARK_WIKI_TITLES['wb-visva-bharati'],
     categoryLabel: 'Art Space',
     title: 'Kala Bhavana & Studio Grounds',
     locality: 'Santiniketan Campus',
     coordinates: '23.68° N · 87.69° E',
     atmosphereNote:
       'Open-air murals, sculptural courtyards, and studios where creative stillness shapes every pathway.',
-    image: artGalleryPhoto,
-    alt: 'Minimalist sunlit art gallery and sculptural studio space with warm cream walls',
+    alt: 'Visva-Bharati Campus and Kala Bhavana grounds in Santiniketan',
     floatingTag: 'Art Space · Inspiring',
   },
   {
     id: 'gem-unusual',
     targetType: 'corner',
     targetId: 'osm-10682505618',
+    lookupName: 'Cheese Cherry Pineapple',
+    city: 'Kolkata',
+    address: 'Kalighat, Kolkata',
+    rawCoords: cornerCoords('osm-10682505618'),
+    googlePlaceId: cornerPlaceId('osm-10682505618'),
     categoryLabel: 'Unusual Local Place',
     title: 'Cheese Cherry Pineapple',
     locality: 'Kalighat Evening Lane',
     coordinates: '22.51° N · 88.35° E',
     atmosphereNote:
       'Playful retro neighbourhood window staying amber-lit into late hours for slow evening conversations.',
-    image: afterHoursPhoto,
-    alt: 'Amber-lit late evening tea window tucked into an atmospheric neighbourhood street',
+    alt: 'Cheese Cherry Pineapple in Kolkata',
     floatingTag: 'Local Secret · After Hours',
   },
 ];
@@ -181,14 +218,19 @@ export function HiddenGemsShowcase({
                 className="group relative block w-full overflow-hidden bg-[#143025] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E231B]"
               >
                 <div className="aspect-[3/4] w-full overflow-hidden">
-                  <img
-                    src={leadGarden.image}
+                  <PlacePhoto
+                    placeKey={leadGarden.targetId}
+                    name={leadGarden.lookupName}
+                    city={leadGarden.city}
+                    address={leadGarden.address}
+                    coordinates={leadGarden.rawCoords}
+                    googlePlaceId={leadGarden.googlePlaceId}
                     alt={leadGarden.alt}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    className="h-full w-full"
+                    imgClassName="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   />
                 </div>
-                <span className="pointer-events-none absolute left-3 top-3 bg-[#0E231B]/88 px-2.5 py-1 text-[10px] font-mono-tabular uppercase tracking-wider text-[#D8FF4B]">
+                <span className="pointer-events-none absolute left-3 top-3 z-20 bg-[#0E231B]/88 px-2.5 py-1 text-[10px] font-mono-tabular uppercase tracking-wider text-[#D8FF4B]">
                   {leadGarden.floatingTag}
                 </span>
               </button>
@@ -234,14 +276,19 @@ export function HiddenGemsShowcase({
                 className="grid w-full grid-cols-1 text-left md:grid-cols-12 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
               >
                 <div className="relative md:col-span-7 aspect-[16/10] md:aspect-auto md:min-h-[250px] overflow-hidden bg-[#0E231B]">
-                  <img
-                    src={hiddenCafe.image}
+                  <PlacePhoto
+                    placeKey={hiddenCafe.targetId}
+                    name={hiddenCafe.lookupName}
+                    city={hiddenCafe.city}
+                    address={hiddenCafe.address}
+                    coordinates={hiddenCafe.rawCoords}
+                    googlePlaceId={hiddenCafe.googlePlaceId}
                     alt={hiddenCafe.alt}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                    className="h-full w-full"
+                    imgClassName="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#0E231B]/35 via-transparent to-transparent" />
-                  <span className="absolute left-3 bottom-3 bg-[#0E231B]/88 px-2.5 py-1 text-[10px] font-mono-tabular uppercase tracking-wider text-[#F5EFE2]">
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0E231B]/35 via-transparent to-transparent" />
+                  <span className="pointer-events-none absolute left-3 bottom-3 z-20 bg-[#0E231B]/88 px-2.5 py-1 text-[10px] font-mono-tabular uppercase tracking-wider text-[#F5EFE2]">
                     {hiddenCafe.floatingTag}
                   </span>
                 </div>
@@ -283,13 +330,18 @@ export function HiddenGemsShowcase({
                 className="flex h-full w-full flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0E231B]">
-                  <img
-                    src={bookstore.image}
+                  <PlacePhoto
+                    placeKey={bookstore.targetId}
+                    name={bookstore.lookupName}
+                    city={bookstore.city}
+                    address={bookstore.address}
+                    coordinates={bookstore.rawCoords}
+                    googlePlaceId={bookstore.googlePlaceId}
                     alt={bookstore.alt}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                    className="h-full w-full"
+                    imgClassName="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                   />
-                  <span className="absolute right-3 top-3 bg-[#0E231B]/88 px-2.5 py-1 text-[10px] font-mono-tabular uppercase tracking-wider text-[#C6B7E2]">
+                  <span className="pointer-events-none absolute left-3 top-3 z-20 bg-[#0E231B]/88 px-2.5 py-1 text-[10px] font-mono-tabular uppercase tracking-wider text-[#C6B7E2]">
                     {bookstore.floatingTag}
                   </span>
                 </div>
@@ -332,11 +384,17 @@ export function HiddenGemsShowcase({
                   className="flex w-full items-stretch text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
                 >
                   <div className="relative w-28 sm:w-32 shrink-0 overflow-hidden bg-[#0E231B]">
-                    <img
-                      src={artSpace.image}
+                    <PlacePhoto
+                      placeKey={artSpace.targetId}
+                      name={artSpace.lookupName}
+                      city={artSpace.city}
+                      address={artSpace.address}
+                      coordinates={artSpace.rawCoords}
+                      wikiTitle={artSpace.wikiTitle}
+                      showAttribution={false}
                       alt={artSpace.alt}
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                      className="h-full w-full"
+                      imgClassName="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                     />
                   </div>
                   <div className="flex flex-1 flex-col justify-between p-4">
@@ -372,11 +430,17 @@ export function HiddenGemsShowcase({
                   className="flex w-full items-stretch text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
                 >
                   <div className="relative w-28 sm:w-32 shrink-0 overflow-hidden bg-[#0E231B]">
-                    <img
-                      src={unusualPlace.image}
+                    <PlacePhoto
+                      placeKey={unusualPlace.targetId}
+                      name={unusualPlace.lookupName}
+                      city={unusualPlace.city}
+                      address={unusualPlace.address}
+                      coordinates={unusualPlace.rawCoords}
+                      googlePlaceId={unusualPlace.googlePlaceId}
+                      showAttribution={false}
                       alt={unusualPlace.alt}
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                      className="h-full w-full"
+                      imgClassName="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                     />
                   </div>
                   <div className="flex flex-1 flex-col justify-between p-4">

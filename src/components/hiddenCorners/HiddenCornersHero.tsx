@@ -1,9 +1,9 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Bookmark, Compass, Loader2, Navigation, Plus, RotateCcw, Search, X } from 'lucide-react';
 import { FormEvent } from 'react';
-import { HIDDEN_CORNER_PHOTOS } from '../../data/hiddenCornersData';
 import { HiddenCornersSubTab } from '../../hooks/useHiddenCorners';
 import { HiddenCornerPlace } from '../../types/hiddenCorners';
+import { PlacePhoto } from '../common/PlacePhoto';
 
 interface HiddenCornersHeroProps {
   subTab: HiddenCornersSubTab;
@@ -264,14 +264,24 @@ export function HiddenCornersHero({
           >
             {/* Primary Archival Frame */}
             <div className="relative h-64 sm:h-72 lg:h-[290px] lg:w-[78%] overflow-hidden border border-[#F5EFE2]/18 bg-[#143025] shadow-2xl">
-              <img
-                src={HIDDEN_CORNER_PHOTOS.heroCafe}
-                alt="Warmly lit independent corner café at twilight with wooden window frames and pour-over coffee"
-                referrerPolicy="no-referrer"
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/25 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-5">
+              {featuredCorners[0] ? (
+                <PlacePhoto
+                  placeKey={featuredCorners[0].id}
+                  name={featuredCorners[0].name}
+                  city={featuredCorners[0].city}
+                  address={featuredCorners[0].address}
+                  coordinates={featuredCorners[0].coordinates}
+                  googlePlaceId={featuredCorners[0].googlePlaceId}
+                  uploadedPhotos={featuredCorners[0].photos}
+                  lazy={false}
+                  alt={featuredCorners[0].name}
+                  className="h-full w-full"
+                />
+              ) : (
+                <div className="h-full w-full bg-[#143025]" />
+              )}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/25 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-5 z-10">
                 <p className="text-[11px] font-medium tracking-widest text-[#D8FF4B] uppercase">
                   Featured Hidden Gems
                 </p>
@@ -291,27 +301,32 @@ export function HiddenCornersHero({
             </div>
 
             {/* Overlapping Secondary Polaroid Frame */}
-            <motion.button
-              type="button"
-              onClick={() =>
-                featuredCorners[1] && onOpenCorner(featuredCorners[1].id)
-              }
-              whileHover={prefersReduced ? undefined : { rotate: 0, scale: 1.04 }}
-              style={prefersReduced ? undefined : { rotate: 4.5 }}
-              className="hidden lg:block absolute right-0 bottom-0 w-48 border border-[#F5EFE2]/25 bg-[#F5EFE2] p-2 pb-5 text-left shadow-2xl z-20"
-            >
-              <div className="h-32 w-full overflow-hidden bg-[#0E231B]">
-                <img
-                  src={HIDDEN_CORNER_PHOTOS.quietBookstore}
-                  alt="Quiet bookstore tea corner"
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
+            {featuredCorners[1] && (
+              <motion.button
+                type="button"
+                onClick={() => onOpenCorner(featuredCorners[1].id)}
+                whileHover={prefersReduced ? undefined : { rotate: 0, scale: 1.04 }}
+                style={prefersReduced ? undefined : { rotate: 4.5 }}
+                className="hidden lg:block absolute right-0 bottom-0 w-48 border border-[#F5EFE2]/25 bg-[#F5EFE2] p-2 pb-5 text-left shadow-2xl z-20"
+              >
+                <PlacePhoto
+                  placeKey={featuredCorners[1].id}
+                  name={featuredCorners[1].name}
+                  city={featuredCorners[1].city}
+                  address={featuredCorners[1].address}
+                  coordinates={featuredCorners[1].coordinates}
+                  googlePlaceId={featuredCorners[1].googlePlaceId}
+                  uploadedPhotos={featuredCorners[1].photos}
+                  lazy={false}
+                  showAttribution={false}
+                  alt={featuredCorners[1].name}
+                  className="h-32 w-full"
                 />
-              </div>
-              <span className="mt-2 block font-editorial italic text-[11px] text-[#0E231B] truncate">
-                {featuredCorners[1]?.name ?? 'Quiet Bookstore Tea Room'}
-              </span>
-            </motion.button>
+                <span className="mt-2 block font-editorial italic text-[11px] text-[#0E231B] truncate">
+                  {featuredCorners[1].name}
+                </span>
+              </motion.button>
+            )}
           </motion.div>
         </div>
       </div>

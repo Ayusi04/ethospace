@@ -1,0 +1,190 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  fetchPlaceFullDetails,
+  getCachedPlaceMediaSummary,
+  resolvePlaceMediaSummary,
+} from '../services/googlePlacesService';
+import {
+  PlaceFullDetails,
+  PlaceLookupTarget,
+  PlaceMediaSummary,
+} from '../types/placeMedia';
+
+interface UsePlaceMediaOptions {
+  lazy?: boolean;
+  enabled?: boolean;
+}
+
+export function usePlaceMedia(
+  target: PlaceLookupTarget | null,
+  options: UsePlaceMediaOptions = {}
+) {
+  const { lazy = true, enabled = true } = options;
+  const elementRef = useRef<HTMLDivElement | null>(null);
+  const [isVisible, setIsVisible] = useState(!lazy);
+
+  const placeKey = target?.placeKey ?? '';
+  const name = target?.name ?? '';
+  const city = target?.city ?? '';
+  const address = target?.address ?? '';
+  const lat = target?.coordinates?.lat;
+  const lng = target?.coordinates?.lng;
+  const googlePlaceId = target?.googlePlaceId;
+  const wikiPageId = target?.wikiPageId;
+  const wikiTitle = target?.wikiTitle;
+  const uploadedKey = (target?.uploadedPhotos ?? []).join('|');
+
+  const [summary, setSummary] = useState<PlaceMediaSummary | null>(() =>
+    placeKey ? getCachedPlaceMediaSummary(placeKey) : null
+  );
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (!lazy) {
+      setIsVisible(true);
+      return;
+    }
+    const el = elementRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '240px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [lazy, placeKey]);
+
+  useEffect(() => {
+    if (!enabled || !isVisible || !placeKey || !name) return;
+
+    const cached = getCachedPlaceMediaSummary(placeKey);
+    if (cached) {
+      setSummary(cached);
+      return;
+    }
+
+    let cancelled = false;
+    setIsLoading(true);
+
+    resolvePlaceMediaSummary({
+      placeKey,
+      name,
+      city: city || undefined,
+      address: address || undefined,
+      coordinates:
+        lat !== undefined && lng !== undefined ? { lat, lng } : undefined,
+      googlePlaceId,
+      wikiPageId,
+      wikiTitle,
+      uploadedPhotos: uploadedKey ? uploadedKey.split('|') : undefined,
+    })
+      .then((res) => {
+        if (!cancelled) {
+          setSummary(res);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    enabled,
+    isVisible,
+    placeKey,
+    name,
+    city,
+    address,
+    lat,
+    lng,
+    googlePlaceId,
+    wikiPageId,
+    wikiTitle,
+    uploadedKey,
+  ]);
+
+  return {
+    elementRef,
+    summary,
+    isLoading,
+  };
+}
+
+export function usePlaceFullDetails(target: PlaceLookupTarget | null) {
+  const placeKey = target?.placeKey ?? '';
+  const name = target?.name ?? '';
+  const city = target?.city ?? '';
+  const address = target?.address ?? '';
+  const lat = target?.coordinates?.lat;
+  const lng = target?.coordinates?.lng;
+  const googlePlaceId = target?.googlePlaceId;
+  const wikiPageId = target?.wikiPageId;
+  const wikiTitle = target?.wikiTitle;
+  const uploadedKey = (target?.uploadedPhotos ?? []).join('|');
+
+  const [details, setDetails] = useState<PlaceFullDetails | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (!placeKey || !name) {
+      setDetails(null);
+      return;
+    }
+
+    let cancelled = false;
+    setIsLoading(true);
+
+    fetchPlaceFullDetails({
+      placeKey,
+      name,
+      city: city || undefined,
+      address: address || undefined,
+      coordinates:
+        lat !== undefined && lng !== undefined ? { lat, lng } : undefined,
+      googlePlaceId,
+      wikiPageId,
+      wikiTitle,
+      uploadedPhotos: uploadedKey ? uploadedKey.split('|') : undefined,
+    })
+      .then((res) => {
+        if (!cancelled) {
+          setDetails(res);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    placeKey,
+    name,
+    city,
+    address,
+    lat,
+    lng,
+    googlePlaceId,
+    wikiPageId,
+    wikiTitle,
+    uploadedKey,
+  ]);
+
+  return { details, isLoading };
+}

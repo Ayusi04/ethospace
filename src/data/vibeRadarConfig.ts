@@ -1,12 +1,3 @@
-import afterHoursPhoto from '../assets/images/corner_after_hours_tea_window_1796910111280.jpg';
-import artisanBakeryPhoto from '../assets/images/corner_artisan_bakery_hideout_1796910108642.jpg';
-import creativeRoasteryPhoto from '../assets/images/corner_creative_roastery_space_1796910108630.jpg';
-import greenCourtyardPhoto from '../assets/images/corner_green_courtyard_cafe_1796910108521.jpg';
-import heroCafePhoto from '../assets/images/hidden_corners_hero_cafe_1796910106383.jpg';
-import artGalleryPhoto from '../assets/images/viberadar_art_gallery_1796910956092.jpg';
-import botanicalGardenPhoto from '../assets/images/viberadar_botanical_garden_1796910954960.jpg';
-import indieBookstorePhoto from '../assets/images/viberadar_indie_bookstore_1796910955365.jpg';
-import librarySanctuaryPhoto from '../assets/images/viberadar_library_sanctuary_1796910954364.jpg';
 import {
   RadarCategoryMeta,
   RadarPlaceCategory,
@@ -114,7 +105,6 @@ export const RADAR_CATEGORY_META: Record<RadarPlaceCategory, RadarCategoryMeta> 
     glyph: '☕',
     hex: '#C6B7E2',
     markerClass: 'radar-marker--cafe',
-    photo: heroCafePhoto,
   },
   Restaurant: {
     id: 'Restaurant',
@@ -122,7 +112,6 @@ export const RADAR_CATEGORY_META: Record<RadarPlaceCategory, RadarCategoryMeta> 
     glyph: '🍽',
     hex: '#F09B8C',
     markerClass: 'radar-marker--restaurant',
-    photo: greenCourtyardPhoto,
   },
   Bakery: {
     id: 'Bakery',
@@ -130,7 +119,6 @@ export const RADAR_CATEGORY_META: Record<RadarPlaceCategory, RadarCategoryMeta> 
     glyph: '🥐',
     hex: '#D8FF4B',
     markerClass: 'radar-marker--bakery',
-    photo: artisanBakeryPhoto,
   },
   Bookstore: {
     id: 'Bookstore',
@@ -138,7 +126,6 @@ export const RADAR_CATEGORY_META: Record<RadarPlaceCategory, RadarCategoryMeta> 
     glyph: '📖',
     hex: '#C6B7E2',
     markerClass: 'radar-marker--bookstore',
-    photo: indieBookstorePhoto,
   },
   Library: {
     id: 'Library',
@@ -146,7 +133,6 @@ export const RADAR_CATEGORY_META: Record<RadarPlaceCategory, RadarCategoryMeta> 
     glyph: '🏛',
     hex: '#F5EFE2',
     markerClass: 'radar-marker--library',
-    photo: librarySanctuaryPhoto,
   },
   Garden: {
     id: 'Garden',
@@ -154,7 +140,6 @@ export const RADAR_CATEGORY_META: Record<RadarPlaceCategory, RadarCategoryMeta> 
     glyph: '🌿',
     hex: '#9BE0B8',
     markerClass: 'radar-marker--garden',
-    photo: botanicalGardenPhoto,
   },
   'Art Gallery': {
     id: 'Art Gallery',
@@ -162,7 +147,6 @@ export const RADAR_CATEGORY_META: Record<RadarPlaceCategory, RadarCategoryMeta> 
     glyph: '🎨',
     hex: '#D8FF4B',
     markerClass: 'radar-marker--gallery',
-    photo: artGalleryPhoto,
   },
   Attraction: {
     id: 'Attraction',
@@ -170,7 +154,6 @@ export const RADAR_CATEGORY_META: Record<RadarPlaceCategory, RadarCategoryMeta> 
     glyph: '✦',
     hex: '#D8FF4B',
     markerClass: 'radar-marker--attraction',
-    photo: botanicalGardenPhoto,
   },
   'Creative Space': {
     id: 'Creative Space',
@@ -178,7 +161,6 @@ export const RADAR_CATEGORY_META: Record<RadarPlaceCategory, RadarCategoryMeta> 
     glyph: '✧',
     hex: '#C6B7E2',
     markerClass: 'radar-marker--creative',
-    photo: creativeRoasteryPhoto,
   },
   'Local Hangout': {
     id: 'Local Hangout',
@@ -186,12 +168,7 @@ export const RADAR_CATEGORY_META: Record<RadarPlaceCategory, RadarCategoryMeta> 
     glyph: '◈',
     hex: '#F5EFE2',
     markerClass: 'radar-marker--hangout',
-    photo: afterHoursPhoto,
   },
-};
-
-export const RADAR_PHOTO_FALLBACKS = {
-  greenCourtyardPhoto,
 };
 
 export const RADAR_RADIUS_PRESETS = [1, 3, 5, 10] as const;

@@ -8,6 +8,7 @@ import { ArrowUpRight, Bookmark, Clock, MapPin } from 'lucide-react';
 import { MouseEvent, useRef } from 'react';
 import { formatDistance } from '../../services/vibeRadarService';
 import { HiddenCornerPlace } from '../../types/hiddenCorners';
+import { PlacePhoto } from '../common/PlacePhoto';
 
 interface HiddenCornerCardProps {
   place: HiddenCornerPlace;
@@ -33,7 +34,6 @@ export function HiddenCornerCard({
   const prefersReduced = useReducedMotion();
   const cardRef = useRef<HTMLElement | null>(null);
   const isVerified = place.listingSource === 'osm-verified';
-  const coverPhoto = place.photos[0];
 
   const rawRotateX = useMotionValue(0);
   const rawRotateY = useMotionValue(0);
@@ -83,30 +83,54 @@ export function HiddenCornerCard({
       className="group flex flex-col justify-between border border-[#F5EFE2]/14 bg-[#143025] overflow-hidden transition-colors hover:border-[#D8FF4B]/50"
     >
       <div>
-        {/* Editorial Photo with Reveal Scale */}
-        <div className="relative h-48 w-full overflow-hidden bg-[#0E231B]">
-          {coverPhoto ? (
-            <img
-              src={coverPhoto}
+        {/* Real-World Place Photo with Reveal Scale */}
+        <div className="relative">
+          <div
+            onClick={() => onOpenDetail(place.id)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onOpenDetail(place.id);
+              }
+            }}
+            className="cursor-pointer"
+          >
+            <PlacePhoto
+              placeKey={place.id}
+              name={place.name}
+              city={place.city}
+              address={place.address}
+              coordinates={place.coordinates}
+              googlePlaceId={place.googlePlaceId}
+              uploadedPhotos={place.photos}
               alt={`${place.name} in ${place.neighbourhood}, ${place.city}`}
-              referrerPolicy="no-referrer"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
-            />
-          ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#143025] to-[#0E231B] p-4 text-center">
-              <span className="text-2xl text-[#C6B7E2]" aria-hidden="true">
-                ◇
-              </span>
-              <p className="mt-2 font-editorial italic text-sm text-[#F5EFE2]/85">
-                {place.name}
-              </p>
-              <p className="mt-0.5 text-[11px] text-[#C6B7E2]">
-                Community-contributed corner
-              </p>
-            </div>
-          )}
+              className="h-48 w-full"
+              imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
+            >
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0E231B]/88 via-transparent to-transparent pointer-events-none" />
 
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0E231B]/88 via-transparent to-transparent pointer-events-none" />
+              <div className="pointer-events-none absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2 text-[11px]">
+                <span className="text-[#F5EFE2]/90 font-medium">
+                  {place.placeKind} · {place.city}
+                </span>
+                <span
+                  className={
+                    distanceKm !== undefined || isVerified
+                      ? 'font-mono-tabular text-[#D8FF4B] font-medium'
+                      : 'text-[#C6B7E2] font-medium'
+                  }
+                >
+                  {distanceKm !== undefined
+                    ? `${formatDistance(distanceKm)} away`
+                    : isVerified
+                      ? 'Verified OSM'
+                      : 'Community'}
+                </span>
+              </div>
+            </PlacePhoto>
+          </div>
 
           {/* Save to My Hidden Places Button */}
           <button
@@ -118,7 +142,7 @@ export function HiddenCornerCard({
                 : `Save ${place.name} to My Hidden Places`
             }
             aria-pressed={isSaved}
-            className={`absolute right-3 top-3 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-md border p-2 backdrop-blur-sm transition-colors ${
+            className={`absolute right-3 top-3 z-20 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-md border p-2 backdrop-blur-sm transition-colors ${
               isSaved
                 ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
                 : 'border-[#F5EFE2]/25 bg-[#0E231B]/75 text-[#F5EFE2] hover:border-[#D8FF4B]'
@@ -126,25 +150,6 @@ export function HiddenCornerCard({
           >
             <Bookmark className="h-4 w-4" fill={isSaved ? 'currentColor' : 'none'} />
           </button>
-
-          <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2 text-[11px]">
-            <span className="text-[#F5EFE2]/90 font-medium">
-              {place.placeKind} · {place.city}
-            </span>
-            <span
-              className={
-                distanceKm !== undefined || isVerified
-                  ? 'font-mono-tabular text-[#D8FF4B] font-medium'
-                  : 'text-[#C6B7E2] font-medium'
-              }
-            >
-              {distanceKm !== undefined
-                ? `${formatDistance(distanceKm)} away`
-                : isVerified
-                  ? 'Verified OSM'
-                  : 'Community'}
-            </span>
-          </div>
         </div>
 
         {/* Body */}

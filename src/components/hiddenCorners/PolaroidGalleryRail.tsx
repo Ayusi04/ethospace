@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Eye } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { HiddenCornerPlace } from '../../types/hiddenCorners';
+import { PlacePhoto } from '../common/PlacePhoto';
 
 interface PolaroidGalleryRailProps {
   corners: HiddenCornerPlace[];
@@ -21,7 +22,7 @@ export function PolaroidGalleryRail({
   const [dragLimit, setDragLimit] = useState(0);
   const [revealedId, setRevealedId] = useState<string | null>(null);
 
-  const featured = corners.filter((c) => c.photos.length > 0).slice(0, 10);
+  const featured = corners.slice(0, 10);
 
   useEffect(() => {
     const measure = () => {
@@ -121,12 +122,18 @@ export function PolaroidGalleryRail({
                 className="group relative w-[235px] sm:w-[255px] shrink-0 bg-[#F5EFE2] p-3 pb-5 text-[#0E231B] shadow-[0_18px_40px_rgba(0,0,0,0.55)] select-none"
               >
                 <div className="relative h-48 w-full overflow-hidden bg-[#143025]">
-                  <img
-                    src={place.photos[0]}
+                  <PlacePhoto
+                    placeKey={place.id}
+                    name={place.name}
+                    city={place.city}
+                    address={place.address}
+                    coordinates={place.coordinates}
+                    googlePlaceId={place.googlePlaceId}
+                    uploadedPhotos={place.photos}
+                    showAttribution={false}
                     alt={`${place.name} in ${place.city}`}
-                    referrerPolicy="no-referrer"
-                    draggable={false}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-108"
+                    className="h-full w-full"
+                    imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-108"
                   />
 
                   {/* Interactive Image Reveal Curtain */}

@@ -1,22 +1,7 @@
-import afterHoursPhoto from '../assets/images/corner_after_hours_tea_window_1796910111280.jpg';
-import artisanBakeryPhoto from '../assets/images/corner_artisan_bakery_hideout_1796910108642.jpg';
-import creativeRoasteryPhoto from '../assets/images/corner_creative_roastery_space_1796910108630.jpg';
-import greenCourtyardPhoto from '../assets/images/corner_green_courtyard_cafe_1796910108521.jpg';
-import quietBookstorePhoto from '../assets/images/corner_quiet_bookstore_cafe_1796910108344.jpg';
-import heroCafePhoto from '../assets/images/hidden_corners_hero_cafe_1796910106383.jpg';
 import {
   DiscoveryCategoryMeta,
   HiddenCornerPlace,
 } from '../types/hiddenCorners';
-
-export const HIDDEN_CORNER_PHOTOS = {
-  heroCafe: heroCafePhoto,
-  quietBookstore: quietBookstorePhoto,
-  greenCourtyard: greenCourtyardPhoto,
-  artisanBakery: artisanBakeryPhoto,
-  creativeRoastery: creativeRoasteryPhoto,
-  afterHours: afterHoursPhoto,
-};
 
 export const DISCOVERY_CATEGORIES: DiscoveryCategoryMeta[] = [
   {
@@ -114,7 +99,7 @@ export const VERIFIED_HIDDEN_CORNERS: HiddenCornerPlace[] = [
     atmosphereTags: ['cozy', 'creative', 'books', 'independent', 'peaceful', 'warm lighting', 'neighbourhood'],
     personality:
       'Independent South Kolkata coffee house known for thoughtful pour-overs, tactile wooden corners, and unhurried literary warmth.',
-    photos: [creativeRoasteryPhoto, heroCafePhoto],
+    photos: [],
     openingHours: null,
     priceCategory: 'Moderate',
     noiseLevel: 'Gentle Murmur',
@@ -140,7 +125,7 @@ export const VERIFIED_HIDDEN_CORNERS: HiddenCornerPlace[] = [
     atmosphereTags: ['cozy', 'bakery', 'quiet', 'read', 'nostalgic', 'coffee', 'morning light'],
     personality:
       'Tucked-away neighbourhood roastery and bakehouse blending fresh cinnamon rolls, sunlit window tables, and slow morning focus.',
-    photos: [artisanBakeryPhoto, quietBookstorePhoto],
+    photos: [],
     openingHours: null,
     priceCategory: 'Moderate',
     noiseLevel: 'Gentle Murmur',
@@ -166,7 +151,7 @@ export const VERIFIED_HIDDEN_CORNERS: HiddenCornerPlace[] = [
     atmosphereTags: ['quiet', 'books', 'read', 'peaceful', 'cozy', 'mist', 'window', 'nostalgic', 'tea', 'cake'],
     personality:
       'Intimate hillside bookstore café where timber shelves, hot chocolate, and mist-framed windows invite hours of quiet reading.',
-    photos: [quietBookstorePhoto, heroCafePhoto],
+    photos: [],
     openingHours: null,
     priceCategory: 'Budget-Friendly',
     noiseLevel: 'Quiet',
@@ -194,7 +179,7 @@ export const VERIFIED_HIDDEN_CORNERS: HiddenCornerPlace[] = [
     atmosphereTags: ['bakery', 'sourdough', 'croissant', 'warm', 'intimate', 'artisan', 'morning'],
     personality:
       'Small-batch sourdough and laminated pastry hideout tucked along a leafy South Kolkata lane.',
-    photos: [artisanBakeryPhoto],
+    photos: [],
     openingHours: null,
     priceCategory: 'Artisanal',
     noiseLevel: 'Gentle Murmur',
@@ -222,7 +207,7 @@ export const VERIFIED_HIDDEN_CORNERS: HiddenCornerPlace[] = [
     atmosphereTags: ['greenery', 'peaceful', 'garden', 'creative', 'artistic', 'tea', 'cake', 'vegetarian', 'slow'],
     personality:
       'Quiet Santiniketan café pairing botanical calm, handmade cakes, and unhurried afternoon conversations.',
-    photos: [greenCourtyardPhoto, creativeRoasteryPhoto],
+    photos: [],
     openingHours: null,
     priceCategory: 'Moderate',
     noiseLevel: 'Quiet',
@@ -249,7 +234,7 @@ export const VERIFIED_HIDDEN_CORNERS: HiddenCornerPlace[] = [
     atmosphereTags: ['nostalgic', 'evening', 'late', 'after hours', 'cozy', 'retro', 'hangout'],
     personality:
       'Playful retro-named neighbourhood café staying bright well into the late evening along Sarat Banerjee Road.',
-    photos: [afterHoursPhoto, heroCafePhoto],
+    photos: [],
     openingHours: 'Mo-Su 11:00-23:00',
     priceCategory: 'Moderate',
     noiseLevel: 'Gentle Murmur',
@@ -275,7 +260,7 @@ export const VERIFIED_HIDDEN_CORNERS: HiddenCornerPlace[] = [
     atmosphereTags: ['peaceful', 'tea', 'nostalgic', 'heritage', 'quiet', 'cozy', 'window'],
     personality:
       'Calm single-estate tea tasting room along Nehru Road where delicate first-flush aromas soften the brisk mountain air.',
-    photos: [quietBookstorePhoto],
+    photos: [],
     openingHours: 'Mo-Su 10:00-18:00',
     priceCategory: 'Moderate',
     noiseLevel: 'Quiet',
@@ -300,7 +285,7 @@ export const VERIFIED_HIDDEN_CORNERS: HiddenCornerPlace[] = [
     atmosphereTags: ['cozy', 'creative', 'evening', 'artistic', 'hangout', 'intimate'],
     personality:
       'Neighborhood fixture along Purna Das Road prized for mellow evening lamps and relaxed unhurried tables.',
-    photos: [afterHoursPhoto, creativeRoasteryPhoto],
+    photos: [],
     openingHours: null,
     priceCategory: 'Moderate',
     noiseLevel: 'Gentle Murmur',
@@ -325,7 +310,7 @@ export const VERIFIED_HIDDEN_CORNERS: HiddenCornerPlace[] = [
     atmosphereTags: ['tiny', 'cozy', 'peaceful', 'vegetarian', 'local', 'warm'],
     personality:
       'Compact hillside hideaway offering vegetarian plates, warm mugs, and neighbourly calm away from the main square crowds.',
-    photos: [greenCourtyardPhoto],
+    photos: [],
     openingHours: 'Mo-Su 09:00-21:00',
     priceCategory: 'Budget-Friendly',
     noiseLevel: 'Quiet',
@@ -351,7 +336,7 @@ export const VERIFIED_HIDDEN_CORNERS: HiddenCornerPlace[] = [
     atmosphereTags: ['peaceful', 'quiet', 'greenery', 'contemplative', 'read', 'view', 'calm'],
     personality:
       'Elevated hilltop sanctuary near Dali Monastery where stillness, valley air, and simple tea slow the afternoon down.',
-    photos: [greenCourtyardPhoto, quietBookstorePhoto],
+    photos: [],
     openingHours: null,
     priceCategory: 'Budget-Friendly',
     noiseLevel: 'Quiet',

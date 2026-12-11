@@ -1,5 +1,6 @@
+import { APIProvider } from '@vis.gl/react-google-maps';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LocationDetailView } from './components/detail/LocationDetailView';
 import { AutoDiscoveryGallery } from './components/explore/AutoDiscoveryGallery';
 import { ExplorePaginatedHub } from './components/explore/ExplorePaginatedHub';
@@ -52,6 +53,18 @@ export function App() {
   const [pendingHiddenCornerId, setPendingHiddenCornerId] = useState<string | null>(
     null
   );
+  const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
+
+  useEffect(() => {
+    const handleQuotaExceeded = () => setGmpQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', handleQuotaExceeded);
+    return () =>
+      window.removeEventListener('gmp-quota-exceeded', handleQuotaExceeded);
+  }, []);
+
+  const googleMapsApiKey = (
+    import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?? ''
+  ).trim();
 
   const totalSavedCount =
     savedAtlasPlaces.length +
@@ -88,9 +101,29 @@ export function App() {
     (c) => c.listingSource === 'community-submitted'
   );
 
-  return (
+  const shell = (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col bg-[#0E231B] text-[#F5EFE2]">
+        {gmpQuotaExceeded && (
+          <div
+            role="alert"
+            className="sticky top-0 z-50 border-b border-amber-500/40 bg-amber-950/95 px-4 py-2.5 text-center text-xs text-amber-100 backdrop-blur-md"
+          >
+            <span>
+              The Google Maps Platform demonstration API key has reached its daily
+              quota limit. Maps and place photos are temporarily unavailable. To
+              restore full functionality, add your own Google Maps Platform API key.{' '}
+            </span>
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#D8FF4B] underline underline-offset-2 hover:text-white"
+            >
+              Learn how to get a key
+            </a>
+          </div>
+        )}
         <CustomCursor />
         <TopNav
           activeSection={activeSection}
@@ -263,6 +296,21 @@ export function App() {
         />
       </div>
     </MotionConfig>
+  );
+
+  if (!googleMapsApiKey) {
+    return shell;
+  }
+
+  return (
+    <APIProvider
+      apiKey={googleMapsApiKey}
+      libraries={['places']}
+      language="en"
+      region="IN"
+    >
+      {shell}
+    </APIProvider>
   );
 }
 

@@ -5,11 +5,13 @@ import {
   Clock,
   ExternalLink,
   MapPin,
+  Star,
 } from 'lucide-react';
 import { RADAR_CATEGORY_META } from '../../data/vibeRadarConfig';
 import { formatDistance } from '../../services/vibeRadarService';
 import { Coordinates } from '../../types/place';
 import { RadarPlaceRecord } from '../../types/vibeRadar';
+import { PlacePhoto } from '../common/PlacePhoto';
 
 interface VibeRadarCardProps {
   place: RadarPlaceRecord;
@@ -47,14 +49,52 @@ export function VibeRadarCard({
       className="group flex flex-col justify-between border border-[#F5EFE2]/12 bg-[#143025] hover:border-[#D8FF4B]/50 transition-colors overflow-hidden"
     >
       <div>
-        <div className="relative h-44 w-full overflow-hidden bg-[#0E231B]">
-          <img
-            src={place.image}
-            alt={place.name}
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/20 to-transparent" />
+        <div className="relative">
+          <div
+            onClick={() => onOpenDetail(place.id)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onOpenDetail(place.id);
+              }
+            }}
+            className="cursor-pointer"
+          >
+            <PlacePhoto
+              placeKey={place.id}
+              name={place.name}
+              city={place.city}
+              address={place.address}
+              coordinates={place.coordinates}
+              googlePlaceId={place.googlePlaceId}
+              wikiPageId={place.wikiPageId}
+              wikiTitle={place.wikiTitle}
+              alt={place.name}
+              className="h-44 w-full"
+              imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            >
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/20 to-transparent" />
+
+              <div className="pointer-events-none absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 text-xs">
+                <span className="font-medium text-[#F5EFE2]">
+                  {catMeta.glyph} {place.category}
+                </span>
+                <div className="flex items-center gap-2">
+                  {typeof place.rating === 'number' && (
+                    <span className="inline-flex items-center gap-1 rounded-sm bg-[#0E231B]/85 px-1.5 py-0.5 font-mono-tabular text-[11px] font-semibold text-[#F5EFE2] backdrop-blur-sm">
+                      <Star className="h-3 w-3 fill-[#D8FF4B] text-[#D8FF4B]" aria-hidden="true" />
+                      <span>{place.rating.toFixed(1)}</span>
+                    </span>
+                  )}
+                  <span className="font-mono-tabular font-semibold text-[#D8FF4B]">
+                    {formatDistance(place.distanceKm)}
+                  </span>
+                </div>
+              </div>
+            </PlacePhoto>
+          </div>
 
           <button
             type="button"
@@ -62,7 +102,7 @@ export function VibeRadarCard({
             aria-label={
               isSaved ? 'Remove from My Collection' : 'Save to My Collection'
             }
-            className={`absolute right-3 top-3 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-md border p-2 backdrop-blur-sm transition-colors ${
+            className={`absolute right-3 top-3 z-20 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-md border p-2 backdrop-blur-sm transition-colors ${
               isSaved
                 ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
                 : 'border-[#F5EFE2]/25 bg-[#0E231B]/80 text-[#F5EFE2] hover:border-[#D8FF4B]'
@@ -73,15 +113,6 @@ export function VibeRadarCard({
               fill={isSaved ? 'currentColor' : 'none'}
             />
           </button>
-
-          <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 text-xs">
-            <span className="font-medium text-[#F5EFE2]">
-              {catMeta.glyph} {place.category}
-            </span>
-            <span className="font-mono-tabular font-semibold text-[#D8FF4B]">
-              {formatDistance(place.distanceKm)}
-            </span>
-          </div>
         </div>
 
         <div className="p-5 space-y-3">
@@ -127,7 +158,10 @@ export function VibeRadarCard({
             <span>Map</span>
           </button>
           <a
-            href={`https://www.openstreetmap.org/directions?from=${anchorCoordinates.lat}%2C${anchorCoordinates.lng}&to=${place.coordinates.lat}%2C${place.coordinates.lng}`}
+            href={
+              place.googleMapsUri ??
+              `https://www.openstreetmap.org/directions?from=${anchorCoordinates.lat}%2C${anchorCoordinates.lng}&to=${place.coordinates.lat}%2C${place.coordinates.lng}`
+            }
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-xs font-medium text-[#C6B7E2] hover:text-[#F5EFE2] transition-colors"

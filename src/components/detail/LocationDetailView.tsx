@@ -3,11 +3,15 @@ import {
   Accessibility,
   ArrowLeft,
   Building2,
+  Clock,
   Compass,
+  ExternalLink,
   Feather,
+  Globe,
   MapPin,
   Navigation,
   ShieldCheck,
+  Star,
   Volume2,
 } from 'lucide-react';
 import {
@@ -29,7 +33,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { ATLAS_LANDMARK_WIKI_TITLES } from '../../data/landmarkWikiTitles';
 import { EMOTION_CATEGORIES } from '../../data/westBengalPlaces';
+import { usePlaceFullDetails } from '../../hooks/usePlaceMedia';
 import {
   buildMlPipelinePayload,
   getObservationBadgeStyle,
@@ -43,6 +49,7 @@ import {
   formatRating,
   getAccessibilityLabel,
 } from '../../utils/formatters';
+import { PlacePhotoGallery } from '../common/PlacePhoto';
 
 interface LocationDetailViewProps {
   place: PlaceRecord;
@@ -61,6 +68,20 @@ export function LocationDetailView({
   const sentiment = getSentimentProfile(place.metrics.peiScore);
   const primaryEmotionMeta = getPlaceEmotionMeta(place.primaryEmotion);
   const mlPreview = buildMlPipelinePayload(place);
+
+  const { details, isLoading: isLoadingMedia } = usePlaceFullDetails({
+    placeKey: place.id,
+    name: place.name,
+    city: place.city,
+    address: place.location,
+    coordinates: place.coordinates,
+    googlePlaceId: place.googlePlaceId,
+    wikiTitle: place.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[place.id],
+  });
+
+  const directionsHref =
+    details?.googleMapsUri ??
+    `https://www.openstreetmap.org/directions?to=${place.coordinates.lat}%2C${place.coordinates.lng}`;
 
   const ringRadius = 48;
   const ringCircumference = 2 * Math.PI * ringRadius;
@@ -246,6 +267,89 @@ export function LocationDetailView({
             <p className="pt-2 text-[11px] text-[#C6B7E2]">
               Demonstration baseline + browser-saved reflections
             </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Real-World Place Photography & Live Place Facts */}
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <div className="lg:col-span-7">
+          <PlacePhotoGallery
+            placeName={place.name}
+            photos={details?.photos ?? []}
+            isLoading={isLoadingMedia}
+            coordinates={place.coordinates}
+          />
+        </div>
+
+        <div className="lg:col-span-5 border border-[#F5EFE2]/15 bg-[#143025] p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F5EFE2]/10 pb-3">
+            <h2 className="font-display text-lg font-semibold text-[#F5EFE2]">
+              Live Place Profile
+            </h2>
+            {details?.rating != null && (
+              <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#0E231B] px-2.5 py-1 text-xs font-medium text-[#D8FF4B]">
+                <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                <span className="font-mono-tabular">{details.rating.toFixed(1)}</span>
+                {details.userRatingCount != null && (
+                  <span className="text-[#C6B7E2]">
+                    ({details.userRatingCount.toLocaleString()} reviews)
+                  </span>
+                )}
+              </span>
+            )}
+          </div>
+
+          {details?.editorialSummary && (
+            <p className="text-sm leading-relaxed text-[#F5EFE2]/88">
+              {details.editorialSummary}
+            </p>
+          )}
+
+          <div className="space-y-1 text-xs">
+            <p className="font-medium text-[#C6B7E2]">Verified Address</p>
+            <p className="text-[#F5EFE2]">
+              {details?.formattedAddress || `${place.location}, ${place.district}, West Bengal`}
+            </p>
+          </div>
+
+          {details?.weekdayDescriptions && details.weekdayDescriptions.length > 0 && (
+            <div className="space-y-1.5 border-t border-[#F5EFE2]/10 pt-3">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[#C6B7E2]">
+                <Clock className="h-3.5 w-3.5 text-[#D8FF4B]" aria-hidden="true" />
+                <span>Opening Hours</span>
+              </div>
+              <ul className="space-y-1 text-xs text-[#F5EFE2]/85">
+                {details.weekdayDescriptions.map((line) => (
+                  <li key={line} className="font-mono-tabular">
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2.5 border-t border-[#F5EFE2]/10 pt-3">
+            <a
+              href={directionsHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#D8FF4B] px-3.5 py-2 text-xs font-semibold text-[#0E231B] hover:bg-[#e5ff78] transition-colors"
+            >
+              <span>Navigate / Directions</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+            {details?.websiteUri && (
+              <a
+                href={details.websiteUri}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#F5EFE2]/20 bg-[#0E231B] px-3.5 py-2 text-xs font-medium text-[#F5EFE2] hover:border-[#D8FF4B] transition-colors"
+              >
+                <Globe className="h-3.5 w-3.5 text-[#D8FF4B]" aria-hidden="true" />
+                <span>Website</span>
+              </a>
+            )}
           </div>
         </div>
       </div>
@@ -612,6 +716,72 @@ export function LocationDetailView({
           </div>
         </div>
       </div>
+
+      {/* Google Maps Visitor Reviews (when available) */}
+      {details?.reviews && details.reviews.length > 0 && (
+        <section className="mt-6 border border-[#F5EFE2]/12 bg-[#143025] p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-lg font-semibold text-[#F5EFE2]">
+                Google Maps Visitor Reviews
+              </h2>
+              <p className="mt-0.5 text-xs text-[#C6B7E2]">
+                Live visitor reviews retrieved via Google Places API (New).
+              </p>
+            </div>
+            {details.rating != null && (
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#D8FF4B]">
+                <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                <span className="font-mono-tabular">{details.rating.toFixed(1)}</span>
+                {details.userRatingCount != null && (
+                  <span className="text-[#C6B7E2]">
+                    ({details.userRatingCount.toLocaleString()})
+                  </span>
+                )}
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {details.reviews.map((rev, idx) => (
+              <div
+                key={`${rev.authorName}-${idx}`}
+                className="border border-[#F5EFE2]/10 bg-[#0E231B] p-4 space-y-2"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  {rev.authorUri ? (
+                    <a
+                      href={rev.authorUri}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-medium text-[#F5EFE2] hover:text-[#D8FF4B]"
+                    >
+                      <span>{rev.authorName}</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <span className="font-medium text-[#F5EFE2]">{rev.authorName}</span>
+                  )}
+                  <div className="flex items-center gap-2 text-[#C6B7E2]">
+                    {rev.rating != null && (
+                      <span className="inline-flex items-center gap-1 font-mono-tabular text-[#D8FF4B]">
+                        <Star className="h-3 w-3 fill-current" aria-hidden="true" />
+                        <span>{rev.rating.toFixed(1)}</span>
+                      </span>
+                    )}
+                    {rev.relativeTime && <span>{rev.relativeTime}</span>}
+                  </div>
+                </div>
+                {rev.text && (
+                  <p className="text-xs leading-relaxed text-[#F5EFE2]/88">
+                    {rev.text}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </motion.article>
   );
 }

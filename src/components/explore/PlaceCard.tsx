@@ -1,9 +1,11 @@
 import { motion } from 'framer-motion';
 import { Accessibility, ArrowUpRight, Bookmark, Building2, Feather, MessageSquareText } from 'lucide-react';
 import { useState } from 'react';
+import { ATLAS_LANDMARK_WIKI_TITLES } from '../../data/landmarkWikiTitles';
 import { getPlaceEmotionMeta, getSentimentProfile } from '../../services/placeAnalyticsService';
 import { PlaceRecord } from '../../types/place';
 import { formatCount, formatRating } from '../../utils/formatters';
+import { PlacePhoto } from '../common/PlacePhoto';
 
 interface PlaceCardProps {
   place: PlaceRecord;
@@ -42,18 +44,53 @@ export function PlaceCard({
         ease: [0.16, 1, 0.3, 1],
       }}
       whileHover={{ y: -3 }}
-      className="group flex flex-col justify-between border border-[#F5EFE2]/12 bg-[#143025] p-5 transition-colors hover:border-[#D8FF4B]/45"
+      className="group flex flex-col justify-between overflow-hidden border border-[#F5EFE2]/12 bg-[#143025] transition-colors hover:border-[#D8FF4B]/45"
     >
       <div>
+        <div
+          onClick={() => onViewExperience(place.id)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onViewExperience(place.id);
+            }
+          }}
+          className="cursor-pointer"
+        >
+          <PlacePhoto
+            placeKey={place.id}
+            name={place.name}
+            city={place.city}
+            address={place.location}
+            coordinates={place.coordinates}
+            googlePlaceId={place.googlePlaceId}
+            wikiTitle={place.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[place.id]}
+            alt={`${place.name} in ${place.city}`}
+            className="h-44 w-full"
+            imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          >
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/25 to-transparent" />
+            <div className="pointer-events-none absolute bottom-2.5 left-4 right-4 flex items-end justify-between gap-2">
+              <span className="text-[11px] font-medium text-[#F5EFE2]">
+                {place.category} · {place.city}, WB
+              </span>
+              <span
+                className="rounded-sm bg-[#0E231B]/85 px-2 py-0.5 font-mono-tabular text-[11px] font-semibold backdrop-blur-sm"
+                style={{ color: primaryEmotionMeta.hex }}
+              >
+                {primaryEmotionMeta.glyph} {place.primaryEmotion}
+              </span>
+            </div>
+          </PlacePhoto>
+        </div>
+
+        <div className="p-5 pb-0">
         {/* Editorial unboxed metadata + Radial PEI Indicator */}
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#C6B7E2]">
-              <span>{place.category}</span>
-              <span aria-hidden="true">·</span>
-              <span>{place.city}, WB</span>
-            </div>
-            <h3 className="mt-1.5 font-display text-lg font-semibold leading-snug text-[#F5EFE2] group-hover:text-[#D8FF4B] transition-colors">
+            <h3 className="font-display text-lg font-semibold leading-snug text-[#F5EFE2] group-hover:text-[#D8FF4B] transition-colors">
               {place.name}
             </h3>
             <p className="mt-0.5 text-xs text-[#C6B7E2]/80 truncate">{place.location}</p>
@@ -190,10 +227,11 @@ export function PlaceCard({
             )}
           </div>
         )}
+        </div>
       </div>
 
       {/* Card Footer Actions */}
-      <div className="mt-4 flex items-center justify-between gap-2 pt-2">
+      <div className="mt-4 flex items-center justify-between gap-2 px-5 pb-5 pt-2">
         <div className="flex items-center gap-3">
           <button
             type="button"

@@ -13,8 +13,10 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { VERIFIED_HIDDEN_CORNERS } from '../../data/hiddenCornersData';
+import { ATLAS_LANDMARK_WIKI_TITLES } from '../../data/landmarkWikiTitles';
 import { HiddenCornerPlace } from '../../types/hiddenCorners';
-import { PlaceRecord } from '../../types/place';
+import { Coordinates, PlaceRecord } from '../../types/place';
+import { PlacePhoto } from '../common/PlacePhoto';
 
 export type UniverseNodeId =
   | 'cafes'
@@ -121,7 +123,12 @@ interface UniverseMatchItem {
   title: string;
   subtitle: string;
   feeling: string;
-  photo?: string;
+  city?: string;
+  address?: string;
+  coordinates?: Coordinates;
+  googlePlaceId?: string;
+  wikiTitle?: string;
+  uploadedPhotos?: string[];
   actionType: 'place' | 'hidden-corner' | 'viberadar';
   placeId?: string;
 }
@@ -140,7 +147,11 @@ function getMatchesForNode(
         title: c.name,
         subtitle: `${c.neighbourhood}, ${c.city}`,
         feeling: c.personality,
-        photo: c.photos[0],
+        city: c.city,
+        address: c.address,
+        coordinates: c.coordinates,
+        googlePlaceId: c.googlePlaceId,
+        uploadedPhotos: c.photos,
         actionType: 'hidden-corner',
       }));
   }
@@ -153,7 +164,11 @@ function getMatchesForNode(
       title: c.name,
       subtitle: `${c.neighbourhood}, ${c.city}`,
       feeling: c.personality,
-      photo: c.photos[0],
+      city: c.city,
+      address: c.address,
+      coordinates: c.coordinates,
+      googlePlaceId: c.googlePlaceId,
+      uploadedPhotos: c.photos,
       actionType: 'hidden-corner',
     }));
   }
@@ -169,7 +184,11 @@ function getMatchesForNode(
       title: c.name,
       subtitle: `${c.neighbourhood}, ${c.city}`,
       feeling: c.personality,
-      photo: c.photos[0],
+      city: c.city,
+      address: c.address,
+      coordinates: c.coordinates,
+      googlePlaceId: c.googlePlaceId,
+      uploadedPhotos: c.photos,
       actionType: 'hidden-corner',
     }));
   }
@@ -180,7 +199,11 @@ function getMatchesForNode(
       title: c.name,
       subtitle: `${c.placeKind} · ${c.city}`,
       feeling: c.personality,
-      photo: c.photos[0],
+      city: c.city,
+      address: c.address,
+      coordinates: c.coordinates,
+      googlePlaceId: c.googlePlaceId,
+      uploadedPhotos: c.photos,
       actionType: 'hidden-corner',
     }));
   }
@@ -194,6 +217,11 @@ function getMatchesForNode(
         title: p.name,
         subtitle: `${p.city} · ${p.primaryEmotion}`,
         feeling: p.emotionalIdentity,
+        city: p.city,
+        address: p.location,
+        coordinates: p.coordinates,
+        googlePlaceId: p.googlePlaceId,
+        wikiTitle: p.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[p.id],
         actionType: 'place',
         placeId: p.id,
       }));
@@ -213,6 +241,11 @@ function getMatchesForNode(
         title: p.name,
         subtitle: `${p.city} · ${p.primaryEmotion}`,
         feeling: p.emotionalIdentity,
+        city: p.city,
+        address: p.location,
+        coordinates: p.coordinates,
+        googlePlaceId: p.googlePlaceId,
+        wikiTitle: p.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[p.id],
         actionType: 'place',
         placeId: p.id,
       }));
@@ -227,7 +260,11 @@ function getMatchesForNode(
     title: c.name,
     subtitle: `${c.neighbourhood}, ${c.city}`,
     feeling: c.personality,
-    photo: c.photos[0],
+    city: c.city,
+    address: c.address,
+    coordinates: c.coordinates,
+    googlePlaceId: c.googlePlaceId,
+    uploadedPhotos: c.photos,
     actionType: 'viberadar',
   }));
 }
@@ -412,14 +449,19 @@ export function DiscoveryUniverse({
                     key={item.id}
                     className="flex items-center gap-3 border border-[#F5EFE2]/10 bg-[#143025] p-3"
                   >
-                    {item.photo && (
-                      <img
-                        src={item.photo}
-                        alt={item.title}
-                        referrerPolicy="no-referrer"
-                        className="h-12 w-12 object-cover border border-[#F5EFE2]/15 shrink-0"
-                      />
-                    )}
+                    <PlacePhoto
+                      placeKey={item.id}
+                      name={item.title}
+                      city={item.city}
+                      address={item.address}
+                      coordinates={item.coordinates}
+                      googlePlaceId={item.googlePlaceId}
+                      wikiTitle={item.wikiTitle}
+                      uploadedPhotos={item.uploadedPhotos}
+                      showAttribution={false}
+                      alt={item.title}
+                      className="h-12 w-12 shrink-0 border border-[#F5EFE2]/15"
+                    />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-[#F5EFE2] truncate">
                         {item.title}

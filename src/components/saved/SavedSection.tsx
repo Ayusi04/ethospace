@@ -7,10 +7,12 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
+import { ATLAS_LANDMARK_WIKI_TITLES } from '../../data/landmarkWikiTitles';
 import { getPlaceEmotionMeta } from '../../services/placeAnalyticsService';
 import { HiddenCornerPlace } from '../../types/hiddenCorners';
 import { ExplorePageNumber, PlaceRecord } from '../../types/place';
 import { SavedRadarPlace } from '../../types/vibeRadar';
+import { PlacePhoto } from '../common/PlacePhoto';
 import { HiddenCornerCard } from '../hiddenCorners/HiddenCornerCard';
 
 interface SavedSectionProps {
@@ -145,33 +147,47 @@ export function SavedSection({
                     return (
                       <article
                         key={place.id}
-                        className="flex flex-col justify-between border border-[#F5EFE2]/12 bg-[#143025] p-5"
+                        className="group flex flex-col justify-between overflow-hidden border border-[#F5EFE2]/12 bg-[#143025]"
                       >
                         <div>
-                          <div className="flex items-start justify-between gap-3">
-                            <div>
-                              <p className="text-xs text-[#C6B7E2]">
+                          <div className="relative">
+                            <PlacePhoto
+                              placeKey={place.id}
+                              name={place.name}
+                              city={place.city}
+                              address={place.location}
+                              coordinates={place.coordinates}
+                              googlePlaceId={place.googlePlaceId}
+                              wikiTitle={place.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[place.id]}
+                              alt={place.name}
+                              className="h-36 w-full"
+                              imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            >
+                              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/85 via-transparent to-transparent" />
+                              <span className="pointer-events-none absolute bottom-2 left-3.5 text-[11px] text-[#F5EFE2]">
                                 {place.category} · {place.city}
-                              </p>
-                              <h3 className="mt-1 font-display text-lg font-medium text-[#F5EFE2]">
-                                {place.name}
-                              </h3>
-                            </div>
+                              </span>
+                            </PlacePhoto>
                             <button
                               type="button"
                               onClick={() => onToggleSaveAtlasPlace(place.id)}
                               aria-label={`Remove ${place.name} from saved`}
-                              className="rounded-md border border-[#F5EFE2]/15 p-2 text-[#C6B7E2] hover:border-[#F09B8C] hover:text-[#F09B8C] transition-colors"
+                              className="absolute right-2.5 top-2.5 z-20 rounded-md border border-[#F5EFE2]/25 bg-[#0E231B]/80 p-2 text-[#C6B7E2] hover:border-[#F09B8C] hover:text-[#F09B8C] transition-colors"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           </div>
-                          <p className="mt-2.5 text-xs leading-relaxed text-[#F5EFE2]/85 line-clamp-2">
-                            {place.emotionalIdentity}
-                          </p>
+                          <div className="p-5 pb-0">
+                            <h3 className="font-display text-lg font-medium text-[#F5EFE2]">
+                              {place.name}
+                            </h3>
+                            <p className="mt-2 text-xs leading-relaxed text-[#F5EFE2]/85 line-clamp-2">
+                              {place.emotionalIdentity}
+                            </p>
+                          </div>
                         </div>
 
-                        <div className="mt-4 flex items-center justify-between border-t border-[#F5EFE2]/10 pt-3 text-xs">
+                        <div className="mt-4 flex items-center justify-between border-t border-[#F5EFE2]/10 px-5 py-3.5 text-xs">
                           <span style={{ color: meta.hex }}>
                             {meta.glyph} {place.primaryEmotion} · PEI{' '}
                             {place.metrics.peiScore}
@@ -224,47 +240,63 @@ export function SavedSection({
                   {savedRadarPlaces.map((item) => (
                     <article
                       key={item.id}
-                      className="flex flex-col justify-between border border-[#F5EFE2]/12 bg-[#143025] p-5"
+                      className="group flex flex-col justify-between overflow-hidden border border-[#F5EFE2]/12 bg-[#143025]"
                     >
                       <div>
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <p className="text-xs text-[#D8FF4B]">
+                        <div className="relative">
+                          <PlacePhoto
+                            placeKey={item.id}
+                            name={item.name}
+                            city={item.city}
+                            address={item.address}
+                            coordinates={item.coordinates}
+                            googlePlaceId={item.googlePlaceId}
+                            alt={item.name}
+                            className="h-36 w-full"
+                            imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          >
+                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/85 via-transparent to-transparent" />
+                            <span className="pointer-events-none absolute bottom-2 left-3.5 text-[11px] font-medium text-[#D8FF4B]">
                               {item.category}
-                            </p>
-                            <h3 className="mt-1 font-display text-lg font-medium text-[#F5EFE2]">
-                              {item.name}
-                            </h3>
-                            <p className="mt-0.5 text-xs text-[#C6B7E2]">
-                              {item.address}
-                            </p>
-                          </div>
+                            </span>
+                          </PlacePhoto>
                           <button
                             type="button"
                             onClick={() => onRemoveRadarItem(item.id)}
                             aria-label={`Remove ${item.name} from saved`}
-                            className="rounded-md border border-[#F5EFE2]/15 p-2 text-[#C6B7E2] hover:border-[#F09B8C] hover:text-[#F09B8C] transition-colors"
+                            className="absolute right-2.5 top-2.5 z-20 rounded-md border border-[#F5EFE2]/25 bg-[#0E231B]/80 p-2 text-[#C6B7E2] hover:border-[#F09B8C] hover:text-[#F09B8C] transition-colors"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
 
-                        {item.atmosphereTags.length > 0 && (
-                          <p className="mt-2.5 text-xs text-[#C6B7E2]">
-                            Atmosphere: {item.atmosphereTags.slice(0, 4).join(' · ')}
+                        <div className="p-5 pb-0">
+                          <h3 className="font-display text-lg font-medium text-[#F5EFE2]">
+                            {item.name}
+                          </h3>
+                          <p className="mt-0.5 text-xs text-[#C6B7E2]">
+                            {item.address}
                           </p>
-                        )}
+                          {item.atmosphereTags.length > 0 && (
+                            <p className="mt-2.5 text-xs text-[#C6B7E2]">
+                              Atmosphere: {item.atmosphereTags.slice(0, 4).join(' · ')}
+                            </p>
+                          )}
+                        </div>
                       </div>
 
-                      <div className="mt-4 flex items-center justify-between border-t border-[#F5EFE2]/10 pt-3 text-xs">
+                      <div className="mt-4 flex items-center justify-between border-t border-[#F5EFE2]/10 px-5 py-3.5 text-xs">
                         <a
-                          href={`https://www.openstreetmap.org/?mlat=${item.coordinates.lat}&mlon=${item.coordinates.lng}#map=17/${item.coordinates.lat}/${item.coordinates.lng}`}
+                          href={
+                            item.googleMapsUri ??
+                            `https://www.openstreetmap.org/?mlat=${item.coordinates.lat}&mlon=${item.coordinates.lng}#map=17/${item.coordinates.lat}/${item.coordinates.lng}`
+                          }
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-[#C6B7E2] hover:text-[#D8FF4B]"
                         >
                           <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>OpenStreetMap</span>
+                          <span>{item.googleMapsUri ? 'Google Maps' : 'OpenStreetMap'}</span>
                           <ExternalLink className="h-3 w-3" aria-hidden="true" />
                         </a>
                         <button
