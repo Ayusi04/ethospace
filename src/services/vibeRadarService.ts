@@ -16,6 +16,10 @@ import {
   RawRadarPlace,
   SavedRadarPlace,
 } from '../types/vibeRadar';
+import {
+  ReverseGeocodeResult,
+  reverseGeocodeLocation,
+} from './geolocationService';
 
 const VIBE_COLLECTION_STORAGE_KEY = 'ethospace_viberadar_collection_v1';
 
@@ -202,10 +206,20 @@ function mapOsmTypeToRadarCategory(
   if (
     type === 'gallery' ||
     extratags?.tourism === 'gallery' ||
-    lower.includes('gallery') ||
-    lower.includes('museum')
+    lower.includes('gallery')
   ) {
     return 'Art Gallery';
+  }
+  if (
+    type === 'attraction' ||
+    type === 'museum' ||
+    type === 'viewpoint' ||
+    extratags?.tourism === 'attraction' ||
+    extratags?.tourism === 'museum' ||
+    extratags?.tourism === 'viewpoint' ||
+    Boolean(extratags?.historic)
+  ) {
+    return 'Attraction';
   }
   if (
     type === 'arts_centre' ||
@@ -226,7 +240,14 @@ function mapOsmTypeToRadarCategory(
   ) {
     return 'Garden';
   }
-  if (type === 'cafe' || type === 'tea' || lower.includes('cafe') || lower.includes('coffee') || lower.includes('tea')) {
+  if (
+    type === 'restaurant' ||
+    type === 'bistro' ||
+    extratags?.amenity === 'restaurant'
+  ) {
+    return 'Restaurant';
+  }
+  if (type === 'cafe' || type === 'tea' || type === 'coffee' || lower.includes('cafe') || lower.includes('coffee') || lower.includes('tea')) {
     return 'Café';
   }
   if (type === 'community_centre' || type === 'social_facility') {
@@ -440,83 +461,384 @@ function getLocalVerifiedPlaces(): RawRadarPlace[] {
   return [...fromHiddenCorners, ...fromAtlasParksAndPublic];
 }
 
-export async function reverseGeocodeNominatim(coords: Coordinates): Promise<string> {
-  try {
-    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${coords.lat}&lon=${coords.lng}`;
-    const res = await fetch(url, { headers: { Accept: 'application/json' } });
-    if (!res.ok) return 'Current Location';
-    const data = (await res.json()) as {
-      address?: {
-        suburb?: string;
-        neighbourhood?: string;
-        road?: string;
-        city?: string;
-        town?: string;
-        village?: string;
-      };
-      display_name?: string;
-    };
-    const area =
-      data.address?.suburb ||
-      data.address?.neighbourhood ||
-      data.address?.road;
-    const city =
-      data.address?.city || data.address?.town || data.address?.village;
-    if (area && city) return `${area}, ${city}`;
-    if (city || area) return city || area || 'Current Location';
-    return data.display_name?.split(',').slice(0, 2).join(',') || 'Current Location';
-  } catch {
-    return 'Current Location';
-  }
+export async function reverseGeocodeNominatim(
+  coords: Coordinates
+): Promise<ReverseGeocodeResult> {
+  return reverseGeocodeLocation(coords);
 }
 
 export async function geocodeRadarLocation(
   query: string
 ): Promise<RadarAnchor | null> {
-  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&q=${encodeURIComponent(
-    query.trim()
-  )}`;
-  const res = await fetch(url, { headers: { Accept: 'application/json' } });
-  if (!res.ok) {
+  const trimmed = query.trim();
+  if (!trimmed) return null;
+
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&q=${encodeURIComponent(
+      trimmed
+    )}`;
+    const res = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (res.ok) {
+      const results = (await res.json()) as NominatimRawItem[];
+      const first = results[0];
+      if (first) {
+        const area =
+          first.address?.suburb ||
+          first.address?.neighbourhood ||
+          first.address?.road;
+        const city =
+          first.address?.city ||
+          first.address?.town ||
+          first.address?.village;
+        const cleanLabel =
+          area && city
+            ? `${area}, ${city}`
+            : first.display_name.split(',').slice(0, 2).join(', ');
+
+        return {
+          coordinates: { lat: Number(first.lat), lng: Number(first.lon) },
+          label: cleanLabel,
+          source: 'manual-search',
+          reverseGeocodeResolved: true,
+        };
+      }
+    }
+  } catch (err) {
+    console.warn('[Ethospace Geocode] Nominatim search failed; trying Photon fallback.', err);
+  }
+
+  // Fallback to Photon geocoder (CORS-safe, no API key required)
+  const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(trimmed)}&limit=1`;
+  const photonRes = await fetch(photonUrl, { headers: { Accept: 'application/json' } });
+  if (!photonRes.ok) {
     throw new Error('Could not reach OpenStreetMap location search.');
   }
-  const results = (await res.json()) as NominatimRawItem[];
-  const first = results[0];
-  if (!first) return null;
+  const photonData = (await photonRes.json()) as {
+    features?: Array<{
+      geometry?: { coordinates?: [number, number] };
+      properties?: {
+        name?: string;
+        district?: string;
+        city?: string;
+        state?: string;
+        country?: string;
+      };
+    }>;
+  };
+  const feat = photonData.features?.[0];
+  const coords = feat?.geometry?.coordinates;
+  if (!feat || !coords || coords.length < 2) return null;
 
-  const area =
-    first.address?.suburb ||
-    first.address?.neighbourhood ||
-    first.address?.road;
-  const city =
-    first.address?.city ||
-    first.address?.town ||
-    first.address?.village;
-  const cleanLabel =
-    area && city
-      ? `${area}, ${city}`
-      : first.display_name.split(',').slice(0, 2).join(', ');
+  const props = feat.properties ?? {};
+  const label =
+    [props.name, props.district, props.city || props.state, props.country]
+      .filter((v, idx, arr) => Boolean(v) && arr.indexOf(v) === idx)
+      .slice(0, 2)
+      .join(', ') || trimmed;
 
   return {
-    coordinates: { lat: Number(first.lat), lng: Number(first.lon) },
-    label: cleanLabel,
+    coordinates: { lat: Number(coords[1]), lng: Number(coords[0]) },
+    label,
     source: 'manual-search',
+    reverseGeocodeResolved: true,
   };
 }
 
-async function queryNominatimBounded(
-  queryTerm: string,
-  viewbox: string,
-  limit: number
-): Promise<NominatimRawItem[]> {
-  const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
-    queryTerm
-  )}&format=jsonv2&addressdetails=1&extratags=1&viewbox=${viewbox}&bounded=1&limit=${limit}`;
-  const res = await fetch(url, { headers: { Accept: 'application/json' } });
-  if (!res.ok) {
-    throw new Error(`OpenStreetMap query failed (${res.status})`);
+interface OverpassElement {
+  type: 'node' | 'way' | 'relation';
+  id: number;
+  lat?: number;
+  lon?: number;
+  center?: { lat: number; lon: number };
+  tags?: Record<string, string>;
+}
+
+const OVERPASS_ENDPOINTS = [
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass-api.de/api/interpreter',
+];
+
+function mapOverpassElementToRawRadarPlace(
+  el: OverpassElement
+): RawRadarPlace | null {
+  const tags = el.tags ?? {};
+  const name = tags.name?.trim();
+  if (!name) return null;
+
+  const lat = el.lat ?? el.center?.lat;
+  const lng = el.lon ?? el.center?.lon;
+  if (lat === undefined || lng === undefined || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+    return null;
   }
-  return (await res.json()) as NominatimRawItem[];
+
+  const osmCategory = tags.leisure
+    ? 'leisure'
+    : tags.tourism
+      ? 'tourism'
+      : tags.shop
+        ? 'shop'
+        : 'amenity';
+  const osmType =
+    tags.shop || tags.tourism || tags.leisure || tags.amenity || tags.historic || '';
+
+  return mapNominatimToRawRadarPlace({
+    osm_id: el.id,
+    lat: String(lat),
+    lon: String(lng),
+    name,
+    display_name: [
+      name,
+      tags['addr:street'],
+      tags['addr:suburb'] || tags['addr:neighbourhood'],
+      tags['addr:city'],
+    ]
+      .filter(Boolean)
+      .join(', '),
+    category: osmCategory,
+    type: osmType,
+    address: {
+      road: tags['addr:street'],
+      neighbourhood: tags['addr:neighbourhood'],
+      suburb: tags['addr:suburb'],
+      city: tags['addr:city'],
+      town: tags['addr:town'],
+      village: tags['addr:village'],
+      postcode: tags['addr:postcode'],
+    },
+    extratags: tags,
+  });
+}
+
+async function fetchOverpassNearbyPlaces(
+  anchor: Coordinates,
+  radiusKm: number
+): Promise<RawRadarPlace[]> {
+  const radiusMeters = Math.min(18000, Math.max(800, Math.round(radiusKm * 1000)));
+  const query = `[out:json][timeout:14];
+(
+  nwr(around:${radiusMeters},${anchor.lat.toFixed(6)},${anchor.lng.toFixed(6)})[name]["amenity"~"^(cafe|restaurant|bakery|library|arts_centre|community_centre|tea)$"];
+  nwr(around:${radiusMeters},${anchor.lat.toFixed(6)},${anchor.lng.toFixed(6)})[name]["shop"~"^(bakery|books|coffee|tea)$"];
+  nwr(around:${radiusMeters},${anchor.lat.toFixed(6)},${anchor.lng.toFixed(6)})[name]["tourism"~"^(attraction|gallery|museum|viewpoint)$"];
+  nwr(around:${radiusMeters},${anchor.lat.toFixed(6)},${anchor.lng.toFixed(6)})[name]["leisure"~"^(garden|park)$"];
+);
+out center tags 90;`;
+
+  let lastError: unknown = null;
+
+  for (const endpoint of OVERPASS_ENDPOINTS) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 11000);
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+        },
+        body: `data=${encodeURIComponent(query)}`,
+        signal: controller.signal,
+      });
+
+      if (!res.ok) {
+        throw new Error(`Overpass HTTP ${res.status}`);
+      }
+
+      const payload = (await res.json()) as {
+        elements?: OverpassElement[];
+        error?: string;
+        remark?: string;
+      };
+      if (payload.error || !Array.isArray(payload.elements)) {
+        throw new Error(payload.error || 'Overpass returned an invalid payload');
+      }
+
+      const mapped = new Map<string, RawRadarPlace>();
+      for (const el of payload.elements) {
+        const place = mapOverpassElementToRawRadarPlace(el);
+        if (place && !mapped.has(place.id)) {
+          mapped.set(place.id, place);
+        }
+      }
+
+      const list = Array.from(mapped.values());
+      if (list.length === 0) {
+        throw new Error('Overpass returned 0 matching POIs');
+      }
+      console.info(
+        `[Ethospace Nearby] Overpass (${endpoint}) returned ${list.length} places within ${radiusKm} km.`
+      );
+      return list;
+    } catch (err) {
+      lastError = err;
+      console.warn(`[Ethospace Nearby] Overpass endpoint failed (${endpoint}):`, err);
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new Error('Overpass API endpoints did not respond.');
+}
+
+interface PhotonFeature {
+  geometry?: { coordinates?: [number, number] };
+  properties?: {
+    osm_id?: number;
+    osm_key?: string;
+    osm_value?: string;
+    name?: string;
+    street?: string;
+    district?: string;
+    locality?: string;
+    city?: string;
+    state?: string;
+    postcode?: string;
+  };
+}
+
+function mapPhotonFeatureToRawRadarPlace(feat: PhotonFeature): RawRadarPlace | null {
+  const props = feat.properties;
+  const coords = feat.geometry?.coordinates;
+  if (!props?.name || !coords || coords.length < 2) return null;
+  if (!props.osm_key || props.osm_key === 'highway' || props.osm_key === 'boundary') {
+    return null;
+  }
+  const [lng, lat] = coords;
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+
+  return mapNominatimToRawRadarPlace({
+    osm_id: props.osm_id ?? Math.abs(Math.round(lat * 100000 + lng * 100000)),
+    lat: String(lat),
+    lon: String(lng),
+    name: props.name,
+    display_name: [props.name, props.street, props.district, props.city]
+      .filter(Boolean)
+      .join(', '),
+    category: props.osm_key,
+    type: props.osm_value ?? '',
+    address: {
+      road: props.street,
+      neighbourhood: props.locality || props.district,
+      suburb: props.district,
+      city: props.city || props.state,
+      postcode: props.postcode,
+    },
+    extratags: {
+      [props.osm_key]: props.osm_value ?? 'yes',
+    },
+  });
+}
+
+async function fetchPhotonAndWikiNearbyPlaces(
+  anchor: Coordinates,
+  radiusKm: number
+): Promise<RawRadarPlace[]> {
+  const latDelta = (radiusKm * 1.15) / 111.32;
+  const cosLat = Math.max(0.2, Math.cos((anchor.lat * Math.PI) / 180));
+  const lngDelta = (radiusKm * 1.15) / (111.32 * cosLat);
+  const bbox = [
+    (anchor.lng - lngDelta).toFixed(5),
+    (anchor.lat - latDelta).toFixed(5),
+    (anchor.lng + lngDelta).toFixed(5),
+    (anchor.lat + latDelta).toFixed(5),
+  ].join(',');
+
+  const photonTerms = ['cafe', 'coffee', 'restaurant', 'bakery', 'museum', 'library', 'book', 'park'];
+
+  const photonSettled = await Promise.allSettled(
+    photonTerms.map(async (term) => {
+      const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(
+        term
+      )}&lat=${anchor.lat.toFixed(5)}&lon=${anchor.lng.toFixed(5)}&bbox=${bbox}&limit=12`;
+      const res = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`Photon HTTP ${res.status}`);
+      const data = (await res.json()) as { features?: PhotonFeature[] };
+      return data.features ?? [];
+    })
+  );
+
+  const mappedById = new Map<string, RawRadarPlace>();
+  for (const res of photonSettled) {
+    if (res.status !== 'fulfilled') continue;
+    for (const feat of res.value) {
+      const mapped = mapPhotonFeatureToRawRadarPlace(feat);
+      if (mapped && !mappedById.has(mapped.id)) {
+        mappedById.set(mapped.id, mapped);
+      }
+    }
+  }
+
+  // Also enrich with nearby landmarks/attractions from Wikipedia GeoSearch (CORS-enabled, no key)
+  try {
+    const wikiRadius = Math.min(10000, Math.max(1000, Math.round(radiusKm * 1000)));
+    const wikiUrl = `https://en.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${anchor.lat.toFixed(
+      5
+    )}|${anchor.lng.toFixed(5)}&gsradius=${wikiRadius}&gslimit=12&format=json&origin=*`;
+    const wikiRes = await fetch(wikiUrl);
+    if (wikiRes.ok) {
+      const wikiJson = (await wikiRes.json()) as {
+        query?: {
+          geosearch?: Array<{
+            pageid: number;
+            title: string;
+            lat: number;
+            lon: number;
+          }>;
+        };
+      };
+      for (const item of wikiJson.query?.geosearch ?? []) {
+        const lower = item.title.toLowerCase();
+        if (lower.includes('fire') || lower.includes('murder') || lower.includes('election')) {
+          continue;
+        }
+        const category: RadarPlaceCategory =
+          lower.includes('cafe') || lower.includes('coffee')
+            ? 'Café'
+            : lower.includes('restaurant')
+              ? 'Restaurant'
+              : lower.includes('garden') || lower.includes('park')
+                ? 'Garden'
+                : lower.includes('library')
+                  ? 'Library'
+                  : lower.includes('gallery')
+                    ? 'Art Gallery'
+                    : 'Attraction';
+        const id = `wiki-${item.pageid}`;
+        if (!mappedById.has(id)) {
+          mappedById.set(id, {
+            id,
+            name: item.title,
+            category,
+            address: 'Nearby landmark & attraction',
+            neighbourhood: 'Nearby Area',
+            city: 'Nearby',
+            coordinates: { lat: item.lat, lng: item.lon },
+            image: RADAR_CATEGORY_META[category].photo,
+            openingStatus: {
+              state: 'unknown',
+              label: 'Opening hours not listed',
+              rawHours: null,
+            },
+            priceCategory: 'Price not listed',
+            atmosphereTags: [category.toLowerCase(), 'landmark', 'attraction', 'local'],
+            hasRichOsmTags: false,
+            tagTransparencyNote: 'Verified Wikimedia Geosearch landmark near your coordinates',
+            facilities: [],
+            listingSource: 'osm-live',
+          });
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('[Ethospace Nearby] Wikipedia GeoSearch optional enrichment failed:', err);
+  }
+
+  const list = Array.from(mappedById.values());
+  console.info(
+    `[Ethospace Nearby] Photon + GeoSearch returned ${list.length} nearby spots.`
+  );
+  return list;
 }
 
 export async function fetchNearbyPlacesForRadar(
@@ -527,7 +849,7 @@ export async function fetchNearbyPlacesForRadar(
   partialWarning: string | null;
 }> {
   const fetchRadiusKm = Math.max(radiusKm, 5);
-  const cacheKey = `${anchor.lat.toFixed(2)},${anchor.lng.toFixed(2)}:${Math.ceil(fetchRadiusKm)}`;
+  const cacheKey = `${anchor.lat.toFixed(3)},${anchor.lng.toFixed(3)}:${Math.ceil(fetchRadiusKm)}`;
 
   const localPlaces = getLocalVerifiedPlaces();
 
@@ -537,68 +859,30 @@ export async function fetchNearbyPlacesForRadar(
     return { places: merged, partialWarning: null };
   }
 
-  const latDelta = (fetchRadiusKm * 1.12) / 111.32;
-  const cosLat = Math.max(0.2, Math.cos((anchor.lat * Math.PI) / 180));
-  const lngDelta = (fetchRadiusKm * 1.12) / (111.32 * cosLat);
+  let liveList: RawRadarPlace[] = [];
+  let partialWarning: string | null = null;
 
-  const viewbox = [
-    (anchor.lng - lngDelta).toFixed(5),
-    (anchor.lat - latDelta).toFixed(5),
-    (anchor.lng + lngDelta).toFixed(5),
-    (anchor.lat + latDelta).toFixed(5),
-  ].join(',');
-
-  const batchQueries = [
-    ['cafe', 'bakery'],
-    ['bookstore', 'library'],
-    ['garden', 'art gallery'],
-    ['arts centre', 'tea'],
-  ];
-
-  const allItems: NominatimRawItem[] = [];
-  let failedBatches = 0;
-
-  for (let i = 0; i < batchQueries.length; i++) {
-    const pair = batchQueries[i];
-    const settled = await Promise.allSettled(
-      pair.map((term) => queryNominatimBounded(term, viewbox, 12))
-    );
-    for (const res of settled) {
-      if (res.status === 'fulfilled') {
-        allItems.push(...res.value);
-      } else {
-        failedBatches += 1;
+  try {
+    liveList = await fetchOverpassNearbyPlaces(anchor, fetchRadiusKm);
+  } catch {
+    try {
+      liveList = await fetchPhotonAndWikiNearbyPlaces(anchor, fetchRadiusKm);
+      if (liveList.length === 0) {
+        partialWarning =
+          'No live cafés, restaurants, or attractions were returned within this radius. Try expanding the Vibe Radius or searching a nearby city.';
       }
-    }
-    if (i < batchQueries.length - 1) {
-      await new Promise((resolve) => window.setTimeout(resolve, 160));
-    }
-  }
-
-  const mappedById = new Map<string, RawRadarPlace>();
-  for (const item of allItems) {
-    const mapped = mapNominatimToRawRadarPlace(item);
-    if (mapped && !mappedById.has(mapped.id)) {
-      mappedById.set(mapped.id, mapped);
+    } catch (err) {
+      console.error('[Ethospace Nearby] All live POI providers failed:', err);
+      partialWarning =
+        'Live OpenStreetMap discovery services are temporarily unavailable. Showing any verified records within your selected radius.';
     }
   }
 
-  const liveList = Array.from(mappedById.values());
   if (liveList.length > 0) {
     sessionDiscoveryCache.set(cacheKey, liveList);
   }
 
   const merged = mergeRawPlaces(liveList, localPlaces);
-
-  let partialWarning: string | null = null;
-  if (failedBatches >= 6 && liveList.length === 0) {
-    partialWarning =
-      'OpenStreetMap live search was rate-limited. Showing any verified places within your selected radius.';
-  } else if (failedBatches > 0) {
-    partialWarning =
-      'Some live OpenStreetMap category queries did not respond; displaying available verified spots.';
-  }
-
   return { places: merged, partialWarning };
 }
 
@@ -741,13 +1025,11 @@ export function rankAndExplainPlaces(
   }
 
   return results.sort((a, b) => {
-    if (b.matchedVibes.length !== a.matchedVibes.length) {
-      return b.matchedVibes.length - a.matchedVibes.length;
+    const distDiff = a.distanceKm - b.distanceKm;
+    if (Math.abs(distDiff) > 0.05) {
+      return distDiff;
     }
-    if (Math.abs(b.matchStrength - a.matchStrength) > 0.35) {
-      return b.matchStrength - a.matchStrength;
-    }
-    return a.distanceKm - b.distanceKm;
+    return b.matchStrength - a.matchStrength;
   });
 }
 

@@ -17,6 +17,8 @@ export function VibeRadarSection({ radar }: VibeRadarSectionProps) {
     anchor,
     locationState,
     locationError,
+    permissionInstructions,
+    canRetryLocation,
     manualQuery,
     setManualQuery,
     discoverAroundMe,
@@ -60,6 +62,8 @@ export function VibeRadarSection({ radar }: VibeRadarSectionProps) {
         anchor={anchor}
         locationState={locationState}
         locationError={locationError}
+        permissionInstructions={permissionInstructions}
+        canRetryLocation={canRetryLocation}
         manualQuery={manualQuery}
         onManualQueryChange={setManualQuery}
         onDiscoverAroundMe={discoverAroundMe}
@@ -140,12 +144,13 @@ export function VibeRadarSection({ radar }: VibeRadarSectionProps) {
             </div>
             <p className="font-display text-lg font-medium text-[#F5EFE2]">
               {locationState === 'locating'
-                ? 'Requesting current coordinates...'
-                : `Scanning OpenStreetMap within ${radiusKm} km...`}
+                ? 'Detecting your location...'
+                : `Scanning nearby cafés, restaurants, attractions & hidden gems within ${radiusKm} km...`}
             </p>
             <p className="text-xs text-[#C6B7E2] max-w-md">
-              Looking for cafés, bakeries, bookstores, libraries, gardens, and art
-              spaces without storing your location.
+              {locationState === 'locating'
+                ? 'Waiting for browser location permission and coordinates without storing your position.'
+                : 'Fetching live OpenStreetMap places around your coordinates sorted by proximity.'}
             </p>
           </motion.div>
         )}
@@ -236,14 +241,14 @@ export function VibeRadarSection({ radar }: VibeRadarSectionProps) {
                     <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#F5EFE2]/10 pb-3">
                       <div>
                         <p className="text-xs font-medium tracking-widest text-[#C6B7E2] uppercase">
-                          Distance &amp; Vibe Ranked
+                          Proximity Sorted · {anchor.label}
                         </p>
                         <h2 className="mt-1 font-display text-xl font-semibold text-[#F5EFE2]">
-                          Nearby Places Matching Your Mood ({filteredPlaces.length})
+                          Nearby Places Near You ({filteredPlaces.length})
                         </h2>
                       </div>
                       <p className="text-xs text-[#C6B7E2]">
-                        Ranked strictly by distance, OpenStreetMap category &amp; verified tags
+                        Sorted by distance from your anchor · cafés, restaurants, attractions &amp; gems
                       </p>
                     </div>
 

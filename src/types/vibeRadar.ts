@@ -14,11 +14,13 @@ export type RadarVibe =
 
 export type RadarPlaceCategory =
   | 'Café'
+  | 'Restaurant'
   | 'Bakery'
   | 'Bookstore'
   | 'Library'
   | 'Garden'
   | 'Art Gallery'
+  | 'Attraction'
   | 'Creative Space'
   | 'Local Hangout';
 
@@ -30,6 +32,7 @@ export type LocationPermissionState =
   | 'unavailable'
   | 'timeout'
   | 'unsupported'
+  | 'insecure-context'
   | 'manual';
 
 export interface RadarVibeMeta {
@@ -56,6 +59,7 @@ export interface RadarAnchor {
   label: string;
   source: 'gps-live' | 'manual-search' | 'regional-anchor';
   accuracyMeters?: number | null;
+  reverseGeocodeResolved?: boolean;
 }
 
 export interface RadarPreferences {

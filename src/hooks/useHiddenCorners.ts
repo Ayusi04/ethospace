@@ -1,5 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import {
+  detectCurrentLocation,
+  reverseGeocodeLocation,
+} from '../services/geolocationService';
+import {
   addCafeCommunityExperience,
   discoverNearbyPlacesFromOsm,
   loadCafeExperiencesMap,
@@ -11,6 +15,7 @@ import {
   saveCommunityHiddenCorner,
   searchCityOrNeighbourhoodCorners,
 } from '../services/hiddenCornersService';
+import { haversineDistanceKm } from '../services/vibeRadarService';
 import {
   CafeCommunityExperience,
   DiscoveryCategory,
@@ -49,6 +54,14 @@ export function useHiddenCorners() {
 
   const [isSearchingOsm, setIsSearchingOsm] = useState(false);
   const [isLocatingNearby, setIsLocatingNearby] = useState(false);
+  const [nearbyAnchor, setNearbyAnchor] = useState<Coordinates | null>(null);
+  const [detectedLocationLabel, setDetectedLocationLabel] = useState<string | null>(
+    null
+  );
+  const [nearbyPermissionHelp, setNearbyPermissionHelp] = useState<string | null>(
+    null
+  );
+  const [canRetryNearby, setCanRetryNearby] = useState(false);
   const [discoveryStatusMessage, setDiscoveryStatusMessage] = useState<string | null>(
     null
   );
@@ -75,13 +88,29 @@ export function useHiddenCorners() {
     [allCorners, emotionQuery, selectedCategory, appliedCityFilter]
   );
 
+  const distanceKmById = useMemo(() => {
+    if (!nearbyAnchor) return {} as Record<string, number>;
+    const map: Record<string, number> = {};
+    for (const p of allCorners) {
+      map[p.id] = haversineDistanceKm(nearbyAnchor, p.coordinates);
+    }
+    return map;
+  }, [allCorners, nearbyAnchor]);
+
   const displayedCorners = useMemo(() => {
-    const base = matchedResults.map((r) => r.place);
+    let base = matchedResults.map((r) => r.place);
     if (subTab === 'saved') {
-      return base.filter((p) => savedIds.includes(p.id));
+      base = base.filter((p) => savedIds.includes(p.id));
+    } else if (nearbyAnchor) {
+      base = base
+        .filter((p) => (distanceKmById[p.id] ?? Infinity) <= 15)
+        .sort(
+          (a, b) =>
+            (distanceKmById[a.id] ?? Infinity) - (distanceKmById[b.id] ?? Infinity)
+        );
     }
     return base;
-  }, [matchedResults, subTab, savedIds]);
+  }, [matchedResults, subTab, savedIds, nearbyAnchor, distanceKmById]);
 
   const savedCorners = useMemo(
     () => allCorners.filter((p) => savedIds.includes(p.id)),
@@ -107,6 +136,10 @@ export function useHiddenCorners() {
     setAppliedCityFilter(query);
     setDiscoveryError(null);
     setDiscoveryStatusMessage(null);
+    setNearbyPermissionHelp(null);
+    setCanRetryNearby(false);
+    setNearbyAnchor(null);
+    setDetectedLocationLabel(null);
 
     if (!query) {
       return;
@@ -116,6 +149,8 @@ export function useHiddenCorners() {
     try {
       const result = await searchCityOrNeighbourhoodCorners(query);
       setMapCenter(result.center);
+      setNearbyAnchor(result.center);
+      setDetectedLocationLabel(query);
       setLiveDiscoveredPlaces((prev) => {
         const merged = [...result.places, ...prev];
         const map = new Map<string, HiddenCornerPlace>();
@@ -127,9 +162,11 @@ export function useHiddenCorners() {
         setActiveMapCornerId(result.places[0].id);
         setAppliedCityFilter('');
         setDiscoveryStatusMessage(
-          `Found ${result.places.length} OpenStreetMap cafés & bakeries near ${query}.`
+          `Found ${result.places.length} OpenStreetMap cafés & spots near ${query}.`
         );
       } else {
+        setNearbyAnchor(null);
+        setDetectedLocationLabel(null);
         setDiscoveryStatusMessage(
           `No independent cafés mapped in OpenStreetMap around "${query}". Showing local matches if available.`
         );
@@ -145,70 +182,67 @@ export function useHiddenCorners() {
     }
   }, []);
 
-  const exploreNearby = useCallback(() => {
-    setDiscoveryError(null);
-    setDiscoveryStatusMessage(null);
+  const exploreNearby = useCallback(async () => {
+    if (isLocatingNearby) return;
 
-    if (!('geolocation' in navigator)) {
-      setDiscoveryError(
-        'Geolocation is not supported in this browser. Try searching by city or neighbourhood instead.'
-      );
+    setDiscoveryError(null);
+    setDiscoveryStatusMessage('Detecting your location...');
+    setNearbyPermissionHelp(null);
+    setCanRetryNearby(false);
+    setIsLocatingNearby(true);
+
+    const outcome = await detectCurrentLocation();
+
+    if (!outcome.ok) {
+      setIsLocatingNearby(false);
+      setDiscoveryStatusMessage(null);
+      setDiscoveryError(outcome.message);
+      setNearbyPermissionHelp(outcome.permissionInstructions ?? null);
+      setCanRetryNearby(outcome.canRetry);
       return;
     }
 
-    setIsLocatingNearby(true);
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const coords: Coordinates = {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-        };
-        setMapCenter(coords);
-        try {
-          const nearby = await discoverNearbyPlacesFromOsm(coords, 0.035);
-          setLiveDiscoveredPlaces((prev) => {
-            const map = new Map<string, HiddenCornerPlace>();
-            for (const p of [...nearby, ...prev]) map.set(p.id, p);
-            return Array.from(map.values());
-          });
-          setAppliedCityFilter('');
-          if (nearby.length > 0) {
-            setActiveMapCornerId(nearby[0].id);
-            setDiscoveryStatusMessage(
-              `Discovered ${nearby.length} independent places near your current coordinates.`
-            );
-          } else {
-            setDiscoveryStatusMessage(
-              'No independent cafés or bakeries found in OpenStreetMap within ~3.5 km of your location.'
-            );
-          }
-        } catch {
-          setDiscoveryError(
-            'Unable to reach OpenStreetMap right now. You can still browse verified West Bengal corners below.'
-          );
-        } finally {
-          setIsLocatingNearby(false);
-        }
-      },
-      (geoError) => {
-        setIsLocatingNearby(false);
-        if (geoError.code === geoError.PERMISSION_DENIED) {
-          setDiscoveryError(
-            'Location permission was declined. Use city or neighbourhood search below to explore any area.'
-          );
-        } else if (geoError.code === geoError.TIMEOUT) {
-          setDiscoveryError(
-            'Location lookup timed out. Please search a city or neighbourhood manually.'
-          );
-        } else {
-          setDiscoveryError(
-            'Could not determine your location. Please search a city or neighbourhood manually.'
-          );
-        }
-      },
-      { enableHighAccuracy: false, timeout: 9000, maximumAge: 60000 }
-    );
-  }, []);
+    const coords = outcome.coordinates;
+    setMapCenter(coords);
+    setNearbyAnchor(coords);
+    setSubTab('discover');
+
+    const reverseResult = await reverseGeocodeLocation(coords);
+    setDetectedLocationLabel(reverseResult.label);
+
+    try {
+      const nearby = await discoverNearbyPlacesFromOsm(coords, 0.055);
+      setLiveDiscoveredPlaces((prev) => {
+        const map = new Map<string, HiddenCornerPlace>();
+        for (const p of [...nearby, ...prev]) map.set(p.id, p);
+        return Array.from(map.values());
+      });
+      setAppliedCityFilter('');
+      if (nearby.length > 0) {
+        const sorted = [...nearby].sort(
+          (a, b) =>
+            haversineDistanceKm(coords, a.coordinates) -
+            haversineDistanceKm(coords, b.coordinates)
+        );
+        setActiveMapCornerId(sorted[0].id);
+        setDiscoveryStatusMessage(
+          `Detected ${reverseResult.label} · showing ${nearby.length} nearby spots sorted by proximity.`
+        );
+      } else {
+        setDiscoveryStatusMessage(
+          `Detected ${reverseResult.label}, but no OpenStreetMap cafés or local gems were found within 6 km.`
+        );
+      }
+    } catch (err) {
+      console.error('[Ethospace HiddenCorners] Nearby lookup failed:', err);
+      setDiscoveryError(
+        'Detected your location, though OpenStreetMap could not be reached right now. Please retry in a moment.'
+      );
+      setCanRetryNearby(true);
+    } finally {
+      setIsLocatingNearby(false);
+    }
+  }, [isLocatingNearby]);
 
   const submitCommunityCorner = useCallback((input: HiddenCornerSubmissionInput) => {
     const created = saveCommunityHiddenCorner(input);
@@ -226,12 +260,25 @@ export function useHiddenCorners() {
     []
   );
 
+  const clearNearbyFilter = useCallback(() => {
+    setNearbyAnchor(null);
+    setDetectedLocationLabel(null);
+    setDiscoveryStatusMessage(null);
+    setDiscoveryError(null);
+    setNearbyPermissionHelp(null);
+    setCanRetryNearby(false);
+  }, []);
+
   const clearHiddenCornerFilters = useCallback(() => {
     setCitySearchInput('');
     setAppliedCityFilter('');
     setEmotionQuery('');
     setSelectedCategory('All');
+    setNearbyAnchor(null);
+    setDetectedLocationLabel(null);
     setDiscoveryError(null);
+    setNearbyPermissionHelp(null);
+    setCanRetryNearby(false);
     setDiscoveryStatusMessage(null);
   }, []);
 
@@ -262,10 +309,16 @@ export function useHiddenCorners() {
     setDetailCornerId,
     isSearchingOsm,
     isLocatingNearby,
+    nearbyAnchor,
+    detectedLocationLabel,
+    nearbyPermissionHelp,
+    canRetryNearby,
+    distanceKmById,
     discoveryStatusMessage,
     discoveryError,
     searchCityOrNeighbourhood,
     exploreNearby,
+    clearNearbyFilter,
     submitCommunityCorner,
     submitCafeExperience,
     clearHiddenCornerFilters,

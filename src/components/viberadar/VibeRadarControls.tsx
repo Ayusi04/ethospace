@@ -5,6 +5,7 @@ import {
   Loader2,
   MapPin,
   Navigation,
+  RotateCcw,
   Search,
   Shuffle,
   SlidersHorizontal,
@@ -31,6 +32,8 @@ interface VibeRadarControlsProps {
   anchor: RadarAnchor | null;
   locationState: LocationPermissionState;
   locationError: string | null;
+  permissionInstructions: string | null;
+  canRetryLocation: boolean;
   manualQuery: string;
   onManualQueryChange: (q: string) => void;
   onDiscoverAroundMe: () => void;
@@ -59,6 +62,8 @@ export function VibeRadarControls({
   anchor,
   locationState,
   locationError,
+  permissionInstructions,
+  canRetryLocation,
   manualQuery,
   onManualQueryChange,
   onDiscoverAroundMe,
@@ -194,7 +199,7 @@ export function VibeRadarControls({
               )}
               <span>
                 {locationState === 'locating'
-                  ? 'Detecting Location...'
+                  ? 'Detecting your location...'
                   : 'Discover Around Me'}
               </span>
             </MagneticButton>
@@ -263,6 +268,11 @@ export function VibeRadarControls({
               {anchor ? (
                 <span className="inline-flex flex-wrap items-center gap-2">
                   <Compass className="h-3.5 w-3.5 text-[#D8FF4B]" aria-hidden="true" />
+                  <span className="text-[#C6B7E2]">
+                    {anchor.source === 'gps-live'
+                      ? 'Detected location:'
+                      : 'Active area:'}
+                  </span>
                   <span className="font-medium text-[#F5EFE2]">{anchor.label}</span>
                   <span aria-hidden="true">·</span>
                   <span className="font-mono-tabular">
@@ -271,7 +281,9 @@ export function VibeRadarControls({
                   <span aria-hidden="true">·</span>
                   <span className="text-[#D8FF4B]">
                     {anchor.source === 'gps-live'
-                      ? 'One-time live GPS (not stored)'
+                      ? anchor.accuracyMeters
+                        ? `Live GPS (±${anchor.accuracyMeters} m)`
+                        : 'One-time live GPS'
                       : 'Manual search area'}
                   </span>
                 </span>
@@ -287,9 +299,31 @@ export function VibeRadarControls({
           {locationError && (
             <div
               role="alert"
-              className="border border-[#F09B8C]/45 bg-[#F09B8C]/12 px-3.5 py-2.5 text-xs text-[#F5EFE2]"
+              className="flex flex-col gap-3 border border-[#F09B8C]/45 bg-[#F09B8C]/12 px-4 py-3 text-xs text-[#F5EFE2] sm:flex-row sm:items-center sm:justify-between"
             >
-              {locationError}
+              <div className="space-y-1">
+                <p className="font-medium text-[#F5EFE2]">{locationError}</p>
+                {permissionInstructions && (
+                  <p className="text-[#F5EFE2]/85 leading-relaxed">
+                    {permissionInstructions}
+                  </p>
+                )}
+                <p className="text-[#C6B7E2]">
+                  You can also type any city or neighbourhood above or pick a quick
+                  anchor as a fallback.
+                </p>
+              </div>
+              {canRetryLocation && (
+                <button
+                  type="button"
+                  onClick={onDiscoverAroundMe}
+                  disabled={locationState === 'locating'}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 self-start rounded-md border border-[#D8FF4B]/70 bg-[#0E231B] px-3.5 py-2 text-xs font-semibold text-[#D8FF4B] hover:bg-[#D8FF4B] hover:text-[#0E231B] transition-colors whitespace-nowrap shrink-0 sm:self-center"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Retry Location</span>
+                </button>
+              )}
             </div>
           )}
         </motion.div>

@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RADAR_REGIONAL_ANCHORS } from '../data/vibeRadarConfig';
 import {
+  detectCurrentLocation,
+  reverseGeocodeLocation,
+} from '../services/geolocationService';
+import {
   fetchNearbyPlacesForRadar,
   formatDistance,
   geocodeRadarLocation,
   loadVibeCollection,
   rankAndExplainPlaces,
   removeVibeCollectionById,
-  reverseGeocodeNominatim,
   toggleVibeCollectionPlace,
 } from '../services/vibeRadarService';
 import {
@@ -33,12 +36,11 @@ export function useVibeRadar() {
   const [anchor, setAnchor] = useState<RadarAnchor | null>(null);
   const [locationState, setLocationState] = useState<LocationPermissionState>('idle');
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [permissionInstructions, setPermissionInstructions] = useState<string | null>(null);
+  const [canRetryLocation, setCanRetryLocation] = useState(false);
   const [manualQuery, setManualQuery] = useState('');
 
-  const [selectedVibes, setSelectedVibes] = useState<RadarVibe[]>([
-    'Peaceful',
-    'Cozy',
-  ]);
+  const [selectedVibes, setSelectedVibes] = useState<RadarVibe[]>([]);
   const [radiusKm, setRadiusKm] = useState<number>(3);
   const [isCustomRadius, setIsCustomRadius] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<RadarPlaceCategory[]>([]);
@@ -69,9 +71,14 @@ export function useVibeRadar() {
   });
 
   const runDiscoveryForAnchor = useCallback(
-    async (targetAnchor: RadarAnchor, targetRadiusKm: number) => {
+    async (
+      targetAnchor: RadarAnchor,
+      targetRadiusKm: number,
+      forceRefresh = false
+    ) => {
       const anchorKey = `${targetAnchor.coordinates.lat.toFixed(3)},${targetAnchor.coordinates.lng.toFixed(3)}`;
       if (
+        !forceRefresh &&
         fetchedHorizonRef.current.key === anchorKey &&
         fetchedHorizonRef.current.radius >= targetRadiusKm
       ) {
@@ -80,14 +87,18 @@ export function useVibeRadar() {
 
       setIsDiscovering(true);
       setDiscoveryError(null);
-      setDiscoveryWarning(null);
+      if (targetAnchor.reverseGeocodeResolved !== false) {
+        setDiscoveryWarning(null);
+      }
       try {
         const { places, partialWarning } = await fetchNearbyPlacesForRadar(
           targetAnchor.coordinates,
           targetRadiusKm
         );
         setRawPlaces(places);
-        setDiscoveryWarning(partialWarning);
+        if (partialWarning) {
+          setDiscoveryWarning(partialWarning);
+        }
         fetchedHorizonRef.current = {
           key: anchorKey,
           radius: Math.max(targetRadiusKm, 5),
@@ -105,75 +116,65 @@ export function useVibeRadar() {
     []
   );
 
-  const discoverAroundMe = useCallback(() => {
-    setLocationError(null);
-    setSurpriseResult(null);
+  const discoverAroundMe = useCallback(async () => {
+    if (locationState === 'locating') return;
 
-    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
-      setLocationState('unsupported');
-      setLocationError(
-        'Your browser does not expose geolocation. Use the manual neighbourhood search below.'
+    setLocationError(null);
+    setPermissionInstructions(null);
+    setCanRetryLocation(false);
+    setDiscoveryWarning(null);
+    setDiscoveryError(null);
+    setSurpriseResult(null);
+    setLocationState('locating');
+
+    const outcome = await detectCurrentLocation();
+
+    if (!outcome.ok) {
+      setLocationState(
+        outcome.kind === 'insecure-context' ? 'insecure-context' : outcome.kind
       );
+      setLocationError(outcome.message);
+      setPermissionInstructions(outcome.permissionInstructions ?? null);
+      setCanRetryLocation(outcome.canRetry);
       return;
     }
 
-    setLocationState('locating');
+    const reverseResult = await reverseGeocodeLocation(outcome.coordinates);
+    setLocationState('granted');
+    setLocationError(null);
+    setPermissionInstructions(null);
+    setCanRetryLocation(false);
 
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const coords = {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-        };
-        const accuracyMeters = Math.round(position.coords.accuracy || 0);
-        setLocationState('granted');
-        setLocationError(null);
+    if (!reverseResult.resolved) {
+      setDiscoveryWarning(
+        'Detected your coordinates, though neighbourhood naming could not be resolved right now. Showing nearby places around your position.'
+      );
+    }
 
-        const areaLabel = await reverseGeocodeNominatim(coords);
-        const liveAnchor: RadarAnchor = {
-          coordinates: coords,
-          label: areaLabel,
-          source: 'gps-live',
-          accuracyMeters,
-        };
-        setAnchor(liveAnchor);
-        await runDiscoveryForAnchor(liveAnchor, radiusKm);
-      },
-      (geoErr) => {
-        if (geoErr.code === geoErr.PERMISSION_DENIED) {
-          setLocationState('denied');
-          setLocationError(
-            'Location permission was declined. Search any city or neighbourhood below—your coordinates are never stored.'
-          );
-        } else if (geoErr.code === geoErr.TIMEOUT) {
-          setLocationState('timeout');
-          setLocationError(
-            'Location detection timed out. Try again or enter a neighbourhood manually.'
-          );
-        } else {
-          setLocationState('unavailable');
-          setLocationError(
-            'Current GPS position is unavailable in this environment. Use manual location search or choose a neighbourhood below.'
-          );
-        }
-      },
-      {
-        enableHighAccuracy: false,
-        timeout: 10000,
-        maximumAge: 60000,
-      }
-    );
-  }, [radiusKm, runDiscoveryForAnchor]);
+    const liveAnchor: RadarAnchor = {
+      coordinates: outcome.coordinates,
+      label: reverseResult.label,
+      source: 'gps-live',
+      accuracyMeters: outcome.accuracyMeters,
+      reverseGeocodeResolved: reverseResult.resolved,
+    };
+    setAnchor(liveAnchor);
+    await runDiscoveryForAnchor(liveAnchor, radiusKm, true);
+  }, [locationState, radiusKm, runDiscoveryForAnchor]);
 
   const searchManualLocation = useCallback(
     async (queryInput?: string) => {
       const q = (queryInput ?? manualQuery).trim();
       if (!q) {
         setLocationError('Enter a city, street, or neighbourhood to scan.');
+        setPermissionInstructions(null);
+        setCanRetryLocation(false);
         return;
       }
       setLocationState('locating');
       setLocationError(null);
+      setPermissionInstructions(null);
+      setCanRetryLocation(false);
       setSurpriseResult(null);
 
       try {
@@ -187,7 +188,7 @@ export function useVibeRadar() {
         }
         setLocationState('manual');
         setAnchor(resolved);
-        await runDiscoveryForAnchor(resolved, radiusKm);
+        await runDiscoveryForAnchor(resolved, radiusKm, true);
       } catch (err) {
         setLocationState('manual');
         setLocationError(
@@ -203,15 +204,18 @@ export function useVibeRadar() {
       const found = RADAR_REGIONAL_ANCHORS.find((a) => a.id === presetId);
       if (!found) return;
       setLocationError(null);
+      setPermissionInstructions(null);
+      setCanRetryLocation(false);
       setSurpriseResult(null);
       setLocationState('manual');
       const nextAnchor: RadarAnchor = {
         coordinates: found.coordinates,
         label: found.label,
         source: 'regional-anchor',
+        reverseGeocodeResolved: true,
       };
       setAnchor(nextAnchor);
-      await runDiscoveryForAnchor(nextAnchor, radiusKm);
+      await runDiscoveryForAnchor(nextAnchor, radiusKm, true);
     },
     [radiusKm, runDiscoveryForAnchor]
   );
@@ -341,6 +345,8 @@ export function useVibeRadar() {
     anchor,
     locationState,
     locationError,
+    permissionInstructions,
+    canRetryLocation,
     manualQuery,
     setManualQuery,
     discoverAroundMe,

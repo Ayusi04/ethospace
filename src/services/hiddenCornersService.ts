@@ -252,6 +252,24 @@ function mapOsmItemToHiddenCorner(item: NominatimItem): HiddenCornerPlace {
   ].filter(Boolean);
 
   const isBakery = item.type === 'bakery';
+  const isBookstore = item.type === 'books' || item.type === 'bookshop';
+  const isTea = item.type === 'tea';
+  const isHangoutOrRestaurant =
+    item.type === 'restaurant' ||
+    item.type === 'attraction' ||
+    item.type === 'gallery' ||
+    item.type === 'museum';
+
+  const placeKind: HiddenCornerPlace['placeKind'] = isBakery
+    ? 'Bakery'
+    : isBookstore
+      ? 'Bookstore Café'
+      : isTea
+        ? 'Tea House'
+        : isHangoutOrRestaurant
+          ? 'Local Hangout'
+          : 'Café';
+
   const inferredCategories = inferCategoriesFromOsm(
     item.name || 'Local Café',
     item.type,
@@ -259,7 +277,7 @@ function mapOsmItemToHiddenCorner(item: NominatimItem): HiddenCornerPlace {
   );
 
   const atmosphereTags = [
-    isBakery ? 'bakery' : 'café',
+    placeKind.toLowerCase(),
     tags.outdoor_seating === 'yes' ? 'outdoor seating' : null,
     tags.internet_access === 'yes' || tags.internet_access === 'wlan'
       ? 'wi-fi'
@@ -273,7 +291,7 @@ function mapOsmItemToHiddenCorner(item: NominatimItem): HiddenCornerPlace {
     id: `osm-${item.osm_id}`,
     osmId: item.osm_id,
     name: item.name || 'Unnamed Neighbourhood Spot',
-    placeKind: isBakery ? 'Bakery' : 'Café',
+    placeKind,
     address:
       addressParts.length > 0 ? addressParts.join(', ') : item.display_name,
     neighbourhood,
@@ -286,9 +304,7 @@ function mapOsmItemToHiddenCorner(item: NominatimItem): HiddenCornerPlace {
     verifiedLabel: 'OpenStreetMap Verified',
     categories: inferredCategories,
     atmosphereTags: Array.from(new Set(atmosphereTags)),
-    personality: `Independent ${
-      isBakery ? 'bakery' : 'café'
-    } mapped in OpenStreetMap near ${neighbourhood}, ${city}.`,
+    personality: `Independent ${placeKind.toLowerCase()} mapped in OpenStreetMap near ${neighbourhood}, ${city}.`,
     photos: [isBakery ? HIDDEN_CORNER_PHOTOS.artisanBakery : HIDDEN_CORNER_PHOTOS.heroCafe],
     openingHours: tags.opening_hours ?? null,
     priceCategory: 'Not Listed',
@@ -302,72 +318,243 @@ function mapOsmItemToHiddenCorner(item: NominatimItem): HiddenCornerPlace {
 export async function geocodeLocationViaNominatim(
   locationQuery: string
 ): Promise<{ coordinates: Coordinates; city: string; neighbourhood: string; label: string } | null> {
-  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&q=${encodeURIComponent(
-    locationQuery
-  )}`;
-  const res = await fetch(url, {
-    headers: { Accept: 'application/json' },
-  });
-  if (!res.ok) {
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&q=${encodeURIComponent(
+      locationQuery
+    )}`;
+    const res = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    });
+    if (res.ok) {
+      const results = (await res.json()) as NominatimItem[];
+      const first = results[0];
+      if (first) {
+        return {
+          coordinates: { lat: Number(first.lat), lng: Number(first.lon) },
+          city:
+            first.address?.city ||
+            first.address?.town ||
+            first.address?.village ||
+            locationQuery.trim(),
+          neighbourhood:
+            first.address?.suburb ||
+            first.address?.neighbourhood ||
+            first.address?.road ||
+            '',
+          label: first.display_name,
+        };
+      }
+    }
+  } catch (err) {
+    console.warn('[Ethospace HiddenCorners] Nominatim geocode fallback to Photon:', err);
+  }
+
+  const photonRes = await fetch(
+    `https://photon.komoot.io/api/?q=${encodeURIComponent(locationQuery)}&limit=1`,
+    { headers: { Accept: 'application/json' } }
+  );
+  if (!photonRes.ok) {
     throw new Error('Could not reach OpenStreetMap geocoding service.');
   }
-  const results = (await res.json()) as NominatimItem[];
-  const first = results[0];
-  if (!first) return null;
+  const photonJson = (await photonRes.json()) as {
+    features?: Array<{
+      geometry?: { coordinates?: [number, number] };
+      properties?: {
+        name?: string;
+        district?: string;
+        city?: string;
+        state?: string;
+      };
+    }>;
+  };
+  const feat = photonJson.features?.[0];
+  const coords = feat?.geometry?.coordinates;
+  if (!feat || !coords || coords.length < 2) return null;
 
   return {
-    coordinates: { lat: Number(first.lat), lng: Number(first.lon) },
-    city:
-      first.address?.city ||
-      first.address?.town ||
-      first.address?.village ||
-      locationQuery.trim(),
-    neighbourhood:
-      first.address?.suburb ||
-      first.address?.neighbourhood ||
-      first.address?.road ||
-      '',
-    label: first.display_name,
+    coordinates: { lat: Number(coords[1]), lng: Number(coords[0]) },
+    city: feat.properties?.city || feat.properties?.state || locationQuery.trim(),
+    neighbourhood: feat.properties?.district || '',
+    label: [feat.properties?.name, feat.properties?.city].filter(Boolean).join(', '),
   };
 }
 
 export async function discoverNearbyPlacesFromOsm(
   coords: Coordinates,
-  radiusDeg = 0.035
+  radiusDeg = 0.045
 ): Promise<HiddenCornerPlace[]> {
+  const radiusMeters = Math.min(12000, Math.max(1500, Math.round(radiusDeg * 111000)));
+  const overpassQuery = `[out:json][timeout:12];
+(
+  nwr(around:${radiusMeters},${coords.lat.toFixed(6)},${coords.lng.toFixed(6)})[name]["amenity"~"^(cafe|bakery|tea|restaurant)$"];
+  nwr(around:${radiusMeters},${coords.lat.toFixed(6)},${coords.lng.toFixed(6)})[name]["shop"~"^(bakery|books|coffee|tea)$"];
+  nwr(around:${radiusMeters},${coords.lat.toFixed(6)},${coords.lng.toFixed(6)})[name]["tourism"~"^(attraction|gallery|museum)$"];
+);
+out center tags 45;`;
+
+  const endpoints = [
+    'https://overpass.kumi.systems/api/interpreter',
+    'https://overpass-api.de/api/interpreter',
+  ];
+
+  for (const endpoint of endpoints) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 10000);
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+        },
+        body: `data=${encodeURIComponent(overpassQuery)}`,
+        signal: controller.signal,
+      });
+
+      if (!res.ok) continue;
+
+      const data = (await res.json()) as {
+        error?: string;
+        elements?: Array<{
+          id: number;
+          lat?: number;
+          lon?: number;
+          center?: { lat: number; lon: number };
+          tags?: Record<string, string>;
+        }>;
+      };
+
+      if (data.error || !Array.isArray(data.elements)) {
+        continue;
+      }
+
+      const seenIds = new Set<number>();
+      const discovered: HiddenCornerPlace[] = [];
+
+      for (const el of data.elements) {
+        const tags = el.tags ?? {};
+        const name = tags.name?.trim();
+        const lat = el.lat ?? el.center?.lat;
+        const lng = el.lon ?? el.center?.lon;
+        if (!name || lat === undefined || lng === undefined || seenIds.has(el.id)) continue;
+        if (!isIndependentPlace(name, tags['brand:wikidata'])) continue;
+
+        seenIds.add(el.id);
+        const type = tags.shop || tags.tourism || tags.amenity || 'cafe';
+        discovered.push(
+          mapOsmItemToHiddenCorner({
+            osm_id: el.id,
+            lat: String(lat),
+            lon: String(lng),
+            name,
+            display_name: [
+              name,
+              tags['addr:street'],
+              tags['addr:suburb'] || tags['addr:neighbourhood'],
+              tags['addr:city'],
+            ]
+              .filter(Boolean)
+              .join(', '),
+            type,
+            address: {
+              road: tags['addr:street'],
+              neighbourhood: tags['addr:neighbourhood'],
+              suburb: tags['addr:suburb'],
+              city: tags['addr:city'],
+              town: tags['addr:town'],
+              village: tags['addr:village'],
+              postcode: tags['addr:postcode'],
+            },
+            extratags: tags,
+          })
+        );
+      }
+
+      if (discovered.length > 0) {
+        return discovered;
+      }
+    } catch {
+      // try next Overpass mirror or Photon fallback
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  // Fallback to Photon spatial POI search (CORS-safe, no key required)
   const minLng = (coords.lng - radiusDeg).toFixed(5);
   const minLat = (coords.lat - radiusDeg).toFixed(5);
   const maxLng = (coords.lng + radiusDeg).toFixed(5);
   const maxLat = (coords.lat + radiusDeg).toFixed(5);
-  const viewbox = `${minLng},${minLat},${maxLng},${maxLat}`;
+  const bbox = `${minLng},${minLat},${maxLng},${maxLat}`;
 
-  const [cafesRes, bakeriesRes] = await Promise.all([
-    fetch(
-      `https://nominatim.openstreetmap.org/search?q=cafe&format=jsonv2&addressdetails=1&extratags=1&viewbox=${viewbox}&bounded=1&limit=18`,
-      { headers: { Accept: 'application/json' } }
-    ),
-    fetch(
-      `https://nominatim.openstreetmap.org/search?q=bakery&format=jsonv2&addressdetails=1&extratags=1&viewbox=${viewbox}&bounded=1&limit=10`,
-      { headers: { Accept: 'application/json' } }
-    ),
-  ]);
+  const photonTerms = ['cafe', 'coffee', 'bakery', 'book', 'restaurant'];
+  const photonResults = await Promise.allSettled(
+    photonTerms.map(async (term) => {
+      const r = await fetch(
+        `https://photon.komoot.io/api/?q=${encodeURIComponent(
+          term
+        )}&lat=${coords.lat.toFixed(5)}&lon=${coords.lng.toFixed(5)}&bbox=${bbox}&limit=10`,
+        { headers: { Accept: 'application/json' } }
+      );
+      if (!r.ok) throw new Error(`Photon HTTP ${r.status}`);
+      const json = (await r.json()) as {
+        features?: Array<{
+          geometry?: { coordinates?: [number, number] };
+          properties?: {
+            osm_id?: number;
+            osm_key?: string;
+            osm_value?: string;
+            name?: string;
+            street?: string;
+            district?: string;
+            locality?: string;
+            city?: string;
+            state?: string;
+            postcode?: string;
+          };
+        }>;
+      };
+      return json.features ?? [];
+    })
+  );
 
-  if (!cafesRes.ok && !bakeriesRes.ok) {
-    throw new Error('Unable to query OpenStreetMap places right now.');
-  }
-
-  const cafeItems: NominatimItem[] = cafesRes.ok ? await cafesRes.json() : [];
-  const bakeryItems: NominatimItem[] = bakeriesRes.ok ? await bakeriesRes.json() : [];
-
-  const merged = [...cafeItems, ...bakeryItems];
   const seenIds = new Set<number>();
   const discovered: HiddenCornerPlace[] = [];
 
-  for (const item of merged) {
-    if (!item.name || seenIds.has(item.osm_id)) continue;
-    if (!isIndependentPlace(item.name, item.extratags?.['brand:wikidata'])) continue;
-    seenIds.add(item.osm_id);
-    discovered.push(mapOsmItemToHiddenCorner(item));
+  for (const res of photonResults) {
+    if (res.status !== 'fulfilled') continue;
+    for (const feat of res.value) {
+      const props = feat.properties;
+      const pt = feat.geometry?.coordinates;
+      if (!props?.name || !pt || pt.length < 2) continue;
+      if (!props.osm_key || props.osm_key === 'highway' || props.osm_key === 'boundary') continue;
+      if (!isIndependentPlace(props.name)) continue;
+
+      const osmId = props.osm_id ?? Math.abs(Math.round(pt[1] * 100000 + pt[0] * 100000));
+      if (seenIds.has(osmId)) continue;
+      seenIds.add(osmId);
+
+      discovered.push(
+        mapOsmItemToHiddenCorner({
+          osm_id: osmId,
+          lat: String(pt[1]),
+          lon: String(pt[0]),
+          name: props.name,
+          display_name: [props.name, props.street, props.district, props.city]
+            .filter(Boolean)
+            .join(', '),
+          type: props.osm_value ?? 'cafe',
+          address: {
+            road: props.street,
+            neighbourhood: props.locality || props.district,
+            suburb: props.district,
+            city: props.city || props.state,
+            postcode: props.postcode,
+          },
+          extratags: { [props.osm_key]: props.osm_value ?? 'yes' },
+        })
+      );
+    }
   }
 
   return discovered;

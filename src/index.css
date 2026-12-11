@@ -356,6 +356,16 @@
   border-radius: 9999px;
 }
 
+.radar-marker--restaurant {
+  color: #f09b8c;
+  border-radius: 10px;
+}
+
+.radar-marker--attraction {
+  color: #d8ff4b;
+  border-radius: 14px 4px 14px 4px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .etho-marker,
   .etho-marker::after,

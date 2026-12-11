@@ -6,11 +6,13 @@ import {
 } from 'framer-motion';
 import { ArrowUpRight, Bookmark, Clock, MapPin } from 'lucide-react';
 import { MouseEvent, useRef } from 'react';
+import { formatDistance } from '../../services/vibeRadarService';
 import { HiddenCornerPlace } from '../../types/hiddenCorners';
 
 interface HiddenCornerCardProps {
   place: HiddenCornerPlace;
   matchedTraits?: string[];
+  distanceKm?: number;
   isSaved: boolean;
   index: number;
   onToggleSave: (placeId: string) => void;
@@ -21,6 +23,7 @@ interface HiddenCornerCardProps {
 export function HiddenCornerCard({
   place,
   matchedTraits = [],
+  distanceKm,
   isSaved,
   index,
   onToggleSave,
@@ -130,10 +133,16 @@ export function HiddenCornerCard({
             </span>
             <span
               className={
-                isVerified ? 'text-[#D8FF4B] font-medium' : 'text-[#C6B7E2] font-medium'
+                distanceKm !== undefined || isVerified
+                  ? 'font-mono-tabular text-[#D8FF4B] font-medium'
+                  : 'text-[#C6B7E2] font-medium'
               }
             >
-              {isVerified ? 'Verified OSM' : 'Community'}
+              {distanceKm !== undefined
+                ? `${formatDistance(distanceKm)} away`
+                : isVerified
+                  ? 'Verified OSM'
+                  : 'Community'}
             </span>
           </div>
         </div>

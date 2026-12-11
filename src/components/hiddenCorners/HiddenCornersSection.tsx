@@ -47,10 +47,15 @@ export function HiddenCornersSection({
     setDetailCornerId,
     isSearchingOsm,
     isLocatingNearby,
+    detectedLocationLabel,
+    nearbyPermissionHelp,
+    canRetryNearby,
+    distanceKmById,
     discoveryStatusMessage,
     discoveryError,
     searchCityOrNeighbourhood,
     exploreNearby,
+    clearNearbyFilter,
     submitCommunityCorner,
     submitCafeExperience,
     clearHiddenCornerFilters,
@@ -102,6 +107,10 @@ export function HiddenCornersSection({
         onExploreNearby={exploreNearby}
         isSearchingOsm={isSearchingOsm}
         isLocatingNearby={isLocatingNearby}
+        detectedLocationLabel={detectedLocationLabel}
+        permissionHelp={nearbyPermissionHelp}
+        canRetryNearby={canRetryNearby}
+        onClearNearbyFilter={clearNearbyFilter}
         statusMessage={discoveryStatusMessage}
         errorMessage={discoveryError}
         onOpenCorner={handleOpenDetail}
@@ -197,6 +206,7 @@ export function HiddenCornersSection({
                               key={place.id}
                               place={place}
                               matchedTraits={matchedTraitsById[place.id]}
+                              distanceKm={distanceKmById[place.id]}
                               isSaved={savedIds.includes(place.id)}
                               index={idx}
                               onToggleSave={toggleSaveCorner}

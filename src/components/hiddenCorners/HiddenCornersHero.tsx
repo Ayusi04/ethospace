@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { Bookmark, Compass, Loader2, Navigation, Plus, Search, X } from 'lucide-react';
+import { Bookmark, Compass, Loader2, Navigation, Plus, RotateCcw, Search, X } from 'lucide-react';
 import { FormEvent } from 'react';
 import { HIDDEN_CORNER_PHOTOS } from '../../data/hiddenCornersData';
 import { HiddenCornersSubTab } from '../../hooks/useHiddenCorners';
@@ -16,6 +16,10 @@ interface HiddenCornersHeroProps {
   onExploreNearby: () => void;
   isSearchingOsm: boolean;
   isLocatingNearby: boolean;
+  detectedLocationLabel: string | null;
+  permissionHelp: string | null;
+  canRetryNearby: boolean;
+  onClearNearbyFilter: () => void;
   statusMessage: string | null;
   errorMessage: string | null;
   onOpenCorner: (id: string) => void;
@@ -32,6 +36,10 @@ export function HiddenCornersHero({
   onExploreNearby,
   isSearchingOsm,
   isLocatingNearby,
+  detectedLocationLabel,
+  permissionHelp,
+  canRetryNearby,
+  onClearNearbyFilter,
   statusMessage,
   errorMessage,
   onOpenCorner,
@@ -200,19 +208,49 @@ export function HiddenCornersHero({
                   ) : (
                     <Navigation className="h-4 w-4" aria-hidden="true" />
                   )}
-                  <span>Explore nearby</span>
+                  <span>
+                    {isLocatingNearby ? 'Detecting your location...' : 'Explore nearby'}
+                  </span>
                 </button>
               </form>
 
               {statusMessage && (
-                <p className="text-xs text-[#D8FF4B]" role="status">
-                  {statusMessage}
-                </p>
+                <div className="flex flex-wrap items-center gap-3 text-xs text-[#D8FF4B]" role="status">
+                  <span>{statusMessage}</span>
+                  {detectedLocationLabel && !isLocatingNearby && (
+                    <button
+                      type="button"
+                      onClick={onClearNearbyFilter}
+                      className="underline underline-offset-4 text-[#C6B7E2] hover:text-[#F5EFE2]"
+                    >
+                      Show all curated corners
+                    </button>
+                  )}
+                </div>
               )}
               {errorMessage && (
-                <p className="text-xs text-[#F09B8C]" role="alert">
-                  {errorMessage}
-                </p>
+                <div
+                  role="alert"
+                  className="flex flex-col gap-2 border border-[#F09B8C]/40 bg-[#F09B8C]/10 p-3 text-xs text-[#F5EFE2] sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="space-y-1">
+                    <p className="font-medium text-[#F09B8C]">{errorMessage}</p>
+                    {permissionHelp && (
+                      <p className="text-[#F5EFE2]/85">{permissionHelp}</p>
+                    )}
+                  </div>
+                  {canRetryNearby && (
+                    <button
+                      type="button"
+                      onClick={onExploreNearby}
+                      disabled={isLocatingNearby}
+                      className="inline-flex items-center gap-1.5 self-start rounded-md border border-[#D8FF4B]/60 bg-[#0E231B] px-3 py-1.5 text-xs font-semibold text-[#D8FF4B] hover:bg-[#D8FF4B] hover:text-[#0E231B] transition-colors whitespace-nowrap shrink-0 sm:self-center"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Retry</span>
+                    </button>
+                  )}
+                </div>
               )}
             </div>
           </motion.div>

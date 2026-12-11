@@ -213,7 +213,18 @@ export function VibeRadarMap({
             <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#D8FF4B]" />
             <span>Your Anchor ({radiusKm} km ring)</span>
           </span>
-          {(['Café', 'Bakery', 'Bookstore', 'Library', 'Garden', 'Art Gallery'] as const).map(
+          {(
+            [
+              'Café',
+              'Restaurant',
+              'Bakery',
+              'Attraction',
+              'Bookstore',
+              'Library',
+              'Garden',
+              'Art Gallery',
+            ] as const
+          ).map(
             (cat) => {
               const meta = RADAR_CATEGORY_META[cat];
               return (
