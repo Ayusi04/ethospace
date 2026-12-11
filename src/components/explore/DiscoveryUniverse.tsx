@@ -128,6 +128,7 @@ interface UniverseMatchItem {
   coordinates?: Coordinates;
   googlePlaceId?: string;
   wikiTitle?: string;
+  categoryHint?: string;
   uploadedPhotos?: string[];
   actionType: 'place' | 'hidden-corner' | 'viberadar';
   placeId?: string;
@@ -151,6 +152,7 @@ function getMatchesForNode(
         address: c.address,
         coordinates: c.coordinates,
         googlePlaceId: c.googlePlaceId,
+        categoryHint: c.placeKind,
         uploadedPhotos: c.photos,
         actionType: 'hidden-corner',
       }));
@@ -168,6 +170,7 @@ function getMatchesForNode(
       address: c.address,
       coordinates: c.coordinates,
       googlePlaceId: c.googlePlaceId,
+      categoryHint: c.placeKind,
       uploadedPhotos: c.photos,
       actionType: 'hidden-corner',
     }));
@@ -188,6 +191,7 @@ function getMatchesForNode(
       address: c.address,
       coordinates: c.coordinates,
       googlePlaceId: c.googlePlaceId,
+      categoryHint: c.placeKind,
       uploadedPhotos: c.photos,
       actionType: 'hidden-corner',
     }));
@@ -203,6 +207,7 @@ function getMatchesForNode(
       address: c.address,
       coordinates: c.coordinates,
       googlePlaceId: c.googlePlaceId,
+      categoryHint: c.placeKind,
       uploadedPhotos: c.photos,
       actionType: 'hidden-corner',
     }));
@@ -222,6 +227,7 @@ function getMatchesForNode(
         coordinates: p.coordinates,
         googlePlaceId: p.googlePlaceId,
         wikiTitle: p.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[p.id],
+        categoryHint: p.category,
         actionType: 'place',
         placeId: p.id,
       }));
@@ -246,6 +252,7 @@ function getMatchesForNode(
         coordinates: p.coordinates,
         googlePlaceId: p.googlePlaceId,
         wikiTitle: p.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[p.id],
+        categoryHint: p.category,
         actionType: 'place',
         placeId: p.id,
       }));
@@ -264,6 +271,7 @@ function getMatchesForNode(
     address: c.address,
     coordinates: c.coordinates,
     googlePlaceId: c.googlePlaceId,
+    categoryHint: c.placeKind,
     uploadedPhotos: c.photos,
     actionType: 'viberadar',
   }));
@@ -457,6 +465,7 @@ export function DiscoveryUniverse({
                       coordinates={item.coordinates}
                       googlePlaceId={item.googlePlaceId}
                       wikiTitle={item.wikiTitle}
+                      categoryHint={item.categoryHint}
                       uploadedPhotos={item.uploadedPhotos}
                       showAttribution={false}
                       alt={item.title}

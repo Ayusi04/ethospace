@@ -272,6 +272,7 @@ export function HiddenCornersHero({
                   address={featuredCorners[0].address}
                   coordinates={featuredCorners[0].coordinates}
                   googlePlaceId={featuredCorners[0].googlePlaceId}
+                  categoryHint={featuredCorners[0].placeKind}
                   uploadedPhotos={featuredCorners[0].photos}
                   lazy={false}
                   variant="preview"
@@ -318,6 +319,7 @@ export function HiddenCornersHero({
                   address={featuredCorners[1].address}
                   coordinates={featuredCorners[1].coordinates}
                   googlePlaceId={featuredCorners[1].googlePlaceId}
+                  categoryHint={featuredCorners[1].placeKind}
                   uploadedPhotos={featuredCorners[1].photos}
                   lazy={false}
                   showAttribution={false}

@@ -32,12 +32,19 @@ export function usePlaceMedia(
   const googlePlaceId = target?.googlePlaceId;
   const wikiPageId = target?.wikiPageId;
   const wikiTitle = target?.wikiTitle;
+  const categoryHint = target?.categoryHint;
   const uploadedKey = (target?.uploadedPhotos ?? []).join('|');
 
+  const [prevPlaceKey, setPrevPlaceKey] = useState(placeKey);
   const [summary, setSummary] = useState<PlaceMediaSummary | null>(() =>
     placeKey ? getCachedPlaceMediaSummary(placeKey) : null
   );
   const [isLoading, setIsLoading] = useState(false);
+
+  if (prevPlaceKey !== placeKey) {
+    setPrevPlaceKey(placeKey);
+    setSummary(placeKey ? getCachedPlaceMediaSummary(placeKey) : null);
+  }
 
   useEffect(() => {
     if (!lazy) {
@@ -57,7 +64,7 @@ export function usePlaceMedia(
           observer.disconnect();
         }
       },
-      { rootMargin: '240px' }
+      { rootMargin: '360px' }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -67,7 +74,7 @@ export function usePlaceMedia(
     if (!enabled || !isVisible || !placeKey || !name) return;
 
     const cached = getCachedPlaceMediaSummary(placeKey);
-    if (cached) {
+    if (cached && cached.photos.length > 0) {
       setSummary(cached);
       return;
     }
@@ -85,6 +92,7 @@ export function usePlaceMedia(
       googlePlaceId,
       wikiPageId,
       wikiTitle,
+      categoryHint,
       uploadedPhotos: uploadedKey ? uploadedKey.split('|') : undefined,
     })
       .then((res) => {
@@ -113,6 +121,7 @@ export function usePlaceMedia(
     googlePlaceId,
     wikiPageId,
     wikiTitle,
+    categoryHint,
     uploadedKey,
   ]);
 
@@ -133,6 +142,7 @@ export function usePlaceFullDetails(target: PlaceLookupTarget | null) {
   const googlePlaceId = target?.googlePlaceId;
   const wikiPageId = target?.wikiPageId;
   const wikiTitle = target?.wikiTitle;
+  const categoryHint = target?.categoryHint;
   const uploadedKey = (target?.uploadedPhotos ?? []).join('|');
 
   const [details, setDetails] = useState<PlaceFullDetails | null>(null);
@@ -157,6 +167,7 @@ export function usePlaceFullDetails(target: PlaceLookupTarget | null) {
       googlePlaceId,
       wikiPageId,
       wikiTitle,
+      categoryHint,
       uploadedPhotos: uploadedKey ? uploadedKey.split('|') : undefined,
     })
       .then((res) => {
@@ -183,6 +194,7 @@ export function usePlaceFullDetails(target: PlaceLookupTarget | null) {
     googlePlaceId,
     wikiPageId,
     wikiTitle,
+    categoryHint,
     uploadedKey,
   ]);
 

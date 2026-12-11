@@ -231,6 +231,7 @@ export function HiddenGemsShowcase({
                   address={leadGarden.address}
                   coordinates={leadGarden.rawCoords}
                   googlePlaceId={leadGarden.googlePlaceId}
+                  categoryHint={leadGarden.categoryLabel}
                   alt={leadGarden.alt}
                   variant="preview"
                   className="aspect-[4/4] sm:aspect-[4/4.3] w-full"
@@ -297,6 +298,7 @@ export function HiddenGemsShowcase({
                     address={hiddenCafe.address}
                     coordinates={hiddenCafe.rawCoords}
                     googlePlaceId={hiddenCafe.googlePlaceId}
+                    categoryHint={hiddenCafe.categoryLabel}
                     alt={hiddenCafe.alt}
                     variant="preview"
                     className="aspect-[16/10] w-full"
@@ -360,6 +362,7 @@ export function HiddenGemsShowcase({
                     address={bookstore.address}
                     coordinates={bookstore.rawCoords}
                     googlePlaceId={bookstore.googlePlaceId}
+                    categoryHint={bookstore.categoryLabel}
                     alt={bookstore.alt}
                     variant="preview"
                     className="aspect-[4/3] w-full"
@@ -423,6 +426,7 @@ export function HiddenGemsShowcase({
                       address={artSpace.address}
                       coordinates={artSpace.rawCoords}
                       wikiTitle={artSpace.wikiTitle}
+                      categoryHint={artSpace.categoryLabel}
                       showAttribution={false}
                       alt={artSpace.alt}
                       variant="preview"
@@ -477,6 +481,7 @@ export function HiddenGemsShowcase({
                       address={unusualPlace.address}
                       coordinates={unusualPlace.rawCoords}
                       googlePlaceId={unusualPlace.googlePlaceId}
+                      categoryHint={unusualPlace.categoryLabel}
                       showAttribution={false}
                       alt={unusualPlace.alt}
                       variant="preview"

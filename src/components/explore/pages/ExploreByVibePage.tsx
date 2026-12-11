@@ -413,6 +413,7 @@ export function ExploreByVibePage({
                           coordinates={place.coordinates}
                           googlePlaceId={place.googlePlaceId}
                           wikiTitle={place.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[place.id]}
+                          categoryHint={place.category}
                           alt={`${place.name} in ${place.city}`}
                           variant="preview"
                           className="h-40 w-full"
@@ -511,6 +512,7 @@ export function ExploreByVibePage({
                           address={corner.address}
                           coordinates={corner.coordinates}
                           googlePlaceId={corner.googlePlaceId}
+                          categoryHint={corner.placeKind}
                           uploadedPhotos={corner.photos}
                           alt={`${corner.name} in ${corner.neighbourhood}`}
                           variant="preview"

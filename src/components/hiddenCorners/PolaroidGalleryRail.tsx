@@ -129,6 +129,7 @@ export function PolaroidGalleryRail({
                     address={place.address}
                     coordinates={place.coordinates}
                     googlePlaceId={place.googlePlaceId}
+                    categoryHint={place.placeKind}
                     uploadedPhotos={place.photos}
                     showAttribution={false}
                     alt={`${place.name} in ${place.city}`}

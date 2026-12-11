@@ -321,6 +321,7 @@ export function VibeRadarMap({
                       googlePlaceId={activePlace.googlePlaceId}
                       wikiPageId={activePlace.wikiPageId}
                       wikiTitle={activePlace.wikiTitle}
+                      categoryHint={activePlace.category}
                       lazy={false}
                       alt={activePlace.name}
                       variant="preview"

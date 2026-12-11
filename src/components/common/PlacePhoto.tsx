@@ -6,9 +6,11 @@ import {
   ExternalLink,
   Images,
   MapPin,
+  Sparkles,
 } from 'lucide-react';
 import { ReactNode, TouchEvent, useRef, useState } from 'react';
 import { usePlaceMedia } from '../../hooks/usePlaceMedia';
+import { getResolvedCategoryFallbacks } from '../../services/googlePlacesService';
 import { Coordinates } from '../../types/place';
 import { PlacePhotoAsset } from '../../types/placeMedia';
 
@@ -21,6 +23,7 @@ interface PlacePhotoProps {
   googlePlaceId?: string;
   wikiPageId?: number;
   wikiTitle?: string;
+  categoryHint?: string;
   uploadedPhotos?: string[];
   alt: string;
   className?: string;
@@ -41,6 +44,7 @@ export function PlacePhoto({
   googlePlaceId,
   wikiPageId,
   wikiTitle,
+  categoryHint,
   uploadedPhotos,
   alt,
   className = '',
@@ -74,15 +78,27 @@ export function PlacePhoto({
       googlePlaceId,
       wikiPageId,
       wikiTitle,
+      categoryHint,
       uploadedPhotos,
     },
     { lazy }
   );
 
-  const allPhotos = summary?.photos ?? [];
-  const validPhotos = allPhotos
-    .filter((p) => !brokenUris[p.uri])
-    .slice(0, variant === 'preview' ? 3 : 4);
+  const primaryPhotos = (summary?.photos ?? []).filter(
+    (p) => !brokenUris[p.uri]
+  );
+
+  // If all resolved venue photos broke at runtime, fall back to verified category photos
+  const fallbackPhotos =
+    primaryPhotos.length === 0 && !isLoading
+      ? getResolvedCategoryFallbacks({ placeKey, categoryHint, name }).filter(
+          (p) => !brokenUris[p.uri]
+        )
+      : [];
+
+  const validPhotos = (
+    primaryPhotos.length > 0 ? primaryPhotos : fallbackPhotos
+  ).slice(0, variant === 'preview' ? 3 : 4);
 
   const safeIndex =
     validPhotos.length > 0 ? activeIndex % validPhotos.length : 0;
@@ -182,10 +198,14 @@ export function PlacePhoto({
             <motion.img
               key={activePhoto.uri}
               src={activePhoto.uri}
-              alt={alt}
+              alt={
+                activePhoto.isFallback
+                  ? `${alt} (${activePhoto.fallbackLabel ?? 'category atmosphere preview'})`
+                  : alt
+              }
               loading="lazy"
               decoding="async"
-              referrerPolicy="no-referrer"
+              referrerPolicy="strict-origin-when-cross-origin"
               draggable={false}
               onError={() => handleBrokenUri(activePhoto.uri)}
               initial={
@@ -230,25 +250,42 @@ export function PlacePhoto({
 
         {children}
 
-        {/* Attribution chip anchored top-left so top-right bookmark buttons never overlap */}
-        {showAttribution && activePhoto && primaryAttr && (
-          <div className="pointer-events-auto absolute left-2.5 top-2.5 z-10 max-w-[58%]">
-            {primaryAttr.uri ? (
-              <a
-                href={primaryAttr.uri}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                title={`Photo by ${primaryAttr.displayName}`}
-                className="inline-flex items-center gap-1 rounded-md bg-[#0E231B]/78 px-2 py-0.5 text-[9px] text-[#F5EFE2]/88 backdrop-blur-sm hover:text-[#D8FF4B] truncate max-w-full"
+        {/* Top-left badge: distinguishes category atmosphere fallback from venue-specific photography */}
+        {showAttribution && activePhoto && (
+          <div className="pointer-events-auto absolute left-2.5 top-2.5 z-10 max-w-[66%] flex flex-col items-start gap-1">
+            {activePhoto.isFallback ? (
+              <span
+                title={
+                  primaryAttr
+                    ? `Category atmosphere preview · ${primaryAttr.displayName}`
+                    : 'Category atmosphere preview'
+                }
+                className="inline-flex items-center gap-1 rounded-md border border-[#D8FF4B]/35 bg-[#0E231B]/86 px-2 py-0.5 text-[9px] font-medium text-[#D8FF4B] backdrop-blur-sm truncate max-w-full"
               >
-                <span className="truncate">{primaryAttr.displayName}</span>
-                <ExternalLink className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-              </a>
-            ) : (
-              <span className="inline-block rounded-md bg-[#0E231B]/78 px-2 py-0.5 text-[9px] text-[#F5EFE2]/88 backdrop-blur-sm truncate max-w-full">
-                {primaryAttr.displayName}
+                <Sparkles className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">
+                  {activePhoto.fallbackLabel ?? 'Category preview'}
+                </span>
               </span>
+            ) : (
+              primaryAttr &&
+              (primaryAttr.uri ? (
+                <a
+                  href={primaryAttr.uri}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  title={`Photo by ${primaryAttr.displayName}`}
+                  className="inline-flex items-center gap-1 rounded-md bg-[#0E231B]/78 px-2 py-0.5 text-[9px] text-[#F5EFE2]/88 backdrop-blur-sm hover:text-[#D8FF4B] truncate max-w-full"
+                >
+                  <span className="truncate">{primaryAttr.displayName}</span>
+                  <ExternalLink className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                </a>
+              ) : (
+                <span className="inline-block rounded-md bg-[#0E231B]/78 px-2 py-0.5 text-[9px] text-[#F5EFE2]/88 backdrop-blur-sm truncate max-w-full">
+                  {primaryAttr.displayName}
+                </span>
+              ))
             )}
           </div>
         )}
@@ -291,11 +328,7 @@ export function PlacePhoto({
       )}
 
       {variant === 'preview' && secondaryThumbnails.length > 0 && (
-        <div
-          className={`grid gap-1.5 ${
-            secondaryThumbnails.length === 2 ? 'grid-cols-2' : 'grid-cols-2'
-          }`}
-        >
+        <div className="grid grid-cols-2 gap-1.5">
           {secondaryThumbnails.map(({ photo, idx }) => (
             <button
               key={photo.uri}
@@ -313,7 +346,7 @@ export function PlacePhoto({
                 alt={`${name} preview ${idx + 1}`}
                 loading="lazy"
                 decoding="async"
-                referrerPolicy="no-referrer"
+                referrerPolicy="strict-origin-when-cross-origin"
                 onError={() => handleBrokenUri(photo.uri)}
                 className="h-full w-full object-cover opacity-88 transition-all duration-300 group-hover/thumb:scale-105 group-hover/thumb:opacity-100"
               />
@@ -352,6 +385,7 @@ interface PlacePhotoGalleryProps {
   photos: PlacePhotoAsset[];
   isLoading: boolean;
   coordinates?: Coordinates;
+  categoryHint?: string;
   compact?: boolean;
 }
 
@@ -360,6 +394,7 @@ export function PlacePhotoGallery({
   photos,
   isLoading,
   coordinates,
+  categoryHint,
   compact = false,
 }: PlacePhotoGalleryProps) {
   const prefersReduced = useReducedMotion();
@@ -375,7 +410,17 @@ export function PlacePhotoGallery({
     setBrokenUris({});
   }
 
-  const validPhotos = photos.filter((p) => !brokenUris[p.uri]);
+  const primaryPhotos = photos.filter((p) => !brokenUris[p.uri]);
+  const fallbackPhotos =
+    primaryPhotos.length === 0 && !isLoading
+      ? getResolvedCategoryFallbacks({
+          placeKey: placeName,
+          categoryHint,
+          name: placeName,
+        }).filter((p) => !brokenUris[p.uri])
+      : [];
+
+  const validPhotos = primaryPhotos.length > 0 ? primaryPhotos : fallbackPhotos;
   const safeIndex =
     validPhotos.length > 0 ? selectedIndex % validPhotos.length : 0;
   const activePhoto = validPhotos[safeIndex];
@@ -461,10 +506,14 @@ export function PlacePhotoGallery({
           <motion.img
             key={activePhoto.uri}
             src={activePhoto.uri}
-            alt={`${placeName} photograph ${safeIndex + 1}`}
+            alt={
+              activePhoto.isFallback
+                ? `${placeName} (${activePhoto.fallbackLabel ?? 'category atmosphere preview'})`
+                : `${placeName} photograph ${safeIndex + 1}`
+            }
             loading="lazy"
             decoding="async"
-            referrerPolicy="no-referrer"
+            referrerPolicy="strict-origin-when-cross-origin"
             onError={() => handleBrokenUri(activePhoto.uri)}
             initial={
               prefersReduced
@@ -483,6 +532,15 @@ export function PlacePhotoGallery({
         </AnimatePresence>
 
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/80 via-transparent to-transparent" />
+
+        {activePhoto.isFallback && (
+          <div className="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-md border border-[#D8FF4B]/35 bg-[#0E231B]/88 px-2.5 py-1 text-[11px] font-medium text-[#D8FF4B] backdrop-blur-sm">
+            <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <span>
+              {activePhoto.fallbackLabel ?? 'Category atmosphere preview'} · Venue photo unavailable
+            </span>
+          </div>
+        )}
 
         {validPhotos.length > 1 && (
           <>
@@ -508,7 +566,8 @@ export function PlacePhotoGallery({
         {activeAttribution && (
           <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <span className="rounded-md bg-[#0E231B]/85 px-2.5 py-1 text-[#C6B7E2] backdrop-blur-sm">
-              Photo {safeIndex + 1} of {validPhotos.length}
+              {activePhoto.isFallback ? 'Fallback ' : 'Photo '}
+              {safeIndex + 1} of {validPhotos.length}
             </span>
             {activeAttribution.uri ? (
               <a
@@ -554,7 +613,7 @@ export function PlacePhotoGallery({
                   alt=""
                   loading="lazy"
                   decoding="async"
-                  referrerPolicy="no-referrer"
+                  referrerPolicy="strict-origin-when-cross-origin"
                   onError={() => handleBrokenUri(photo.uri)}
                   className="h-full w-full object-cover"
                 />

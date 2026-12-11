@@ -42,6 +42,7 @@ interface HeroFloatingCard {
   city: string;
   coordinates?: Coordinates;
   wikiTitle?: string;
+  categoryHint?: string;
   alt: string;
   label: string;
   moodLabel: string;
@@ -62,6 +63,7 @@ const HERO_VIGNETTES: HeroFloatingCard[] = [
     placeName: amoliCorner?.name ?? 'Amoli',
     city: amoliCorner?.city ?? 'Santiniketan',
     coordinates: amoliCorner?.coordinates,
+    categoryHint: amoliCorner?.placeKind ?? 'Café',
     alt: 'Amoli Courtyard in Santiniketan',
     label: 'Amoli · Santiniketan',
     moodLabel: 'Serene',
@@ -77,6 +79,7 @@ const HERO_VIGNETTES: HeroFloatingCard[] = [
     city: sarobarPlace?.city ?? 'Kolkata',
     coordinates: sarobarPlace?.coordinates,
     wikiTitle: ATLAS_LANDMARK_WIKI_TITLES['wb-rabindra-sarobar'],
+    categoryHint: sarobarPlace?.category ?? 'Parks',
     alt: 'Rabindra Sarobar Lake and Park in Kolkata',
     label: 'Rabindra Sarobar',
     moodLabel: 'Dreamy',
@@ -91,6 +94,7 @@ const HERO_VIGNETTES: HeroFloatingCard[] = [
     placeName: afterHoursCorner?.name ?? 'Cheese Cherry Pineapple',
     city: afterHoursCorner?.city ?? 'Kolkata',
     coordinates: afterHoursCorner?.coordinates,
+    categoryHint: afterHoursCorner?.placeKind ?? 'Café',
     alt: 'Cheese Cherry Pineapple in Kolkata',
     label: 'Kalighat Evening Spot',
     moodLabel: 'Cozy',
@@ -440,6 +444,7 @@ function FloatingVignette({
         city={card.city}
         coordinates={card.coordinates}
         wikiTitle={card.wikiTitle}
+        categoryHint={card.categoryHint}
         lazy={false}
         showAttribution={false}
         alt={card.alt}

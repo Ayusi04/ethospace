@@ -77,6 +77,7 @@ export function LocationDetailView({
     coordinates: place.coordinates,
     googlePlaceId: place.googlePlaceId,
     wikiTitle: place.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[place.id],
+    categoryHint: place.category,
   });
 
   const directionsHref =
@@ -279,6 +280,7 @@ export function LocationDetailView({
             photos={details?.photos ?? []}
             isLoading={isLoadingMedia}
             coordinates={place.coordinates}
+            categoryHint={place.category}
           />
         </div>
 

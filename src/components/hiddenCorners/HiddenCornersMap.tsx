@@ -256,6 +256,7 @@ export function HiddenCornersMap({
                       address={activePlace.address}
                       coordinates={activePlace.coordinates}
                       googlePlaceId={activePlace.googlePlaceId}
+                      categoryHint={activePlace.placeKind}
                       uploadedPhotos={activePlace.photos}
                       lazy={false}
                       alt={activePlace.name}

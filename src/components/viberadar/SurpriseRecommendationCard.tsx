@@ -54,6 +54,7 @@ export function SurpriseRecommendationCard({
             googlePlaceId={place.googlePlaceId}
             wikiPageId={place.wikiPageId}
             wikiTitle={place.wikiTitle}
+            categoryHint={place.category}
             lazy={false}
             alt={place.name}
             variant="preview"

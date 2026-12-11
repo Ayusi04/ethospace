@@ -94,6 +94,7 @@ export function HiddenCornerDetailView({
     address: place.address,
     coordinates: place.coordinates,
     googlePlaceId: place.googlePlaceId,
+    categoryHint: place.placeKind,
     uploadedPhotos: place.photos,
   });
 
@@ -256,6 +257,7 @@ export function HiddenCornerDetailView({
             photos={details?.photos ?? []}
             isLoading={isLoadingMedia}
             coordinates={place.coordinates}
+            categoryHint={place.placeKind}
             compact
           />
         </div>

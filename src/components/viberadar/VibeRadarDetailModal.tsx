@@ -55,6 +55,7 @@ export function VibeRadarDetailModal({
           googlePlaceId: place.googlePlaceId,
           wikiPageId: place.wikiPageId,
           wikiTitle: place.wikiTitle,
+          categoryHint: place.category,
         }
       : null
   );
@@ -136,6 +137,7 @@ export function VibeRadarDetailModal({
                 photos={details?.photos ?? []}
                 isLoading={isLoading}
                 coordinates={place.coordinates}
+                categoryHint={place.category}
                 compact
               />
             </div>

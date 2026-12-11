@@ -128,6 +128,7 @@ export function VibeCollectionDrawer({
                           address={item.address}
                           coordinates={item.coordinates}
                           googlePlaceId={item.googlePlaceId}
+                          categoryHint={item.category}
                           showAttribution={false}
                           alt={item.name}
                           className="h-20 w-20 shrink-0"

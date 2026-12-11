@@ -159,6 +159,7 @@ export function SavedSection({
                               coordinates={place.coordinates}
                               googlePlaceId={place.googlePlaceId}
                               wikiTitle={place.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[place.id]}
+                              categoryHint={place.category}
                               alt={place.name}
                               variant="preview"
                               className="h-36 w-full"
@@ -252,6 +253,7 @@ export function SavedSection({
                             address={item.address}
                             coordinates={item.coordinates}
                             googlePlaceId={item.googlePlaceId}
+                            categoryHint={item.category}
                             alt={item.name}
                             variant="preview"
                             className="h-36 w-full"

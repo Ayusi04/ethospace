@@ -104,6 +104,7 @@ export function HiddenCornerCard({
               address={place.address}
               coordinates={place.coordinates}
               googlePlaceId={place.googlePlaceId}
+              categoryHint={place.placeKind}
               uploadedPhotos={place.photos}
               alt={`${place.name} in ${place.neighbourhood}, ${place.city}`}
               variant="preview"

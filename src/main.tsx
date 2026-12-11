@@ -27,6 +27,12 @@ if (typeof window !== 'undefined') {
           text.includes('QuotaExceededError')
         ) {
           window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+        } else if (
+          text.includes('RefererNotAllowedMapError') ||
+          text.includes('InvalidKeyMapError') ||
+          text.includes('ApiNotActivatedMapError')
+        ) {
+          window.dispatchEvent(new CustomEvent('gmp-places-unavailable'));
         }
       } catch {
         // ignore inspection failures

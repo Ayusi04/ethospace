@@ -71,6 +71,7 @@ export function VibeRadarCard({
               googlePlaceId={place.googlePlaceId}
               wikiPageId={place.wikiPageId}
               wikiTitle={place.wikiTitle}
+              categoryHint={place.category}
               alt={place.name}
               variant="preview"
               className="h-44 w-full"

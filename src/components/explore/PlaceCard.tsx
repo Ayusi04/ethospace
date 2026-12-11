@@ -67,6 +67,7 @@ export function PlaceCard({
             coordinates={place.coordinates}
             googlePlaceId={place.googlePlaceId}
             wikiTitle={place.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[place.id]}
+            categoryHint={place.category}
             alt={`${place.name} in ${place.city}`}
             variant="preview"
             className="h-44 w-full"

@@ -290,6 +290,7 @@ export function AutoDiscoveryGallery({
                 coordinates={item.rawCoords}
                 googlePlaceId={item.googlePlaceId}
                 wikiTitle={item.wikiTitle}
+                categoryHint={item.category}
                 uploadedPhotos={item.uploadedPhotos}
                 showAttribution={false}
                 alt={item.title}

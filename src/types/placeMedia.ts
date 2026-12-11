@@ -9,10 +9,13 @@ export interface PlacePhotoAsset {
   /** Dynamic photo URI generated via Google Places Photo.getURI() or verified Wikimedia/user upload — never cached in localStorage */
   uri: string;
   thumbUri?: string;
-  source: 'google-places' | 'wikimedia' | 'user-upload';
+  source: 'google-places' | 'wikimedia' | 'category-fallback' | 'user-upload';
   attributions: PlacePhotoAttribution[];
   licenseNote?: string;
   googleMapsUri?: string | null;
+  /** True when the photo is a category-level fallback rather than a venue-specific photograph */
+  isFallback?: boolean;
+  fallbackLabel?: string;
 }
 
 export interface GooglePlaceReview {
@@ -34,7 +37,12 @@ export interface PlaceMediaSummary {
   googleMapsUri?: string | null;
   weekdayDescriptions?: string[];
   isOpenNow?: boolean | null;
-  resolvedFrom: 'google-places' | 'wikimedia' | 'user-upload' | 'none';
+  resolvedFrom:
+    | 'google-places'
+    | 'wikimedia'
+    | 'category-fallback'
+    | 'user-upload'
+    | 'none';
 }
 
 export interface PlaceFullDetails extends PlaceMediaSummary {
@@ -52,6 +60,7 @@ export interface PlaceLookupTarget {
   googlePlaceId?: string;
   wikiPageId?: number;
   wikiTitle?: string;
+  categoryHint?: string;
   /** Only genuine user-uploaded data URLs or live session photos — never static placeholder assets */
   uploadedPhotos?: string[];
 }
