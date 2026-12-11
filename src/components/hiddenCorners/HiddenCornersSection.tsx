@@ -13,11 +13,13 @@ import { MyHiddenPlacesView } from './MyHiddenPlacesView';
 import { PolaroidGalleryRail } from './PolaroidGalleryRail';
 
 interface HiddenCornersSectionProps {
+  cornersState: ReturnType<typeof useHiddenCorners>;
   initialCornerId?: string | null;
   onConsumeInitialCorner?: () => void;
 }
 
 export function HiddenCornersSection({
+  cornersState,
   initialCornerId,
   onConsumeInitialCorner,
 }: HiddenCornersSectionProps) {
@@ -52,7 +54,7 @@ export function HiddenCornersSection({
     submitCommunityCorner,
     submitCafeExperience,
     clearHiddenCornerFilters,
-  } = useHiddenCorners();
+  } = cornersState;
 
   useEffect(() => {
     if (initialCornerId) {

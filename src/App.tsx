@@ -1,21 +1,17 @@
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { useState } from 'react';
-import { EmotionalIntelligencePanel } from './components/charts/EmotionalIntelligencePanel';
 import { LocationDetailView } from './components/detail/LocationDetailView';
 import { AutoDiscoveryGallery } from './components/explore/AutoDiscoveryGallery';
-import { ExplorePlacesSection } from './components/explore/ExplorePlacesSection';
+import { ExplorePaginatedHub } from './components/explore/ExplorePaginatedHub';
 import { HiddenGemsShowcase } from './components/explore/HiddenGemsShowcase';
-import { MoodBubbleGarden } from './components/explore/MoodBubbleGarden';
-import { MoodConstellation } from './components/explore/MoodConstellation';
-import { NearbyDiscoverySection } from './components/explore/NearbyDiscoverySection';
-import { HiddenCornersSection } from './components/hiddenCorners/HiddenCornersSection';
+import { HomeChaptersBridge } from './components/explore/HomeChaptersBridge';
 import { ObservatoryHero } from './components/layout/ObservatoryHero';
 import { TopNav } from './components/layout/TopNav';
-import { ExperienceMapSection } from './components/map/ExperienceMapSection';
 import { MethodologyModal } from './components/modals/MethodologyModal';
 import { CustomCursor } from './components/motion/CustomCursor';
-import { ShareExperienceSection } from './components/share/ShareExperienceSection';
-import { VibeRadarSection } from './components/viberadar/VibeRadarSection';
+import { ProfileSection } from './components/profile/ProfileSection';
+import { SavedSection } from './components/saved/SavedSection';
+import { useHiddenCorners } from './hooks/useHiddenCorners';
 import { usePlaceExplorer } from './hooks/usePlaceExplorer';
 import { useVibeRadar } from './hooks/useVibeRadar';
 import { EmotionCategory } from './types/place';
@@ -23,20 +19,15 @@ import { EmotionCategory } from './types/place';
 export function App() {
   const {
     allPlaces,
-    filteredPlaces,
-    observatorySummary,
     globalSummary,
     activeSection,
-    searchQuery,
-    setSearchQuery,
-    selectedCategory,
-    setSelectedCategory,
+    explorePage,
+    setExplorePage,
+    openExplorePage,
+    profileSubTab,
+    setProfileSubTab,
     selectedEmotion,
     setSelectedEmotion,
-    sentimentFilter,
-    setSentimentFilter,
-    sortBy,
-    setSortBy,
     detailPlace,
     openPlaceDetail,
     closePlaceDetail,
@@ -48,58 +39,54 @@ export function App() {
     openShareForPlace,
     sharePresetPlaceId,
     submitExperience,
-    resetFilters,
+    contributions,
+    savedAtlasIds,
+    savedAtlasPlaces,
+    toggleSaveAtlasPlace,
     isMethodologyOpen,
     setIsMethodologyOpen,
   } = usePlaceExplorer();
 
   const vibeRadar = useVibeRadar();
+  const hiddenCorners = useHiddenCorners();
   const [pendingHiddenCornerId, setPendingHiddenCornerId] = useState<string | null>(
     null
   );
 
+  const totalSavedCount =
+    savedAtlasPlaces.length +
+    hiddenCorners.savedCorners.length +
+    vibeRadar.collection.length;
+
   const handleExploreEmotions = () => {
-    if (detailPlace) {
-      closePlaceDetail();
-    }
-    if (activeSection !== 'explore') {
-      navigateToSection('explore');
-    }
-    window.setTimeout(() => {
-      const target = document.getElementById('mood-garden');
-      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 100);
+    setMapViewMode('list');
+    openExplorePage(1);
   };
 
   const handleFindNearMe = () => {
-    if (detailPlace) {
-      closePlaceDetail();
-    }
-    if (activeSection !== 'explore') {
-      navigateToSection('explore');
-    }
-    window.setTimeout(() => {
-      const target = document.getElementById('nearby-discovery');
-      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 100);
+    openExplorePage(2);
     vibeRadar.discoverAroundMe();
   };
 
   const handleFilterFromHero = (emotion: EmotionCategory) => {
     setSelectedEmotion(emotion);
-    handleExploreEmotions();
+    openExplorePage(1);
   };
 
   const handleLocateOnMap = (placeId: string) => {
     setMapActivePlaceId(placeId);
     setMapViewMode('map');
-    navigateToSection('map');
+    openExplorePage(4);
   };
 
   const handleOpenHiddenCorner = (cornerId: string) => {
     setPendingHiddenCornerId(cornerId);
-    navigateToSection('hidden-corners');
+    openExplorePage(3);
   };
+
+  const communitySubmittedCorners = hiddenCorners.allCorners.filter(
+    (c) => c.listingSource === 'community-submitted'
+  );
 
   return (
     <MotionConfig reducedMotion="user">
@@ -108,8 +95,8 @@ export function App() {
         <TopNav
           activeSection={activeSection}
           hasActiveDetail={Boolean(detailPlace)}
+          savedCount={totalSavedCount}
           onNavigate={navigateToSection}
-          onOpenMethodology={() => setIsMethodologyOpen(true)}
           onOpenShare={() => openShareForPlace()}
         />
 
@@ -126,123 +113,87 @@ export function App() {
             ) : (
               <motion.div
                 key={activeSection}
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
               >
-                {activeSection === 'explore' && (
+                {activeSection === 'home' && (
                   <>
                     <ObservatoryHero
                       summary={globalSummary}
                       onExploreEmotions={handleExploreEmotions}
                       onFindNearMe={handleFindNearMe}
                       onFilterByEmotion={handleFilterFromHero}
-                      onOpenHiddenGems={() => navigateToSection('hidden-corners')}
+                      onOpenHiddenGems={() => openExplorePage(3)}
                     />
-                    <div
-                      id="mood-garden"
-                      className="mx-auto max-w-[1360px] px-4 pt-12 pb-6 sm:px-6 lg:px-8 scroll-mt-20"
-                    >
-                      <MoodBubbleGarden
-                        allPlaces={allPlaces}
-                        selectedEmotion={selectedEmotion}
-                        onSelectEmotion={setSelectedEmotion}
-                        onInspectPlace={openPlaceDetail}
-                      />
-                    </div>
+                    <HomeChaptersBridge onOpenExplorePage={openExplorePage} />
                     <HiddenGemsShowcase
                       onOpenHiddenCorner={handleOpenHiddenCorner}
                       onOpenPlaceDossier={openPlaceDetail}
-                      onExploreAllHiddenGems={() => navigateToSection('hidden-corners')}
-                    />
-                    <NearbyDiscoverySection
-                      radar={vibeRadar}
-                      selectedMood={selectedEmotion}
-                      onOpenFullVibeRadar={() => navigateToSection('viberadar')}
+                      onExploreAllHiddenGems={() => openExplorePage(3)}
                     />
                     <AutoDiscoveryGallery
                       onOpenHiddenCorner={handleOpenHiddenCorner}
                       onOpenPlaceDossier={openPlaceDetail}
                     />
-                    <ExplorePlacesSection
-                      allPlaces={allPlaces}
-                      places={filteredPlaces}
-                      totalCount={allPlaces.length}
-                      summary={observatorySummary}
-                      searchQuery={searchQuery}
-                      onSearchChange={setSearchQuery}
-                      selectedCategory={selectedCategory}
-                      onCategoryChange={setSelectedCategory}
-                      selectedEmotion={selectedEmotion}
-                      onEmotionChange={setSelectedEmotion}
-                      sentimentFilter={sentimentFilter}
-                      onSentimentFilterChange={setSentimentFilter}
-                      sortBy={sortBy}
-                      onSortChange={setSortBy}
-                      onResetFilters={resetFilters}
-                      onSelectPlace={openPlaceDetail}
-                      onShareForPlace={openShareForPlace}
-                      onLocateOnMap={handleLocateOnMap}
-                      onOpenHiddenCorners={() => navigateToSection('hidden-corners')}
-                      onOpenVibeRadar={() => navigateToSection('viberadar')}
-                    />
                   </>
                 )}
 
-                {activeSection === 'map' && (
-                  <ExperienceMapSection
-                    places={filteredPlaces}
-                    searchQuery={searchQuery}
-                    onSearchChange={setSearchQuery}
-                    selectedCategory={selectedCategory}
-                    onCategoryChange={setSelectedCategory}
+                {activeSection === 'explore' && (
+                  <ExplorePaginatedHub
+                    currentPage={explorePage}
+                    onChangePage={setExplorePage}
+                    allPlaces={allPlaces}
+                    summary={globalSummary}
                     selectedEmotion={selectedEmotion}
-                    onEmotionChange={setSelectedEmotion}
-                    activePlaceId={mapActivePlaceId}
-                    onSelectPlaceOnMap={setMapActivePlaceId}
+                    onSelectEmotion={setSelectedEmotion}
+                    savedAtlasIds={savedAtlasIds}
+                    onToggleSaveAtlasPlace={toggleSaveAtlasPlace}
+                    mapActivePlaceId={mapActivePlaceId}
                     mapViewMode={mapViewMode}
-                    onViewModeChange={setMapViewMode}
-                    onOpenDetail={openPlaceDetail}
-                    onShareForPlace={openShareForPlace}
-                  />
-                )}
-
-                {activeSection === 'visualize' && (
-                  <div className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6 lg:px-8 space-y-8">
-                    <MoodConstellation
-                      places={allPlaces}
-                      activeEmotion={selectedEmotion}
-                      onSelectEmotion={setSelectedEmotion}
-                      onSelectPlace={openPlaceDetail}
-                      onLocateOnMap={handleLocateOnMap}
-                    />
-                    <EmotionalIntelligencePanel
-                      places={filteredPlaces}
-                      summary={observatorySummary}
-                      activeEmotion={selectedEmotion}
-                      onSelectEmotion={setSelectedEmotion}
-                      onSelectPlace={openPlaceDetail}
-                      onLocateOnMap={handleLocateOnMap}
-                    />
-                  </div>
-                )}
-
-                {activeSection === 'viberadar' && <VibeRadarSection radar={vibeRadar} />}
-
-                {activeSection === 'hidden-corners' && (
-                  <HiddenCornersSection
-                    initialCornerId={pendingHiddenCornerId}
-                    onConsumeInitialCorner={() => setPendingHiddenCornerId(null)}
-                  />
-                )}
-
-                {activeSection === 'share' && (
-                  <ShareExperienceSection
-                    places={allPlaces}
-                    presetPlaceId={sharePresetPlaceId}
-                    onSubmitExperience={submitExperience}
+                    onMapViewModeChange={setMapViewMode}
+                    vibeRadar={vibeRadar}
+                    hiddenCorners={hiddenCorners}
+                    pendingCornerId={pendingHiddenCornerId}
+                    onConsumePendingCorner={() => setPendingHiddenCornerId(null)}
                     onInspectPlace={openPlaceDetail}
+                    onInspectCornerFromOtherPage={handleOpenHiddenCorner}
+                    onShareForPlace={openShareForPlace}
+                    onLocateOnMap={handleLocateOnMap}
+                    onOpenSaved={() => navigateToSection('saved')}
+                  />
+                )}
+
+                {activeSection === 'saved' && (
+                  <SavedSection
+                    savedAtlasPlaces={savedAtlasPlaces}
+                    savedCorners={hiddenCorners.savedCorners}
+                    savedRadarPlaces={vibeRadar.collection}
+                    onToggleSaveAtlasPlace={toggleSaveAtlasPlace}
+                    onToggleSaveCorner={hiddenCorners.toggleSaveCorner}
+                    onRemoveRadarItem={vibeRadar.removeCollectionItem}
+                    onInspectAtlasPlace={openPlaceDetail}
+                    onInspectCorner={handleOpenHiddenCorner}
+                    onOpenExplorePage={openExplorePage}
+                  />
+                )}
+
+                {activeSection === 'profile' && (
+                  <ProfileSection
+                    activeSubTab={profileSubTab}
+                    onChangeSubTab={setProfileSubTab}
+                    allPlaces={allPlaces}
+                    contributions={contributions}
+                    communityCorners={communitySubmittedCorners}
+                    totalSavedCount={totalSavedCount}
+                    sharePresetPlaceId={sharePresetPlaceId}
+                    onSubmitExperience={submitExperience}
+                    onSubmitHiddenCorner={hiddenCorners.submitCommunityCorner}
+                    onInspectPlace={openPlaceDetail}
+                    onInspectCorner={handleOpenHiddenCorner}
+                    onOpenSaved={() => navigateToSection('saved')}
+                    onOpenMethodology={() => setIsMethodologyOpen(true)}
                   />
                 )}
               </motion.div>
@@ -259,45 +210,41 @@ export function App() {
             <div className="flex flex-wrap items-center gap-5">
               <button
                 type="button"
-                onClick={() => navigateToSection('explore')}
+                onClick={() => navigateToSection('home')}
                 className="hover:text-[#F5EFE2] transition-colors"
               >
-                Explore
+                Home
               </button>
               <button
                 type="button"
-                onClick={() => navigateToSection('viberadar')}
+                onClick={() => openExplorePage(1)}
                 className="hover:text-[#F5EFE2] transition-colors"
               >
-                VibeRadar
+                Explore (01–05)
               </button>
               <button
                 type="button"
-                onClick={() => navigateToSection('hidden-corners')}
+                onClick={() => navigateToSection('saved')}
                 className="hover:text-[#F5EFE2] transition-colors"
               >
-                Hidden Corners
+                Saved
               </button>
               <button
                 type="button"
-                onClick={() => navigateToSection('map')}
+                onClick={() => {
+                  setProfileSubTab('overview');
+                  navigateToSection('profile');
+                }}
                 className="hover:text-[#F5EFE2] transition-colors"
               >
-                Experience Map
-              </button>
-              <button
-                type="button"
-                onClick={() => navigateToSection('visualize')}
-                className="hover:text-[#F5EFE2] transition-colors"
-              >
-                Visualizations
+                Profile
               </button>
               <button
                 type="button"
                 onClick={() => openShareForPlace()}
                 className="hover:text-[#D8FF4B] transition-colors"
               >
-                Share Experience
+                Share Feeling
               </button>
               <button
                 type="button"

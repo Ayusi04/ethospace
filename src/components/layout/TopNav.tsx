@@ -7,24 +7,23 @@ import { MagneticButton } from '../motion/MagneticButton';
 interface TopNavProps {
   activeSection: ActiveSection;
   hasActiveDetail: boolean;
+  savedCount: number;
   onNavigate: (section: ActiveSection) => void;
-  onOpenMethodology: () => void;
   onOpenShare: () => void;
 }
 
 const NAV_ITEMS: { id: ActiveSection; label: string }[] = [
-  { id: 'explore', label: 'World' },
-  { id: 'viberadar', label: 'Nearby' },
-  { id: 'hidden-corners', label: 'Hidden Gems' },
-  { id: 'map', label: 'Atlas Map' },
-  { id: 'visualize', label: 'Patterns' },
+  { id: 'home', label: 'Home' },
+  { id: 'explore', label: 'Explore' },
+  { id: 'saved', label: 'Saved' },
+  { id: 'profile', label: 'Profile' },
 ];
 
 export function TopNav({
   activeSection,
   hasActiveDetail,
+  savedCount,
   onNavigate,
-  onOpenMethodology,
   onOpenShare,
 }: TopNavProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -40,7 +39,7 @@ export function TopNav({
         {/* Zone 1: Single-Line Brand Wordmark */}
         <button
           type="button"
-          onClick={() => handleNav('explore')}
+          onClick={() => handleNav('home')}
           data-cursor="Home"
           className="font-display flex items-center gap-2.5 text-lg font-semibold tracking-tight text-[#F5EFE2] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B] rounded-sm"
         >
@@ -61,10 +60,10 @@ export function TopNav({
           <span>ETHOSPACE</span>
         </button>
 
-        {/* Zone 2: Clean single-line navigation links */}
+        {/* Zone 2: Simple 4-Destination Navigation (Home | Explore | Saved | Profile) */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-5 lg:gap-7"
+          className="hidden md:flex items-center gap-7 lg:gap-9"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id && !hasActiveDetail;
@@ -77,7 +76,12 @@ export function TopNav({
                   isActive ? 'text-[#D8FF4B]' : 'text-[#C6B7E2] hover:text-[#F5EFE2]'
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                {item.id === 'saved' && savedCount > 0 && (
+                  <span className="ml-1.5 font-mono-tabular text-[11px] opacity-80">
+                    ({savedCount})
+                  </span>
+                )}
                 {isActive && (
                   <motion.span
                     layoutId="nav-active-ink"
@@ -88,14 +92,6 @@ export function TopNav({
               </button>
             );
           })}
-
-          <button
-            type="button"
-            onClick={onOpenMethodology}
-            className="py-1 text-sm font-medium text-[#C6B7E2] hover:text-[#F5EFE2] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
-          >
-            About
-          </button>
         </nav>
 
         {/* Zone 3: 1 Magnetic Primary CTA + Compact mobile menu toggle */}
@@ -106,11 +102,7 @@ export function TopNav({
               onOpenShare();
             }}
             cursorLabel="Share"
-            className={`rounded-md px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B] ${
-              activeSection === 'share'
-                ? 'bg-[#F5EFE2] text-[#0E231B]'
-                : 'bg-[#D8FF4B] text-[#0E231B] hover:bg-[#e4ff7a]'
-            }`}
+            className="rounded-md bg-[#D8FF4B] px-4 py-2 text-xs font-semibold text-[#0E231B] hover:bg-[#e4ff7a] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
           >
             Share Feeling
           </MagneticButton>
@@ -136,25 +128,20 @@ export function TopNav({
                 key={item.id}
                 type="button"
                 onClick={() => handleNav(item.id)}
-                className={`rounded-md px-3 py-2.5 text-left text-sm font-medium ${
+                className={`flex items-center justify-between rounded-md px-3 py-2.5 text-left text-sm font-medium ${
                   activeSection === item.id
                     ? 'bg-[#143025] text-[#D8FF4B]'
                     : 'text-[#F5EFE2]'
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                {item.id === 'saved' && savedCount > 0 && (
+                  <span className="font-mono-tabular text-xs text-[#C6B7E2]">
+                    {savedCount}
+                  </span>
+                )}
               </button>
             ))}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenMethodology();
-              }}
-              className="rounded-md px-3 py-2.5 text-left text-sm font-medium text-[#C6B7E2]"
-            >
-              About &amp; Data Notice
-            </button>
           </div>
         </div>
       )}

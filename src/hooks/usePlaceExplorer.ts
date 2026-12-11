@@ -12,13 +12,39 @@ import {
   ActiveSection,
   EmotionCategory,
   ExperienceSubmissionInput,
+  ExplorePageNumber,
   PlaceCategory,
   PlaceRecord,
+  ProfileSubTab,
   SortOption,
 } from '../types/place';
 
+const SAVED_ATLAS_STORAGE_KEY = 'ethospace_saved_atlas_places_v1';
+
+function loadSavedAtlasIds(): string[] {
+  try {
+    const raw = window.localStorage.getItem(SAVED_ATLAS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function persistSavedAtlasIds(ids: string[]): void {
+  try {
+    window.localStorage.setItem(SAVED_ATLAS_STORAGE_KEY, JSON.stringify(ids));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function usePlaceExplorer() {
-  const [activeSection, setActiveSection] = useState<ActiveSection>('explore');
+  const [activeSection, setActiveSection] = useState<ActiveSection>('home');
+  const [explorePage, setExplorePage] = useState<ExplorePageNumber>(1);
+  const [profileSubTab, setProfileSubTab] = useState<ProfileSubTab>('overview');
+
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<PlaceCategory | 'All'>('All');
   const [selectedEmotion, setSelectedEmotion] = useState<EmotionCategory | 'All'>('All');
@@ -36,6 +62,10 @@ export function usePlaceExplorer() {
 
   const [contributions, setContributions] = useState<StoredContribution[]>(() =>
     loadStoredContributions()
+  );
+
+  const [savedAtlasIds, setSavedAtlasIds] = useState<string[]>(() =>
+    loadSavedAtlasIds()
   );
 
   const allPlaces = useMemo(
@@ -70,6 +100,20 @@ export function usePlaceExplorer() {
     return allPlaces.find((p) => p.id === selectedDetailPlaceId) ?? null;
   }, [allPlaces, selectedDetailPlaceId]);
 
+  const savedAtlasPlaces = useMemo(
+    () => allPlaces.filter((p) => savedAtlasIds.includes(p.id)),
+    [allPlaces, savedAtlasIds]
+  );
+
+  const toggleSaveAtlasPlace = useCallback((placeId: string) => {
+    setSavedAtlasIds((prev) => {
+      const exists = prev.includes(placeId);
+      const next = exists ? prev.filter((id) => id !== placeId) : [placeId, ...prev];
+      persistSavedAtlasIds(next);
+      return next;
+    });
+  }, []);
+
   const openPlaceDetail = useCallback((placeId: string) => {
     setSelectedDetailPlaceId(placeId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -85,12 +129,20 @@ export function usePlaceExplorer() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const openExplorePage = useCallback((page: ExplorePageNumber) => {
+    setSelectedDetailPlaceId(null);
+    setExplorePage(page);
+    setActiveSection('explore');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const openShareForPlace = useCallback((placeId?: string) => {
     if (placeId) {
       setSharePresetPlaceId(placeId);
     }
     setSelectedDetailPlaceId(null);
-    setActiveSection('share');
+    setProfileSubTab('share');
+    setActiveSection('profile');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -115,6 +167,11 @@ export function usePlaceExplorer() {
     observatorySummary,
     globalSummary,
     activeSection,
+    explorePage,
+    setExplorePage,
+    openExplorePage,
+    profileSubTab,
+    setProfileSubTab,
     searchQuery,
     setSearchQuery,
     selectedCategory,
@@ -136,6 +193,10 @@ export function usePlaceExplorer() {
     openShareForPlace,
     sharePresetPlaceId,
     submitExperience,
+    contributions,
+    savedAtlasIds,
+    savedAtlasPlaces,
+    toggleSaveAtlasPlace,
     resetFilters,
     isMethodologyOpen,
     setIsMethodologyOpen,

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Accessibility, ArrowUpRight, Building2, Feather, MessageSquareText } from 'lucide-react';
+import { Accessibility, ArrowUpRight, Bookmark, Building2, Feather, MessageSquareText } from 'lucide-react';
 import { useState } from 'react';
 import { getPlaceEmotionMeta, getSentimentProfile } from '../../services/placeAnalyticsService';
 import { PlaceRecord } from '../../types/place';
@@ -8,6 +8,8 @@ import { formatCount, formatRating } from '../../utils/formatters';
 interface PlaceCardProps {
   place: PlaceRecord;
   index: number;
+  isSaved?: boolean;
+  onToggleSave?: (placeId: string) => void;
   onViewExperience: (placeId: string) => void;
   onShareForPlace: (placeId: string) => void;
 }
@@ -15,6 +17,8 @@ interface PlaceCardProps {
 export function PlaceCard({
   place,
   index,
+  isSaved = false,
+  onToggleSave,
   onViewExperience,
   onShareForPlace,
 }: PlaceCardProps) {
@@ -208,14 +212,31 @@ export function PlaceCard({
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onViewExperience(place.id)}
-          className="inline-flex items-center gap-1.5 rounded-md border border-[#D8FF4B]/45 bg-[#D8FF4B]/12 px-3 py-1.5 text-xs font-medium text-[#D8FF4B] hover:bg-[#D8FF4B] hover:text-[#0E231B] transition-colors whitespace-nowrap shrink-0"
-        >
-          <span>View Experience</span>
-          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          {onToggleSave && (
+            <button
+              type="button"
+              onClick={() => onToggleSave(place.id)}
+              aria-label={isSaved ? `Remove ${place.name} from Saved` : `Save ${place.name}`}
+              aria-pressed={isSaved}
+              className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
+                isSaved
+                  ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
+                  : 'border-[#F5EFE2]/18 bg-[#0E231B] text-[#F5EFE2] hover:border-[#D8FF4B]'
+              }`}
+            >
+              <Bookmark className="h-3.5 w-3.5" fill={isSaved ? 'currentColor' : 'none'} />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onViewExperience(place.id)}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#D8FF4B]/45 bg-[#D8FF4B]/12 px-3 py-1.5 text-xs font-medium text-[#D8FF4B] hover:bg-[#D8FF4B] hover:text-[#0E231B] transition-colors whitespace-nowrap shrink-0"
+          >
+            <span>View Experience</span>
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </motion.article>
   );

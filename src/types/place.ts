@@ -18,7 +18,11 @@ export type SentimentTier = 'positive' | 'neutral' | 'negative';
 
 export type SortOption = 'pei-desc' | 'pei-asc' | 'experiences-desc' | 'name-asc';
 
-export type ActiveSection = 'explore' | 'viberadar' | 'hidden-corners' | 'map' | 'visualize' | 'share';
+export type ActiveSection = 'home' | 'explore' | 'saved' | 'profile';
+
+export type ExplorePageNumber = 1 | 2 | 3 | 4 | 5;
+
+export type ProfileSubTab = 'overview' | 'share' | 'suggest';
 
 export interface EmotionCategoryMeta {
   id: EmotionCategory;
