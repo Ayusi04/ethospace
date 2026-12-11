@@ -204,7 +204,7 @@ export function HiddenGemsShowcase({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 flex flex-col justify-between bg-[#F5EFE2] p-4 sm:p-5 text-[#0E231B]"
+            className="lg:col-span-5 flex flex-col justify-between rounded-xl bg-[#F5EFE2] p-4 sm:p-5 text-[#0E231B]"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between text-[11px] font-mono-tabular uppercase tracking-wider text-[#0E231B]/75">
@@ -212,28 +212,35 @@ export function HiddenGemsShowcase({
                 <span>{leadGarden.coordinates}</span>
               </div>
 
-              <button
-                type="button"
+              <div
+                role="button"
+                tabIndex={0}
                 onClick={() => handleOpen(leadGarden)}
-                className="group relative block w-full overflow-hidden bg-[#143025] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E231B]"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleOpen(leadGarden);
+                  }
+                }}
+                className="group relative block w-full cursor-pointer overflow-hidden rounded-xl bg-[#0A1A14] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E231B]"
               >
-                <div className="aspect-[3/4] w-full overflow-hidden">
-                  <PlacePhoto
-                    placeKey={leadGarden.targetId}
-                    name={leadGarden.lookupName}
-                    city={leadGarden.city}
-                    address={leadGarden.address}
-                    coordinates={leadGarden.rawCoords}
-                    googlePlaceId={leadGarden.googlePlaceId}
-                    alt={leadGarden.alt}
-                    className="h-full w-full"
-                    imgClassName="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                  />
-                </div>
-                <span className="pointer-events-none absolute left-3 top-3 z-20 bg-[#0E231B]/88 px-2.5 py-1 text-[10px] font-mono-tabular uppercase tracking-wider text-[#D8FF4B]">
-                  {leadGarden.floatingTag}
-                </span>
-              </button>
+                <PlacePhoto
+                  placeKey={leadGarden.targetId}
+                  name={leadGarden.lookupName}
+                  city={leadGarden.city}
+                  address={leadGarden.address}
+                  coordinates={leadGarden.rawCoords}
+                  googlePlaceId={leadGarden.googlePlaceId}
+                  alt={leadGarden.alt}
+                  variant="preview"
+                  className="aspect-[4/4] sm:aspect-[4/4.3] w-full"
+                  imgClassName="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                >
+                  <span className="pointer-events-none absolute bottom-3 left-3 z-20 rounded-md bg-[#0E231B]/88 px-2.5 py-1 text-[10px] font-mono-tabular uppercase tracking-wider text-[#D8FF4B]">
+                    {leadGarden.floatingTag}
+                  </span>
+                </PlacePhoto>
+              </div>
             </div>
 
             <div className="mt-5 flex items-end justify-between gap-4 border-t border-[#0E231B]/15 pt-4">
@@ -268,14 +275,21 @@ export function HiddenGemsShowcase({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.6, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="sm:col-span-2 group relative overflow-hidden border border-[#F5EFE2]/14 bg-[#143025]"
+              className="sm:col-span-2 group relative overflow-hidden rounded-xl border border-[#F5EFE2]/14 bg-[#143025]"
             >
-              <button
-                type="button"
+              <div
+                role="button"
+                tabIndex={0}
                 onClick={() => handleOpen(hiddenCafe)}
-                className="grid w-full grid-cols-1 text-left md:grid-cols-12 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleOpen(hiddenCafe);
+                  }
+                }}
+                className="grid w-full cursor-pointer grid-cols-1 text-left md:grid-cols-12 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
               >
-                <div className="relative md:col-span-7 aspect-[16/10] md:aspect-auto md:min-h-[250px] overflow-hidden bg-[#0E231B]">
+                <div className="relative md:col-span-7 bg-[#0A1A14]">
                   <PlacePhoto
                     placeKey={hiddenCafe.targetId}
                     name={hiddenCafe.lookupName}
@@ -284,13 +298,15 @@ export function HiddenGemsShowcase({
                     coordinates={hiddenCafe.rawCoords}
                     googlePlaceId={hiddenCafe.googlePlaceId}
                     alt={hiddenCafe.alt}
-                    className="h-full w-full"
+                    variant="preview"
+                    className="aspect-[16/10] w-full"
                     imgClassName="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0E231B]/35 via-transparent to-transparent" />
-                  <span className="pointer-events-none absolute left-3 bottom-3 z-20 bg-[#0E231B]/88 px-2.5 py-1 text-[10px] font-mono-tabular uppercase tracking-wider text-[#F5EFE2]">
-                    {hiddenCafe.floatingTag}
-                  </span>
+                  >
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0E231B]/35 via-transparent to-transparent" />
+                    <span className="pointer-events-none absolute left-3 bottom-3 z-20 rounded-md bg-[#0E231B]/88 px-2.5 py-1 text-[10px] font-mono-tabular uppercase tracking-wider text-[#F5EFE2]">
+                      {hiddenCafe.floatingTag}
+                    </span>
+                  </PlacePhoto>
                 </div>
 
                 <div className="md:col-span-5 flex flex-col justify-between p-5 sm:p-6">
@@ -313,7 +329,7 @@ export function HiddenGemsShowcase({
                     <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                   </div>
                 </div>
-              </button>
+              </div>
             </motion.article>
 
             {/* Staggered Bookstore Card */}
@@ -322,14 +338,21 @@ export function HiddenGemsShowcase({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.6, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-              className="group relative border border-[#F5EFE2]/14 bg-[#143025] overflow-hidden"
+              className="group relative rounded-xl border border-[#F5EFE2]/14 bg-[#143025] overflow-hidden"
             >
-              <button
-                type="button"
+              <div
+                role="button"
+                tabIndex={0}
                 onClick={() => handleOpen(bookstore)}
-                className="flex h-full w-full flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleOpen(bookstore);
+                  }
+                }}
+                className="flex h-full w-full cursor-pointer flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
               >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0E231B]">
+                <div className="relative w-full bg-[#0A1A14]">
                   <PlacePhoto
                     placeKey={bookstore.targetId}
                     name={bookstore.lookupName}
@@ -338,12 +361,14 @@ export function HiddenGemsShowcase({
                     coordinates={bookstore.rawCoords}
                     googlePlaceId={bookstore.googlePlaceId}
                     alt={bookstore.alt}
-                    className="h-full w-full"
+                    variant="preview"
+                    className="aspect-[4/3] w-full"
                     imgClassName="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-                  />
-                  <span className="pointer-events-none absolute left-3 top-3 z-20 bg-[#0E231B]/88 px-2.5 py-1 text-[10px] font-mono-tabular uppercase tracking-wider text-[#C6B7E2]">
-                    {bookstore.floatingTag}
-                  </span>
+                  >
+                    <span className="pointer-events-none absolute left-3 bottom-3 z-20 rounded-md bg-[#0E231B]/88 px-2.5 py-1 text-[10px] font-mono-tabular uppercase tracking-wider text-[#C6B7E2]">
+                      {bookstore.floatingTag}
+                    </span>
+                  </PlacePhoto>
                 </div>
                 <div className="flex flex-1 flex-col justify-between p-5">
                   <div className="space-y-1.5">
@@ -366,7 +391,7 @@ export function HiddenGemsShowcase({
                     </span>
                   </div>
                 </div>
-              </button>
+              </div>
             </motion.article>
 
             {/* Staggered Offset Pair: Art Space + Unusual Place */}
@@ -376,14 +401,21 @@ export function HiddenGemsShowcase({
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                className="group relative border border-[#F5EFE2]/14 bg-[#143025] overflow-hidden"
+                className="group relative rounded-xl border border-[#F5EFE2]/14 bg-[#143025] overflow-hidden"
               >
-                <button
-                  type="button"
+                <div
+                  role="button"
+                  tabIndex={0}
                   onClick={() => handleOpen(artSpace)}
-                  className="flex w-full items-stretch text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleOpen(artSpace);
+                    }
+                  }}
+                  className="flex w-full cursor-pointer flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
                 >
-                  <div className="relative w-28 sm:w-32 shrink-0 overflow-hidden bg-[#0E231B]">
+                  <div className="w-full bg-[#0A1A14]">
                     <PlacePhoto
                       placeKey={artSpace.targetId}
                       name={artSpace.lookupName}
@@ -393,7 +425,8 @@ export function HiddenGemsShowcase({
                       wikiTitle={artSpace.wikiTitle}
                       showAttribution={false}
                       alt={artSpace.alt}
-                      className="h-full w-full"
+                      variant="preview"
+                      className="h-32 w-full"
                       imgClassName="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                     />
                   </div>
@@ -414,7 +447,7 @@ export function HiddenGemsShowcase({
                       <ArrowUpRight className="h-3.5 w-3.5 text-[#D8FF4B]" aria-hidden="true" />
                     </span>
                   </div>
-                </button>
+                </div>
               </motion.article>
 
               <motion.article
@@ -422,14 +455,21 @@ export function HiddenGemsShowcase({
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.6, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                className="group relative border border-[#F5EFE2]/14 bg-[#1B3D30] overflow-hidden"
+                className="group relative rounded-xl border border-[#F5EFE2]/14 bg-[#1B3D30] overflow-hidden"
               >
-                <button
-                  type="button"
+                <div
+                  role="button"
+                  tabIndex={0}
                   onClick={() => handleOpen(unusualPlace)}
-                  className="flex w-full items-stretch text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleOpen(unusualPlace);
+                    }
+                  }}
+                  className="flex w-full cursor-pointer flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
                 >
-                  <div className="relative w-28 sm:w-32 shrink-0 overflow-hidden bg-[#0E231B]">
+                  <div className="w-full bg-[#0A1A14]">
                     <PlacePhoto
                       placeKey={unusualPlace.targetId}
                       name={unusualPlace.lookupName}
@@ -439,7 +479,8 @@ export function HiddenGemsShowcase({
                       googlePlaceId={unusualPlace.googlePlaceId}
                       showAttribution={false}
                       alt={unusualPlace.alt}
-                      className="h-full w-full"
+                      variant="preview"
+                      className="h-32 w-full"
                       imgClassName="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                     />
                   </div>
@@ -460,7 +501,7 @@ export function HiddenGemsShowcase({
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                   </div>
-                </button>
+                </div>
               </motion.article>
             </div>
           </div>

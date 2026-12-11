@@ -80,7 +80,7 @@ export function HiddenCornerCard({
               rotateY,
             }
       }
-      className="group flex flex-col justify-between border border-[#F5EFE2]/14 bg-[#143025] overflow-hidden transition-colors hover:border-[#D8FF4B]/50"
+      className="group flex flex-col justify-between rounded-xl border border-[#F5EFE2]/14 bg-[#143025] overflow-hidden transition-colors hover:border-[#D8FF4B]/50"
     >
       <div>
         {/* Real-World Place Photo with Reveal Scale */}
@@ -106,6 +106,7 @@ export function HiddenCornerCard({
               googlePlaceId={place.googlePlaceId}
               uploadedPhotos={place.photos}
               alt={`${place.name} in ${place.neighbourhood}, ${place.city}`}
+              variant="preview"
               className="h-48 w-full"
               imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
             >

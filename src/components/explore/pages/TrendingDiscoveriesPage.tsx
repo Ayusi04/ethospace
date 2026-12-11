@@ -110,7 +110,7 @@ export function TrendingDiscoveriesPage({
     return (
       <article
         key={place.id}
-        className="group flex flex-col justify-between overflow-hidden border border-[#F5EFE2]/12 bg-[#143025] hover:border-[#D8FF4B]/50 transition-colors"
+        className="group flex flex-col justify-between overflow-hidden rounded-xl border border-[#F5EFE2]/12 bg-[#143025] hover:border-[#D8FF4B]/50 transition-colors"
       >
         <div>
           <div className="relative">
@@ -123,6 +123,7 @@ export function TrendingDiscoveriesPage({
               googlePlaceId={place.googlePlaceId}
               wikiTitle={place.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[place.id]}
               alt={`${place.name} in ${place.city}`}
+              variant="preview"
               className="h-40 w-full"
               imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             >
@@ -323,7 +324,7 @@ export function TrendingDiscoveriesPage({
                 return (
                   <article
                     key={corner.id}
-                    className="group flex flex-col justify-between border border-[#F5EFE2]/12 bg-[#143025] overflow-hidden hover:border-[#D8FF4B]/50 transition-colors"
+                    className="group flex flex-col justify-between rounded-xl border border-[#F5EFE2]/12 bg-[#143025] overflow-hidden hover:border-[#D8FF4B]/50 transition-colors"
                   >
                     <div>
                       <div className="relative">
@@ -336,6 +337,7 @@ export function TrendingDiscoveriesPage({
                           googlePlaceId={corner.googlePlaceId}
                           uploadedPhotos={corner.photos}
                           alt={`${corner.name} in ${corner.city}`}
+                          variant="preview"
                           className="h-40 w-full"
                           imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         >

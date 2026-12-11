@@ -44,7 +44,7 @@ export function PlaceCard({
         ease: [0.16, 1, 0.3, 1],
       }}
       whileHover={{ y: -3 }}
-      className="group flex flex-col justify-between overflow-hidden border border-[#F5EFE2]/12 bg-[#143025] transition-colors hover:border-[#D8FF4B]/45"
+      className="group flex flex-col justify-between overflow-hidden rounded-xl border border-[#F5EFE2]/12 bg-[#143025] transition-colors hover:border-[#D8FF4B]/45"
     >
       <div>
         <div
@@ -68,6 +68,7 @@ export function PlaceCard({
             googlePlaceId={place.googlePlaceId}
             wikiTitle={place.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[place.id]}
             alt={`${place.name} in ${place.city}`}
+            variant="preview"
             className="h-44 w-full"
             imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           >

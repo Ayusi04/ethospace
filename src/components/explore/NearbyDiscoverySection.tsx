@@ -297,38 +297,53 @@ export function NearbyDiscoverySection({
                   {filteredPlaces.slice(0, 3).map((place) => {
                     const catMeta = RADAR_CATEGORY_META[place.category];
                     return (
-                      <button
+                      <article
                         key={place.id}
-                        type="button"
-                        onClick={() => setDetailPlaceId(place.id)}
-                        className="group flex items-start gap-3.5 border border-[#F5EFE2]/12 bg-[#143025] p-4 text-left hover:border-[#D8FF4B]/60 transition-colors"
+                        className="group flex flex-col justify-between overflow-hidden rounded-xl border border-[#F5EFE2]/12 bg-[#143025] hover:border-[#D8FF4B]/60 transition-colors"
                       >
-                        <PlacePhoto
-                          placeKey={place.id}
-                          name={place.name}
-                          city={place.city}
-                          address={place.address}
-                          coordinates={place.coordinates}
-                          googlePlaceId={place.googlePlaceId}
-                          wikiPageId={place.wikiPageId}
-                          wikiTitle={place.wikiTitle}
-                          showAttribution={false}
-                          alt={place.name}
-                          className="h-16 w-16 shrink-0"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2 text-[10px] font-mono-tabular uppercase tracking-wider text-[#D8FF4B]">
-                            <span>{catMeta.label}</span>
-                            <span>{formatDistance(place.distanceKm)}</span>
+                        <div
+                          onClick={() => setDetailPlaceId(place.id)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              setDetailPlaceId(place.id);
+                            }
+                          }}
+                          className="cursor-pointer text-left"
+                        >
+                          <PlacePhoto
+                            placeKey={place.id}
+                            name={place.name}
+                            city={place.city}
+                            address={place.address}
+                            coordinates={place.coordinates}
+                            googlePlaceId={place.googlePlaceId}
+                            wikiPageId={place.wikiPageId}
+                            wikiTitle={place.wikiTitle}
+                            alt={place.name}
+                            variant="preview"
+                            className="h-36 w-full"
+                            imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          >
+                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/88 via-transparent to-transparent" />
+                            <div className="pointer-events-none absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[10px] font-mono-tabular uppercase tracking-wider text-[#D8FF4B]">
+                              <span className="text-[#F5EFE2]">{catMeta.label}</span>
+                              <span>{formatDistance(place.distanceKm)}</span>
+                            </div>
+                          </PlacePhoto>
+
+                          <div className="p-4">
+                            <h3 className="truncate font-display text-base font-medium text-[#F5EFE2] group-hover:text-[#D8FF4B] transition-colors">
+                              {place.name}
+                            </h3>
+                            <p className="mt-1 text-[11px] text-[#C6B7E2] line-clamp-2">
+                              {place.matchReasons[0] ?? place.address}
+                            </p>
                           </div>
-                          <h3 className="mt-0.5 truncate font-display text-base font-medium text-[#F5EFE2] group-hover:text-[#D8FF4B] transition-colors">
-                            {place.name}
-                          </h3>
-                          <p className="mt-1 text-[11px] text-[#C6B7E2] line-clamp-2">
-                            {place.matchReasons[0] ?? place.address}
-                          </p>
                         </div>
-                      </button>
+                      </article>
                     );
                   })}
                 </div>

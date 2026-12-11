@@ -246,7 +246,7 @@ export function HiddenCornersMap({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.2 }}
-                  className="border border-[#F5EFE2]/15 bg-[#143025] overflow-hidden"
+                  className="rounded-xl border border-[#F5EFE2]/15 bg-[#143025] overflow-hidden"
                 >
                   <div className="relative">
                     <PlacePhoto
@@ -259,6 +259,7 @@ export function HiddenCornersMap({
                       uploadedPhotos={activePlace.photos}
                       lazy={false}
                       alt={activePlace.name}
+                      variant="preview"
                       className="h-48 w-full"
                     >
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/88 via-transparent to-transparent" />

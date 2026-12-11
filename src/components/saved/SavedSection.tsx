@@ -147,7 +147,7 @@ export function SavedSection({
                     return (
                       <article
                         key={place.id}
-                        className="group flex flex-col justify-between overflow-hidden border border-[#F5EFE2]/12 bg-[#143025]"
+                        className="group flex flex-col justify-between overflow-hidden rounded-xl border border-[#F5EFE2]/12 bg-[#143025]"
                       >
                         <div>
                           <div className="relative">
@@ -160,6 +160,7 @@ export function SavedSection({
                               googlePlaceId={place.googlePlaceId}
                               wikiTitle={place.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[place.id]}
                               alt={place.name}
+                              variant="preview"
                               className="h-36 w-full"
                               imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                             >
@@ -240,7 +241,7 @@ export function SavedSection({
                   {savedRadarPlaces.map((item) => (
                     <article
                       key={item.id}
-                      className="group flex flex-col justify-between overflow-hidden border border-[#F5EFE2]/12 bg-[#143025]"
+                      className="group flex flex-col justify-between overflow-hidden rounded-xl border border-[#F5EFE2]/12 bg-[#143025]"
                     >
                       <div>
                         <div className="relative">
@@ -252,6 +253,7 @@ export function SavedSection({
                             coordinates={item.coordinates}
                             googlePlaceId={item.googlePlaceId}
                             alt={item.name}
+                            variant="preview"
                             className="h-36 w-full"
                             imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           >

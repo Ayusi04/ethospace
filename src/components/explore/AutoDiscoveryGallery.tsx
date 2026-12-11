@@ -268,13 +268,20 @@ export function AutoDiscoveryGallery({
         className="no-scrollbar flex gap-5 overflow-x-auto px-4 pb-2 sm:px-6 lg:px-8 touch-pan-x scroll-smooth focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
       >
         {loopItems.map((item, idx) => (
-          <button
+          <div
             key={`${item.key}-${idx}`}
-            type="button"
+            role="button"
+            tabIndex={0}
             onClick={() => handleOpenItem(item)}
-            className="group relative flex w-[78vw] max-w-[340px] shrink-0 flex-col overflow-hidden border border-[#F5EFE2]/12 bg-[#143025] text-left transition-transform duration-300 hover:-translate-y-1 hover:border-[#D8FF4B]/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleOpenItem(item);
+              }
+            }}
+            className="group relative flex w-[78vw] max-w-[340px] shrink-0 cursor-pointer flex-col overflow-hidden rounded-xl border border-[#F5EFE2]/12 bg-[#143025] text-left transition-transform duration-300 hover:-translate-y-1 hover:border-[#D8FF4B]/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
           >
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0E231B]">
+            <div className="relative w-full bg-[#0A1A14]">
               <PlacePhoto
                 placeKey={item.targetId}
                 name={item.title}
@@ -286,30 +293,32 @@ export function AutoDiscoveryGallery({
                 uploadedPhotos={item.uploadedPhotos}
                 showAttribution={false}
                 alt={item.title}
-                className="h-full w-full"
+                variant="preview"
+                className="aspect-[4/3] w-full"
                 imgClassName="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/20 to-transparent" />
-              <div className="pointer-events-none absolute left-3.5 right-3.5 top-3 flex items-center justify-between text-[10px] font-mono-tabular uppercase tracking-wider">
-                <span className="bg-[#0E231B]/85 px-2 py-0.5 text-[#D8FF4B]">
-                  {item.moodLabel}
-                </span>
-                <span className="text-[#F5EFE2]/80">{item.category}</span>
-              </div>
-              <div className="pointer-events-none absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2">
-                <div>
-                  <h3 className="font-display text-lg font-medium leading-snug text-[#F5EFE2] group-hover:text-[#D8FF4B] transition-colors">
-                    {item.title}
-                  </h3>
-                  <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-[#C6B7E2]">
-                    <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{item.location}</span>
-                  </p>
+              >
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/20 to-transparent" />
+                <div className="pointer-events-none absolute left-3.5 right-3.5 top-3 flex items-center justify-between text-[10px] font-mono-tabular uppercase tracking-wider">
+                  <span className="rounded-sm bg-[#0E231B]/85 px-2 py-0.5 text-[#D8FF4B]">
+                    {item.moodLabel}
+                  </span>
+                  <span className="text-[#F5EFE2]/80">{item.category}</span>
                 </div>
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F5EFE2]/12 text-[#F5EFE2] group-hover:bg-[#D8FF4B] group-hover:text-[#0E231B] transition-colors">
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
-              </div>
+                <div className="pointer-events-none absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2">
+                  <div>
+                    <h3 className="font-display text-lg font-medium leading-snug text-[#F5EFE2] group-hover:text-[#D8FF4B] transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-[#C6B7E2]">
+                      <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{item.location}</span>
+                    </p>
+                  </div>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F5EFE2]/12 text-[#F5EFE2] group-hover:bg-[#D8FF4B] group-hover:text-[#0E231B] transition-colors">
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </div>
+              </PlacePhoto>
             </div>
 
             <div className="flex flex-1 flex-col justify-between p-4">
@@ -321,7 +330,7 @@ export function AutoDiscoveryGallery({
                 <span className="text-[#D8FF4B]">Inspect →</span>
               </div>
             </div>
-          </button>
+          </div>
         ))}
       </div>
     </section>

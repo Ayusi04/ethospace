@@ -135,7 +135,7 @@ function extractPhotoAssets(
 
     return {
       uri: photo.getURI({ maxWidth }),
-      thumbUri: photo.getURI({ maxWidth: 420 }),
+      thumbUri: photo.getURI({ maxWidth: 360 }),
       source: 'google-places',
       attributions,
       googleMapsUri: photo.googleMapsURI ?? place.googleMapsURI ?? null,
@@ -209,22 +209,72 @@ function getBuildSummaryFromPlace(
   };
 }
 
+const NON_PHOTO_FILE_REGEX =
+  /(logo|flag|icon|map|locator|diagram|coat_of_arms|seal|emblem|crest|signature|chart|commons-logo|wikidata|stub|ambox|pictogram|symbol|padlock|edit-clear)/i;
+
+function isLikelyPhotoFilename(filename: string): boolean {
+  const lower = filename.toLowerCase();
+  const hasPhotoExt =
+    lower.endsWith('.jpg') ||
+    lower.endsWith('.jpeg') ||
+    lower.endsWith('.png') ||
+    lower.endsWith('.webp');
+  if (!hasPhotoExt) return false;
+  return !NON_PHOTO_FILE_REGEX.test(lower);
+}
+
 /**
  * Verified Wikimedia/Wikipedia page image fallback (CORS-safe, zero GMP quota).
- * Only resolves when an explicit wikiPageId or verified wikiTitle matches coordinates closely.
+ * Resolves up to 3 real photographs when an explicit wikiPageId/wikiTitle
+ * or tightly coordinate- & name-matched Wikipedia entry exists.
  */
-async function fetchVerifiedWikipediaMedia(
-  target: PlaceLookupTarget
-): Promise<PlacePhotoAsset | null> {
-  if (!target.wikiPageId && !target.wikiTitle) return null;
+async function fetchVerifiedWikipediaPhotos(
+  target: PlaceLookupTarget,
+  maxPhotos = 3
+): Promise<PlacePhotoAsset[]> {
+  let wikiQueryParam: string | null = target.wikiPageId
+    ? `pageids=${target.wikiPageId}`
+    : target.wikiTitle
+      ? `titles=${encodeURIComponent(target.wikiTitle)}`
+      : null;
+
+  // Strict geosearch lookup ONLY when coordinates & meaningful name tokens match
+  if (!wikiQueryParam && target.coordinates) {
+    const nameTokens = normalizeNameTokens(target.name);
+    if (nameTokens.length > 0) {
+      try {
+        const geoUrl = `https://en.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${target.coordinates.lat.toFixed(
+          5
+        )}|${target.coordinates.lng.toFixed(
+          5
+        )}&gsradius=350&gslimit=5&format=json&origin=*`;
+        const geoRes = await fetch(geoUrl);
+        if (geoRes.ok) {
+          const geoJson = (await geoRes.json()) as {
+            query?: {
+              geosearch?: Array<{ pageid: number; title: string; dist: number }>;
+            };
+          };
+          const matched = (geoJson.query?.geosearch ?? []).find((item) => {
+            const lowerTitle = item.title.toLowerCase();
+            return nameTokens.some((tok) => lowerTitle.includes(tok));
+          });
+          if (matched) {
+            wikiQueryParam = `pageids=${matched.pageid}`;
+          }
+        }
+      } catch {
+        // ignore geosearch failure
+      }
+    }
+  }
+
+  if (!wikiQueryParam) return [];
 
   try {
-    const param = target.wikiPageId
-      ? `pageids=${target.wikiPageId}`
-      : `titles=${encodeURIComponent(target.wikiTitle!)}`;
-    const url = `https://en.wikipedia.org/w/api.php?action=query&${param}&prop=pageimages|coordinates&pithumbsize=960&pilicense=any&format=json&origin=*`;
+    const url = `https://en.wikipedia.org/w/api.php?action=query&${wikiQueryParam}&prop=pageimages|images|coordinates&pithumbsize=900&imlimit=15&pilicense=any&format=json&origin=*`;
     const res = await fetch(url);
-    if (!res.ok) return null;
+    if (!res.ok) return [];
 
     const json = (await res.json()) as {
       query?: {
@@ -234,41 +284,65 @@ async function fetchVerifiedWikipediaMedia(
             title?: string;
             thumbnail?: { source?: string };
             pageimage?: string;
+            images?: Array<{ title?: string }>;
             coordinates?: Array<{ lat: number; lon: number }>;
           }
         >;
       };
     };
 
-    const pages = Object.values(json.query?.pages ?? {});
-    const page = pages[0];
-    const thumbUrl = page?.thumbnail?.source;
-    if (!thumbUrl) return null;
+    const page = Object.values(json.query?.pages ?? {})[0];
+    if (!page) return [];
 
     if (target.coordinates && page.coordinates?.[0]) {
       const dist = haversineKm(target.coordinates, {
         lat: page.coordinates[0].lat,
         lng: page.coordinates[0].lon,
       });
-      if (dist > 6) return null;
+      if (dist > 6) return [];
     }
 
-    let artistName = 'Wikimedia Commons';
-    let licenseNote = 'Wikimedia Commons';
+    const articleUri = page.title
+      ? `https://en.wikipedia.org/wiki/${encodeURIComponent(
+          page.title.replace(/ /g, '_')
+        )}`
+      : null;
 
-    if (page.pageimage) {
+    const candidateFiles: string[] = [];
+    if (page.pageimage && isLikelyPhotoFilename(page.pageimage)) {
+      candidateFiles.push(`File:${page.pageimage}`);
+    }
+    for (const img of page.images ?? []) {
+      const fileTitle = img.title;
+      if (!fileTitle || !isLikelyPhotoFilename(fileTitle)) continue;
+      if (!candidateFiles.includes(fileTitle)) {
+        candidateFiles.push(fileTitle);
+      }
+      if (candidateFiles.length >= maxPhotos + 3) break;
+    }
+
+    const collected: PlacePhotoAsset[] = [];
+
+    if (candidateFiles.length > 0) {
       try {
-        const metaUrl = `https://commons.wikimedia.org/w/api.php?action=query&titles=File:${encodeURIComponent(
-          page.pageimage
-        )}&prop=imageinfo&iiprop=extmetadata&format=json&origin=*`;
-        const metaRes = await fetch(metaUrl);
-        if (metaRes.ok) {
-          const metaJson = (await metaRes.json()) as {
+        const titlesParam = candidateFiles
+          .slice(0, 6)
+          .map((t) => encodeURIComponent(t))
+          .join('|');
+        const infoUrl = `https://commons.wikimedia.org/w/api.php?action=query&titles=${titlesParam}&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=860&format=json&origin=*`;
+        const infoRes = await fetch(infoUrl);
+        if (infoRes.ok) {
+          const infoJson = (await infoRes.json()) as {
             query?: {
               pages?: Record<
                 string,
                 {
+                  title?: string;
                   imageinfo?: Array<{
+                    url?: string;
+                    thumburl?: string;
+                    width?: number;
+                    height?: number;
                     extmetadata?: {
                       Artist?: { value?: string };
                       LicenseShortName?: { value?: string };
@@ -278,39 +352,63 @@ async function fetchVerifiedWikipediaMedia(
               >;
             };
           };
-          const metaPage = Object.values(metaJson.query?.pages ?? {})[0];
-          const ext = metaPage?.imageinfo?.[0]?.extmetadata;
-          if (ext?.Artist?.value) {
-            artistName =
-              ext.Artist.value.replace(/<[^>]+>/g, '').trim() || artistName;
-          }
-          if (ext?.LicenseShortName?.value) {
-            licenseNote = ext.LicenseShortName.value;
+
+          const commonsPages = Object.values(infoJson.query?.pages ?? {});
+          for (const cp of commonsPages) {
+            const info = cp.imageinfo?.[0];
+            const primaryUri = info?.thumburl || info?.url;
+            if (!primaryUri) continue;
+            if (info?.width && info.width < 320) continue;
+            if (info?.height && info.height < 200) continue;
+
+            const artistRaw = info?.extmetadata?.Artist?.value;
+            const artistName =
+              artistRaw?.replace(/<[^>]+>/g, '').trim() || 'Wikimedia Commons';
+            const licenseNote =
+              info?.extmetadata?.LicenseShortName?.value || 'Wikimedia Commons';
+
+            const thumbUri = primaryUri.includes('/860px-')
+              ? primaryUri.replace('/860px-', '/360px-')
+              : primaryUri;
+
+            collected.push({
+              uri: primaryUri,
+              thumbUri,
+              source: 'wikimedia',
+              licenseNote,
+              attributions: [
+                {
+                  displayName: `${artistName} (${licenseNote})`,
+                  uri: articleUri,
+                },
+              ],
+            });
+            if (collected.length >= maxPhotos) break;
           }
         }
       } catch {
-        // use default Wikimedia Commons attribution
+        // fall back to primary pageimage below if available
       }
     }
 
-    return {
-      uri: thumbUrl,
-      thumbUri: thumbUrl,
-      source: 'wikimedia',
-      licenseNote,
-      attributions: [
-        {
-          displayName: `${artistName} (${licenseNote})`,
-          uri: page.title
-            ? `https://en.wikipedia.org/wiki/${encodeURIComponent(
-                page.title.replace(/ /g, '_')
-              )}`
-            : null,
-        },
-      ],
-    };
+    if (collected.length === 0 && page.thumbnail?.source) {
+      collected.push({
+        uri: page.thumbnail.source,
+        thumbUri: page.thumbnail.source,
+        source: 'wikimedia',
+        licenseNote: 'Wikimedia Commons',
+        attributions: [
+          {
+            displayName: 'Wikimedia Commons',
+            uri: articleUri,
+          },
+        ],
+      });
+    }
+
+    return collected.slice(0, maxPhotos);
   } catch {
-    return null;
+    return [];
   }
 }
 
@@ -355,12 +453,12 @@ export async function resolvePlaceMediaSummary(
   }
 
   if (failedLookupLatch[target.placeKey]) {
-    const wikiPhoto = await fetchVerifiedWikipediaMedia(target);
+    const wikiPhotos = await fetchVerifiedWikipediaPhotos(target, 3);
     const fallback: PlaceMediaSummary = {
       placeKey: target.placeKey,
       googlePlaceId: target.googlePlaceId,
-      photos: wikiPhoto ? [wikiPhoto] : [],
-      resolvedFrom: wikiPhoto ? 'wikimedia' : 'none',
+      photos: wikiPhotos,
+      resolvedFrom: wikiPhotos.length > 0 ? 'wikimedia' : 'none',
     };
     summaryMemoryCache[target.placeKey] = fallback;
     return fallback;
@@ -395,10 +493,27 @@ export async function resolvePlaceMediaSummary(
             ],
             internalUsageAttributionIds: ATTRIBUTION_IDS,
           });
-          const summary = getBuildSummaryFromPlace(target.placeKey, place);
-          if (summary.photos.length > 0) {
+          const summary = getBuildSummaryFromPlace(target.placeKey, place, 4, 860);
+          if (summary.photos.length >= 2) {
             summaryMemoryCache[target.placeKey] = summary;
             return summary;
+          }
+          const wikiExtra = await fetchVerifiedWikipediaPhotos(target, 3);
+          const mergedPhotos = [...summary.photos];
+          for (const wp of wikiExtra) {
+            if (mergedPhotos.length >= 3) break;
+            if (!mergedPhotos.some((m) => m.uri === wp.uri)) {
+              mergedPhotos.push(wp);
+            }
+          }
+          if (mergedPhotos.length > 0) {
+            const enriched: PlaceMediaSummary = {
+              ...summary,
+              photos: mergedPhotos,
+              resolvedFrom: summary.photos.length > 0 ? 'google-places' : 'wikimedia',
+            };
+            summaryMemoryCache[target.placeKey] = enriched;
+            return enriched;
           }
         } else {
           const queryParts = [target.name, target.city || target.address]
@@ -442,17 +557,28 @@ export async function resolvePlaceMediaSummary(
             ) ?? places.find((p) => isReasonablePlaceMatch(target, p));
 
           if (matched) {
-            const summary = getBuildSummaryFromPlace(target.placeKey, matched);
-            if (summary.photos.length > 0) {
+            const summary = getBuildSummaryFromPlace(target.placeKey, matched, 4, 860);
+            if (summary.photos.length >= 2) {
               summaryMemoryCache[target.placeKey] = summary;
               return summary;
             }
-            // Keep metadata even if Places had no photo; try verified Wikimedia below
-            const wikiFallback = await fetchVerifiedWikipediaMedia(target);
+            const wikiExtra = await fetchVerifiedWikipediaPhotos(target, 3);
+            const mergedPhotos = [...summary.photos];
+            for (const wp of wikiExtra) {
+              if (mergedPhotos.length >= 3) break;
+              if (!mergedPhotos.some((m) => m.uri === wp.uri)) {
+                mergedPhotos.push(wp);
+              }
+            }
             const enriched: PlaceMediaSummary = {
               ...summary,
-              photos: wikiFallback ? [wikiFallback] : [],
-              resolvedFrom: wikiFallback ? 'wikimedia' : 'none',
+              photos: mergedPhotos,
+              resolvedFrom:
+                summary.photos.length > 0
+                  ? 'google-places'
+                  : mergedPhotos.length > 0
+                    ? 'wikimedia'
+                    : 'none',
             };
             summaryMemoryCache[target.placeKey] = enriched;
             return enriched;
@@ -464,12 +590,12 @@ export async function resolvePlaceMediaSummary(
       }
     }
 
-    const wikiPhoto = await fetchVerifiedWikipediaMedia(target);
+    const wikiPhotos = await fetchVerifiedWikipediaPhotos(target, 3);
     const result: PlaceMediaSummary = {
       placeKey: target.placeKey,
       googlePlaceId: target.googlePlaceId,
-      photos: wikiPhoto ? [wikiPhoto] : [],
-      resolvedFrom: wikiPhoto ? 'wikimedia' : 'none',
+      photos: wikiPhotos,
+      resolvedFrom: wikiPhotos.length > 0 ? 'wikimedia' : 'none',
     };
     summaryMemoryCache[target.placeKey] = result;
     return result;
@@ -543,10 +669,15 @@ export async function fetchPlaceFullDetails(
         let resolvedFrom: PlaceFullDetails['resolvedFrom'] =
           photos.length > 0 ? 'google-places' : 'none';
 
-        if (finalPhotos.length === 0) {
-          const wiki = await fetchVerifiedWikipediaMedia(target);
-          if (wiki) {
-            finalPhotos = [wiki];
+        if (finalPhotos.length < 2) {
+          const wikiExtras = await fetchVerifiedWikipediaPhotos(target, 4);
+          for (const wp of wikiExtras) {
+            if (finalPhotos.length >= 6) break;
+            if (!finalPhotos.some((p) => p.uri === wp.uri)) {
+              finalPhotos.push(wp);
+            }
+          }
+          if (finalPhotos.length > 0 && photos.length === 0) {
             resolvedFrom = 'wikimedia';
           }
         }

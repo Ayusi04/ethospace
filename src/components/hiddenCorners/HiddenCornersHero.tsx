@@ -263,7 +263,7 @@ export function HiddenCornersHero({
             className="lg:col-span-6 relative lg:h-[340px]"
           >
             {/* Primary Archival Frame */}
-            <div className="relative h-64 sm:h-72 lg:h-[290px] lg:w-[78%] overflow-hidden border border-[#F5EFE2]/18 bg-[#143025] shadow-2xl">
+            <div className="relative lg:w-[78%] overflow-hidden rounded-xl border border-[#F5EFE2]/18 bg-[#143025] shadow-2xl">
               {featuredCorners[0] ? (
                 <PlacePhoto
                   placeKey={featuredCorners[0].id}
@@ -274,14 +274,16 @@ export function HiddenCornersHero({
                   googlePlaceId={featuredCorners[0].googlePlaceId}
                   uploadedPhotos={featuredCorners[0].photos}
                   lazy={false}
+                  variant="preview"
                   alt={featuredCorners[0].name}
-                  className="h-full w-full"
-                />
+                  className="h-52 sm:h-60 w-full"
+                >
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/25 to-transparent" />
+                </PlacePhoto>
               ) : (
-                <div className="h-full w-full bg-[#143025]" />
+                <div className="h-56 w-full bg-[#143025]" />
               )}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/25 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-5 z-10">
+              <div className="border-t border-[#F5EFE2]/10 bg-[#143025] px-4 py-3">
                 <p className="text-[11px] font-medium tracking-widest text-[#D8FF4B] uppercase">
                   Featured Hidden Gems
                 </p>
@@ -291,7 +293,7 @@ export function HiddenCornersHero({
                       key={corner.id}
                       type="button"
                       onClick={() => onOpenCorner(corner.id)}
-                      className="rounded-sm border border-[#F5EFE2]/25 bg-[#0E231B]/85 px-2.5 py-1 text-xs font-medium text-[#F5EFE2] hover:border-[#D8FF4B] hover:text-[#D8FF4B] backdrop-blur-sm transition-colors"
+                      className="rounded-md border border-[#F5EFE2]/25 bg-[#0E231B]/85 px-2.5 py-1 text-xs font-medium text-[#F5EFE2] hover:border-[#D8FF4B] hover:text-[#D8FF4B] backdrop-blur-sm transition-colors"
                     >
                       {corner.name}
                     </button>
@@ -307,7 +309,7 @@ export function HiddenCornersHero({
                 onClick={() => onOpenCorner(featuredCorners[1].id)}
                 whileHover={prefersReduced ? undefined : { rotate: 0, scale: 1.04 }}
                 style={prefersReduced ? undefined : { rotate: 4.5 }}
-                className="hidden lg:block absolute right-0 bottom-0 w-48 border border-[#F5EFE2]/25 bg-[#F5EFE2] p-2 pb-5 text-left shadow-2xl z-20"
+                className="hidden lg:block absolute right-0 bottom-0 rounded-lg border border-[#F5EFE2]/25 bg-[#F5EFE2] p-2 pb-5 text-left shadow-2xl z-20 w-48"
               >
                 <PlacePhoto
                   placeKey={featuredCorners[1].id}

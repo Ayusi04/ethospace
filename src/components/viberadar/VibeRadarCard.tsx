@@ -46,7 +46,7 @@ export function VibeRadarCard({
         ease: [0.16, 1, 0.3, 1],
       }}
       data-cursor="Inspect"
-      className="group flex flex-col justify-between border border-[#F5EFE2]/12 bg-[#143025] hover:border-[#D8FF4B]/50 transition-colors overflow-hidden"
+      className="group flex flex-col justify-between rounded-xl border border-[#F5EFE2]/12 bg-[#143025] hover:border-[#D8FF4B]/50 transition-colors overflow-hidden"
     >
       <div>
         <div className="relative">
@@ -72,6 +72,7 @@ export function VibeRadarCard({
               wikiPageId={place.wikiPageId}
               wikiTitle={place.wikiTitle}
               alt={place.name}
+              variant="preview"
               className="h-44 w-full"
               imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             >

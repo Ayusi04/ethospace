@@ -41,10 +41,10 @@ export function SurpriseRecommendationCard({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.25 }}
-      className="border border-[#D8FF4B]/45 bg-[#143025] overflow-hidden"
+      className="rounded-xl border border-[#D8FF4B]/45 bg-[#143025] overflow-hidden"
     >
       <div className="grid grid-cols-1 md:grid-cols-12">
-        <div className="relative h-52 md:h-auto md:col-span-4 bg-[#0E231B]">
+        <div className="relative md:col-span-5 bg-[#0A1A14]">
           <PlacePhoto
             placeKey={place.id}
             name={place.name}
@@ -56,7 +56,8 @@ export function SurpriseRecommendationCard({
             wikiTitle={place.wikiTitle}
             lazy={false}
             alt={place.name}
-            className="h-full w-full min-h-[208px]"
+            variant="preview"
+            className="h-52 w-full"
           >
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/88 via-transparent to-transparent" />
             <div className="pointer-events-none absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs">
@@ -70,7 +71,7 @@ export function SurpriseRecommendationCard({
           </PlacePhoto>
         </div>
 
-        <div className="md:col-span-8 p-5 sm:p-6 flex flex-col justify-between space-y-4">
+        <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between space-y-4">
           <div className="space-y-2.5">
             <div className="flex items-start justify-between gap-3">
               <div>
