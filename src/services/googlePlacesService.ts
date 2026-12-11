@@ -144,32 +144,48 @@ function extractPhotoAssets(
 }
 
 function normalizeNameTokens(name: string): string[] {
+  const genericPlaceTerms = new Set([
+    'the',
+    'and',
+    'cafe',
+    'café',
+    'restaurant',
+    'park',
+    'garden',
+    'bakery',
+    'coffee',
+    'shop',
+    'store',
+  ]);
+
   return name
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
-    .filter((w) => w.length > 2 && !['the', 'and', 'cafe', 'café'].includes(w));
+    .filter((word) => word.length > 2 && !genericPlaceTerms.has(word));
 }
 
 function isReasonablePlaceMatch(
   target: PlaceLookupTarget,
   candidate: google.maps.places.Place
 ): boolean {
-  const loc = candidate.location;
-  if (target.coordinates && loc) {
-    const lat = typeof loc.lat === 'function' ? loc.lat() : Number(loc.lat);
-    const lng = typeof loc.lng === 'function' ? loc.lng() : Number(loc.lng);
-    if (Number.isFinite(lat) && Number.isFinite(lng)) {
-      const dist = haversineKm(target.coordinates, { lat, lng });
-      if (dist <= 12) return true;
-      if (dist > 35) return false;
-    }
-  }
-
   const targetTokens = normalizeNameTokens(target.name);
-  const candidateName = (candidate.displayName ?? '').toLowerCase();
-  if (targetTokens.length === 0) return true;
-  return targetTokens.some((token) => candidateName.includes(token));
+  const candidateTokens = new Set(
+    normalizeNameTokens(candidate.displayName ?? '')
+  );
+  const sharedTokens = targetTokens.filter((token) => candidateTokens.has(token));
+  const minimumSharedTokens = targetTokens.length > 2 ? 2 : 1;
+  if (sharedTokens.length < minimumSharedTokens) return false;
+
+  if (!target.coordinates) return true;
+
+  const loc = candidate.location;
+  if (!loc) return false;
+  const lat = typeof loc.lat === 'function' ? loc.lat() : Number(loc.lat);
+  const lng = typeof loc.lng === 'function' ? loc.lng() : Number(loc.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
+
+  return haversineKm(target.coordinates, { lat, lng }) <= 1;
 }
 
 function getBuildSummaryFromPlace(
@@ -474,13 +490,14 @@ export async function fetchPlaceFullDetails(
   const inflight = inFlightDetailRequests[target.placeKey];
   if (inflight) return inflight;
 
-  const promise = enqueuePlacesTask(async (): Promise<PlaceFullDetails> => {
+  const promise = (async (): Promise<PlaceFullDetails> => {
     const summary =
       summaryMemoryCache[target.placeKey] ??
       (await resolvePlaceMediaSummary(target));
 
-    const placeId = target.googlePlaceId ?? summary.googlePlaceId;
-    const placesLib = await waitForGooglePlacesLibrary();
+    return enqueuePlacesTask(async (): Promise<PlaceFullDetails> => {
+      const placeId = target.googlePlaceId ?? summary.googlePlaceId;
+      const placesLib = await waitForGooglePlacesLibrary();
 
     if (placesLib && placeId && !quotaExceededLatch && !failedLookupLatch[target.placeKey]) {
       const { Place } = placesLib;
@@ -575,7 +592,8 @@ export async function fetchPlaceFullDetails(
     };
     fullDetailsMemoryCache[target.placeKey] = fallback;
     return fallback;
-  }).finally(() => {
+    });
+  })().finally(() => {
     delete inFlightDetailRequests[target.placeKey];
   });
 
