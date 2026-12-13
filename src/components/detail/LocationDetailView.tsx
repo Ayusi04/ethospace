@@ -76,8 +76,9 @@ export function LocationDetailView({
     address: place.location,
     coordinates: place.coordinates,
     googlePlaceId: place.googlePlaceId,
+    supabasePlaceId: place.supabasePlaceId,
     wikiTitle: place.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[place.id],
-    categoryHint: place.category,
+    categoryHint: place.supabaseCategory ?? place.category,
   });
 
   const directionsHref =
@@ -137,7 +138,7 @@ export function LocationDetailView({
             <span>Back to Atlas</span>
           </button>
           <div className="flex items-center gap-2 text-xs text-[#C6B7E2]">
-            <span>{place.category}</span>
+            <span>{place.supabaseCategory ?? place.category}</span>
             <span aria-hidden="true">/</span>
             <span>{place.city}</span>
             <span aria-hidden="true">/</span>

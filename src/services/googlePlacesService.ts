@@ -18,6 +18,12 @@ import {
   RadarPlaceFacility,
   RawRadarPlace,
 } from '../types/vibeRadar';
+import { DatabasePlacePhoto } from '../types/supabase';
+import {
+  fetchPlacePhotos,
+  isUuid,
+  mapDatabasePhotosToAssets,
+} from './supabaseService';
 
 const ATTRIBUTION_IDS = ['gmp_mcp_codeassist_v1_aistudio'];
 const MAX_CONCURRENT_PLACES_REQUESTS = 2;
@@ -25,6 +31,7 @@ const WIKI_REQUEST_SPACING_MS = 140;
 
 const summaryMemoryCache: Record<string, PlaceMediaSummary> = {};
 const fullDetailsMemoryCache: Record<string, PlaceFullDetails> = {};
+const supabasePhotosByKey: Record<string, PlacePhotoAsset[]> = {};
 const inFlightSummaryRequests: Record<string, Promise<PlaceMediaSummary>> = {};
 const inFlightDetailRequests: Record<string, Promise<PlaceFullDetails>> = {};
 const failedLookupLatch: Record<string, true> = {};
@@ -667,6 +674,41 @@ export function getResolvedCategoryFallbacks(
   );
 }
 
+export function seedSupabasePhotosInSession(
+  photos: DatabasePlacePhoto[],
+  aliasPlaceKeysBySupabaseId: Record<string, string[]> = {}
+): void {
+  const grouped = new Map<string, DatabasePlacePhoto[]>();
+  for (const photo of photos) {
+    const existing = grouped.get(photo.place_id) ?? [];
+    existing.push(photo);
+    grouped.set(photo.place_id, existing);
+  }
+
+  for (const [placeId, rows] of grouped.entries()) {
+    const assets = mapDatabasePhotosToAssets(rows);
+    if (assets.length === 0) continue;
+
+    supabasePhotosByKey[placeId] = assets;
+    summaryMemoryCache[placeId] = {
+      placeKey: placeId,
+      supabasePlaceId: placeId,
+      photos: assets,
+      resolvedFrom: 'supabase',
+    };
+
+    for (const aliasKey of aliasPlaceKeysBySupabaseId[placeId] ?? []) {
+      supabasePhotosByKey[aliasKey] = assets;
+      summaryMemoryCache[aliasKey] = {
+        placeKey: aliasKey,
+        supabasePlaceId: placeId,
+        photos: assets,
+        resolvedFrom: 'supabase',
+      };
+    }
+  }
+}
+
 export function seedPlaceMediaSummaryInSession(
   summary: PlaceMediaSummary
 ): void {
@@ -701,8 +743,27 @@ export async function resolvePlaceMediaSummary(
     const res: PlaceMediaSummary = {
       placeKey: target.placeKey,
       googlePlaceId: target.googlePlaceId,
+      supabasePlaceId: target.supabasePlaceId,
       photos: uploaded,
       resolvedFrom: 'user-upload',
+    };
+    summaryMemoryCache[target.placeKey] = res;
+    return res;
+  }
+
+  const supabaseLookupId =
+    target.supabasePlaceId ?? (isUuid(target.placeKey) ? target.placeKey : undefined);
+  const preseededSupabase =
+    supabasePhotosByKey[target.placeKey] ??
+    (supabaseLookupId ? supabasePhotosByKey[supabaseLookupId] : undefined);
+
+  if (preseededSupabase && preseededSupabase.length > 0) {
+    const res: PlaceMediaSummary = {
+      placeKey: target.placeKey,
+      googlePlaceId: target.googlePlaceId,
+      supabasePlaceId: supabaseLookupId,
+      photos: preseededSupabase,
+      resolvedFrom: 'supabase',
     };
     summaryMemoryCache[target.placeKey] = res;
     return res;
@@ -712,6 +773,24 @@ export async function resolvePlaceMediaSummary(
   if (inflight) return inflight;
 
   const promise = enqueuePlacesTask(async (): Promise<PlaceMediaSummary> => {
+    if (supabaseLookupId) {
+      const dbPhotos = await fetchPlacePhotos(supabaseLookupId);
+      const dbAssets = mapDatabasePhotosToAssets(dbPhotos);
+      if (dbAssets.length > 0) {
+        supabasePhotosByKey[supabaseLookupId] = dbAssets;
+        supabasePhotosByKey[target.placeKey] = dbAssets;
+        const res: PlaceMediaSummary = {
+          placeKey: target.placeKey,
+          googlePlaceId: target.googlePlaceId,
+          supabasePlaceId: supabaseLookupId,
+          photos: dbAssets,
+          resolvedFrom: 'supabase',
+        };
+        summaryMemoryCache[target.placeKey] = res;
+        return res;
+      }
+    }
+
     let googleSummary: PlaceMediaSummary | null = null;
 
     if (!failedLookupLatch[target.placeKey] && !quotaExceededLatch && !placesUnavailableLatch) {
@@ -896,7 +975,17 @@ export async function fetchPlaceFullDetails(
             internalUsageAttributionIds: ATTRIBUTION_IDS,
           });
 
-          const photos = extractPhotoAssets(place, 8, 1280);
+          const googlePhotos = extractPhotoAssets(place, 8, 1280);
+          const supabasePhotos =
+            summary.resolvedFrom === 'supabase' ? summary.photos : [];
+          const finalPhotos = [...supabasePhotos];
+          for (const gp of googlePhotos) {
+            if (finalPhotos.length >= 8) break;
+            if (!finalPhotos.some((p) => p.uri === gp.uri)) {
+              finalPhotos.push(gp);
+            }
+          }
+
           const reviews: GooglePlaceReview[] = (place.reviews ?? [])
             .filter((rev) => Boolean(rev.text || rev.rating))
             .slice(0, 6)
@@ -910,9 +999,12 @@ export async function fetchPlaceFullDetails(
               text: rev.text ?? '',
             }));
 
-          const finalPhotos = [...photos];
           let resolvedFrom: PlaceFullDetails['resolvedFrom'] =
-            photos.length > 0 ? 'google-places' : 'none';
+            supabasePhotos.length > 0
+              ? 'supabase'
+              : googlePhotos.length > 0
+                ? 'google-places'
+                : 'none';
 
           if (finalPhotos.length < 2) {
             const wikiExtras = await fetchVerifiedWikipediaPhotos(target, 4);
@@ -922,7 +1014,11 @@ export async function fetchPlaceFullDetails(
                 finalPhotos.push(wp);
               }
             }
-            if (finalPhotos.length > 0 && photos.length === 0) {
+            if (
+              finalPhotos.length > 0 &&
+              supabasePhotos.length === 0 &&
+              googlePhotos.length === 0
+            ) {
               resolvedFrom = 'wikimedia';
             }
           }

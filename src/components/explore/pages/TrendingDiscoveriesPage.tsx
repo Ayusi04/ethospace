@@ -121,8 +121,9 @@ export function TrendingDiscoveriesPage({
               address={place.location}
               coordinates={place.coordinates}
               googlePlaceId={place.googlePlaceId}
+              supabasePlaceId={place.supabasePlaceId}
               wikiTitle={place.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[place.id]}
-              categoryHint={place.category}
+              categoryHint={place.supabaseCategory ?? place.category}
               alt={`${place.name} in ${place.city}`}
               variant="preview"
               className="h-40 w-full"
@@ -134,7 +135,7 @@ export function TrendingDiscoveriesPage({
                   0{rank}
                 </span>
                 <span className="text-[#F5EFE2]">
-                  {place.category} · {place.city}
+                  {place.supabaseCategory ?? place.category} · {place.city}
                 </span>
               </div>
             </PlacePhoto>

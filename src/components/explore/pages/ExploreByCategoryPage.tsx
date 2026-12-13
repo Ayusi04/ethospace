@@ -86,16 +86,33 @@ function placeMatchesCategory(
   categoryId: ExploreCategoryId
 ): boolean {
   if (categoryId === 'all') return true;
+  const dbCat = (place.supabaseCategory ?? '').toLowerCase();
+  const vibeText = (place.vibes ?? []).join(' ').toLowerCase();
+
   switch (categoryId) {
     case 'cafes-restaurants':
       return false; // handled via independent cafés & bakeries below
     case 'nature-outdoors':
-      return place.category === 'Parks' || place.id === 'wb-darjeeling-chowrasta';
+      return (
+        place.category === 'Parks' ||
+        place.id === 'wb-darjeeling-chowrasta' ||
+        dbCat.includes('hill') ||
+        dbCat.includes('beach') ||
+        dbCat.includes('wildlife') ||
+        dbCat.includes('adventure') ||
+        vibeText.includes('nature') ||
+        vibeText.includes('mountains')
+      );
     case 'art-culture':
       return (
         place.category === 'Colleges' ||
         place.id === 'wb-victoria-memorial' ||
-        place.id === 'wb-college-street-boi-para'
+        place.id === 'wb-college-street-boi-para' ||
+        dbCat.includes('cultural') ||
+        dbCat.includes('heritage') ||
+        dbCat.includes('architecture') ||
+        vibeText.includes('culture') ||
+        vibeText.includes('literature')
       );
     case 'photography-spots':
       return (
@@ -103,7 +120,8 @@ function placeMatchesCategory(
         place.id === 'wb-darjeeling-chowrasta' ||
         place.id === 'wb-howrah-junction' ||
         place.id === 'wb-rabindra-sarobar' ||
-        place.id === 'wb-presidency-university'
+        place.id === 'wb-presidency-university' ||
+        vibeText.includes('photography')
       );
     case 'shopping-markets':
       return place.category === 'Markets';
@@ -114,7 +132,11 @@ function placeMatchesCategory(
         place.id === 'wb-howrah-junction' ||
         place.id === 'wb-sealdah-station' ||
         place.id === 'wb-new-market' ||
-        place.id === 'wb-visva-bharati'
+        place.id === 'wb-visva-bharati' ||
+        dbCat.includes('heritage') ||
+        dbCat.includes('historical') ||
+        dbCat.includes('architecture') ||
+        vibeText.includes('history')
       );
   }
 }

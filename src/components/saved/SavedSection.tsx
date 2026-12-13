@@ -158,8 +158,9 @@ export function SavedSection({
                               address={place.location}
                               coordinates={place.coordinates}
                               googlePlaceId={place.googlePlaceId}
+                              supabasePlaceId={place.supabasePlaceId}
                               wikiTitle={place.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[place.id]}
-                              categoryHint={place.category}
+                              categoryHint={place.supabaseCategory ?? place.category}
                               alt={place.name}
                               variant="preview"
                               className="h-36 w-full"
@@ -167,7 +168,7 @@ export function SavedSection({
                             >
                               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/85 via-transparent to-transparent" />
                               <span className="pointer-events-none absolute bottom-2 left-3.5 text-[11px] text-[#F5EFE2]">
-                                {place.category} · {place.city}
+                                {place.supabaseCategory ?? place.category} · {place.city}
                               </span>
                             </PlacePhoto>
                             <button

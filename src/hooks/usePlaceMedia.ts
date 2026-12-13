@@ -30,6 +30,7 @@ export function usePlaceMedia(
   const lat = target?.coordinates?.lat;
   const lng = target?.coordinates?.lng;
   const googlePlaceId = target?.googlePlaceId;
+  const supabasePlaceId = target?.supabasePlaceId;
   const wikiPageId = target?.wikiPageId;
   const wikiTitle = target?.wikiTitle;
   const categoryHint = target?.categoryHint;
@@ -74,13 +75,19 @@ export function usePlaceMedia(
     if (!enabled || !isVisible || !placeKey || !name) return;
 
     const cached = getCachedPlaceMediaSummary(placeKey);
-    if (cached && cached.photos.length > 0) {
+    if (
+      cached &&
+      cached.photos.length > 0 &&
+      (cached.resolvedFrom === 'supabase' || !supabasePlaceId)
+    ) {
       setSummary(cached);
       return;
     }
 
     let cancelled = false;
-    setIsLoading(true);
+    if (!cached || cached.photos.length === 0) {
+      setIsLoading(true);
+    }
 
     resolvePlaceMediaSummary({
       placeKey,
@@ -90,6 +97,7 @@ export function usePlaceMedia(
       coordinates:
         lat !== undefined && lng !== undefined ? { lat, lng } : undefined,
       googlePlaceId,
+      supabasePlaceId,
       wikiPageId,
       wikiTitle,
       categoryHint,
@@ -119,6 +127,7 @@ export function usePlaceMedia(
     lat,
     lng,
     googlePlaceId,
+    supabasePlaceId,
     wikiPageId,
     wikiTitle,
     categoryHint,
@@ -140,6 +149,7 @@ export function usePlaceFullDetails(target: PlaceLookupTarget | null) {
   const lat = target?.coordinates?.lat;
   const lng = target?.coordinates?.lng;
   const googlePlaceId = target?.googlePlaceId;
+  const supabasePlaceId = target?.supabasePlaceId;
   const wikiPageId = target?.wikiPageId;
   const wikiTitle = target?.wikiTitle;
   const categoryHint = target?.categoryHint;
@@ -165,6 +175,7 @@ export function usePlaceFullDetails(target: PlaceLookupTarget | null) {
       coordinates:
         lat !== undefined && lng !== undefined ? { lat, lng } : undefined,
       googlePlaceId,
+      supabasePlaceId,
       wikiPageId,
       wikiTitle,
       categoryHint,
@@ -192,6 +203,7 @@ export function usePlaceFullDetails(target: PlaceLookupTarget | null) {
     lat,
     lng,
     googlePlaceId,
+    supabasePlaceId,
     wikiPageId,
     wikiTitle,
     categoryHint,

@@ -1,8 +1,8 @@
 export interface DatabaseProfile {
   id: string;
-  email?: string;
-  full_name?: string;
-  avatar_url?: string;
+  email?: string | null;
+  full_name?: string | null;
+  avatar_url?: string | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -10,32 +10,33 @@ export interface DatabaseProfile {
 export interface DatabasePlace {
   id: string;
   name: string;
-  category: string;
+  slug: string;
+  description: string | null;
+  address: string | null;
   city: string;
-  location?: string;
-  district?: string;
-  latitude?: number;
-  longitude?: number;
-  pei_score?: number;
-  primary_emotion?: string;
-  secondary_emotion?: string;
-  overview?: string;
-  emotional_identity?: string;
-  physical_identity?: string;
-  google_place_id?: string;
-  wiki_title?: string;
-  experience_count?: number;
-  created_at?: string;
+  state: string | null;
+  country: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  category: string;
+  vibes: string[] | null;
+  price_range: string | null;
+  opening_hours: Record<string, unknown> | null;
+  website: string | null;
+  phone: string | null;
+  is_hidden: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface DatabasePlacePhoto {
   id: string;
   place_id: string;
-  photo_url: string;
-  thumb_url?: string;
-  attribution_name?: string;
-  attribution_uri?: string;
-  is_fallback?: boolean;
+  image_url: string;
+  source: string | null;
+  attribution: string | null;
+  is_primary: boolean;
+  sort_order: number;
   created_at?: string;
 }
 
@@ -43,27 +44,27 @@ export interface DatabaseFavourite {
   id: string;
   user_id: string;
   place_id: string;
-  collection_type?: string;
+  collection_type?: string | null;
   created_at?: string;
 }
 
 export interface DatabaseReview {
   id: string;
   place_id: string;
-  user_id?: string;
-  author_name?: string;
-  rating?: number;
-  reflection?: string;
-  atmosphere_felt?: string;
+  user_id?: string | null;
+  author_name?: string | null;
+  rating?: number | null;
+  reflection?: string | null;
+  atmosphere_felt?: string | null;
   created_at?: string;
 }
 
 export interface DatabaseUserPreference {
   id: string;
   user_id: string;
-  selected_moods?: string[];
-  discovery_radius?: number;
-  theme_mode?: string;
+  selected_moods?: string[] | null;
+  discovery_radius?: number | null;
+  theme_mode?: string | null;
   created_at?: string;
   updated_at?: string;
 }

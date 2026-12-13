@@ -114,6 +114,10 @@ export interface PlaceRecord {
   mlFeatures: MlFeatureVector;
   googlePlaceId?: string;
   wikiTitle?: string;
+  supabasePlaceId?: string;
+  supabaseCategory?: string;
+  vibes?: string[];
+  priceRange?: string | null;
 }
 
 export interface SentimentProfile {

@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { WEST_BENGAL_PLACES } from '../data/westBengalPlaces';
+import { seedSupabasePhotosInSession } from '../services/googlePlacesService';
 import {
   computeObservatorySummary,
   filterAndSortPlaces,
@@ -8,6 +9,9 @@ import {
   saveContributionToStorage,
   StoredContribution,
 } from '../services/placeAnalyticsService';
+import { mergeSupabasePlacesWithAtlas } from '../services/supabasePlaceMapper';
+import { fetchAllPlacePhotos, fetchPlaces } from '../services/supabaseService';
+import { DatabasePlace } from '../types/supabase';
 import {
   ActiveSection,
   EmotionCategory,
@@ -68,9 +72,58 @@ export function usePlaceExplorer() {
     loadSavedAtlasIds()
   );
 
+  const [supabasePlaces, setSupabasePlaces] = useState<DatabasePlace[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadLivePlacesAndPhotos() {
+      const [{ places, error: placesError }, { photos, error: photosError }] =
+        await Promise.all([fetchPlaces(false), fetchAllPlacePhotos()]);
+
+      if (cancelled) return;
+
+      if (placesError) {
+        console.error('[Ethospace Supabase] Places load failed:', placesError);
+      }
+      if (photosError) {
+        console.error('[Ethospace Supabase] Place photos load failed:', photosError);
+      }
+
+      if (places.length > 0) {
+        const merged = mergeSupabasePlacesWithAtlas(WEST_BENGAL_PLACES, places);
+        const aliasMap: Record<string, string[]> = {};
+        for (const p of merged) {
+          if (p.supabasePlaceId && p.id !== p.supabasePlaceId) {
+            aliasMap[p.supabasePlaceId] = [
+              ...(aliasMap[p.supabasePlaceId] ?? []),
+              p.id,
+            ];
+          }
+        }
+        if (photos.length > 0) {
+          seedSupabasePhotosInSession(photos, aliasMap);
+        }
+        setSupabasePlaces(places);
+      } else if (photos.length > 0) {
+        seedSupabasePhotosInSession(photos);
+      }
+    }
+
+    loadLivePlacesAndPhotos();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const basePlaces = useMemo(
+    () => mergeSupabasePlacesWithAtlas(WEST_BENGAL_PLACES, supabasePlaces),
+    [supabasePlaces]
+  );
+
   const allPlaces = useMemo(
-    () => mergeContributionsIntoPlaces(WEST_BENGAL_PLACES, contributions),
-    [contributions]
+    () => mergeContributionsIntoPlaces(basePlaces, contributions),
+    [basePlaces, contributions]
   );
 
   const filteredPlaces = useMemo(

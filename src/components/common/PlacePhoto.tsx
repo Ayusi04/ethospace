@@ -21,6 +21,7 @@ interface PlacePhotoProps {
   address?: string;
   coordinates?: Coordinates;
   googlePlaceId?: string;
+  supabasePlaceId?: string;
   wikiPageId?: number;
   wikiTitle?: string;
   categoryHint?: string;
@@ -42,6 +43,7 @@ export function PlacePhoto({
   address,
   coordinates,
   googlePlaceId,
+  supabasePlaceId,
   wikiPageId,
   wikiTitle,
   categoryHint,
@@ -76,6 +78,7 @@ export function PlacePhoto({
       address,
       coordinates,
       googlePlaceId,
+      supabasePlaceId,
       wikiPageId,
       wikiTitle,
       categoryHint,

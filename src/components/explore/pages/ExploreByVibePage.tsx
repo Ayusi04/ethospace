@@ -412,8 +412,9 @@ export function ExploreByVibePage({
                           address={place.location}
                           coordinates={place.coordinates}
                           googlePlaceId={place.googlePlaceId}
+                          supabasePlaceId={place.supabasePlaceId}
                           wikiTitle={place.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[place.id]}
-                          categoryHint={place.category}
+                          categoryHint={place.supabaseCategory ?? place.category}
                           alt={`${place.name} in ${place.city}`}
                           variant="preview"
                           className="h-40 w-full"
@@ -421,7 +422,7 @@ export function ExploreByVibePage({
                         >
                           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/88 via-[#0E231B]/20 to-transparent" />
                           <span className="pointer-events-none absolute bottom-2.5 left-4 text-[11px] font-medium text-[#F5EFE2]">
-                            {place.category} · {place.city}
+                            {place.supabaseCategory ?? place.category} · {place.city}
                           </span>
                         </PlacePhoto>
                         <button

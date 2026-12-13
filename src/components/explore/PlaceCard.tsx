@@ -66,8 +66,9 @@ export function PlaceCard({
             address={place.location}
             coordinates={place.coordinates}
             googlePlaceId={place.googlePlaceId}
+            supabasePlaceId={place.supabasePlaceId}
             wikiTitle={place.wikiTitle ?? ATLAS_LANDMARK_WIKI_TITLES[place.id]}
-            categoryHint={place.category}
+            categoryHint={place.supabaseCategory ?? place.category}
             alt={`${place.name} in ${place.city}`}
             variant="preview"
             className="h-44 w-full"
@@ -76,7 +77,7 @@ export function PlaceCard({
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E231B]/90 via-[#0E231B]/25 to-transparent" />
             <div className="pointer-events-none absolute bottom-2.5 left-4 right-4 flex items-end justify-between gap-2">
               <span className="text-[11px] font-medium text-[#F5EFE2]">
-                {place.category} · {place.city}, WB
+                {place.supabaseCategory ?? place.category} · {place.city}, WB
               </span>
               <span
                 className="rounded-sm bg-[#0E231B]/85 px-2 py-0.5 font-mono-tabular text-[11px] font-semibold backdrop-blur-sm"
