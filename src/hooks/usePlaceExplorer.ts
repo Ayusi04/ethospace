@@ -53,17 +53,98 @@ function persistSavedAtlasIds(ids: string[]): void {
   }
 }
 
+function getInitialStateFromUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const section = params.get('section') as ActiveSection;
+    const validSections: ActiveSection[] = ['home', 'explore', 'saved', 'profile'];
+    const activeSec = validSections.includes(section) ? section : 'home';
+    const pageParam = parseInt(params.get('page') || '1', 10);
+    const page: ExplorePageNumber = (pageParam >= 1 && pageParam <= 5 ? pageParam : 1) as ExplorePageNumber;
+    const placeId = params.get('place') || null;
+    return { activeSec, page, placeId };
+  } catch {
+    return { activeSec: 'home' as ActiveSection, page: 1 as ExplorePageNumber, placeId: null };
+  }
+}
+
 export function usePlaceExplorer(authUserId: string | null = null) {
-  const [activeSection, setActiveSection] = useState<ActiveSection>('home');
-  const [explorePage, setExplorePage] = useState<ExplorePageNumber>(1);
+  const initialNav = useMemo(() => getInitialStateFromUrl(), []);
+  const [activeSection, setActiveSection] = useState<ActiveSection>(initialNav.activeSec);
+  const [explorePage, setExplorePage] = useState<ExplorePageNumber>(initialNav.page);
+  const [selectedDetailPlaceId, setSelectedDetailPlaceId] = useState<string | null>(initialNav.placeId);
   const [profileSubTab, setProfileSubTab] = useState<ProfileSubTab>('overview');
+
+  const isPopStateRef = useRef(false);
+
+  const syncHistory = useCallback((sec: ActiveSection, page: ExplorePageNumber, placeId: string | null) => {
+    try {
+      const params = new URLSearchParams();
+      if (sec !== 'home') {
+        params.set('section', sec);
+      }
+      if (sec === 'explore' && page !== 1) {
+        params.set('page', String(page));
+      }
+      if (placeId) {
+        params.set('place', placeId);
+      }
+      const search = params.toString();
+      const newUrl = search ? `/?${search}` : window.location.pathname;
+
+      const currentSearch = window.location.search;
+      const targetSearch = search ? `?${search}` : '';
+      if (currentSearch === targetSearch) return;
+
+      window.history.pushState(
+        { section: sec, explorePage: page, detailPlaceId: placeId },
+        '',
+        newUrl
+      );
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      isPopStateRef.current = true;
+      const state = event.state as {
+        section?: ActiveSection;
+        explorePage?: ExplorePageNumber;
+        detailPlaceId?: string | null;
+      } | null;
+      if (state && typeof state.section === 'string') {
+        setActiveSection(state.section);
+        if (state.explorePage) setExplorePage(state.explorePage);
+        setSelectedDetailPlaceId(state.detailPlaceId ?? null);
+      } else {
+        const nav = getInitialStateFromUrl();
+        setActiveSection(nav.activeSec);
+        setExplorePage(nav.page);
+        setSelectedDetailPlaceId(nav.placeId);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isPopStateRef.current) {
+      isPopStateRef.current = false;
+      return;
+    }
+    syncHistory(activeSection, explorePage, selectedDetailPlaceId);
+  }, [activeSection, explorePage, selectedDetailPlaceId, syncHistory]);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<PlaceCategory | 'All'>('All');
   const [selectedEmotion, setSelectedEmotion] = useState<EmotionCategory | 'All'>('All');
   const [sentimentFilter, setSentimentFilter] = useState<'all' | 'restorative' | 'mixed' | 'tense'>('all');
   const [sortBy, setSortBy] = useState<SortOption>('pei-desc');
-  const [selectedDetailPlaceId, setSelectedDetailPlaceId] = useState<string | null>(null);
   const [mapActivePlaceId, setMapActivePlaceId] = useState<string | null>(
     WEST_BENGAL_PLACES[0]?.id ?? null
   );
