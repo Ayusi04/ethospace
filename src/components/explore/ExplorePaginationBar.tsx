@@ -69,18 +69,18 @@ export function ExploreProgressHeader({
 
   return (
     <div className="border-b border-[#F5EFE2]/12 bg-[#0A1A14]">
-      <div className="mx-auto max-w-[1360px] px-4 py-5 sm:px-6 lg:px-8 space-y-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center gap-3">
-              <span className="font-mono-tabular text-xs font-semibold tracking-[0.18em] text-[#D8FF4B]">
+      <div className="mx-auto max-w-[1360px] px-4 py-4 sm:px-6 lg:px-8 space-y-3">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2.5">
+              <span className="font-mono-tabular text-[11px] font-semibold tracking-[0.2em] text-[#D8FF4B]">
                 {activeMeta.num} / 05
               </span>
               <span aria-hidden="true" className="text-[#F5EFE2]/25">
                 ·
               </span>
-              <span className="text-xs font-medium text-[#C6B7E2]">
-                Structured Discovery
+              <span className="text-[11px] font-medium text-[#C6B7E2]">
+                Structured Discovery Hub
               </span>
             </div>
             <h1
@@ -89,16 +89,13 @@ export function ExploreProgressHeader({
             >
               {activeMeta.title}
             </h1>
-            <p className="max-w-2xl text-xs leading-relaxed text-[#C6B7E2] sm:text-sm">
-              {activeMeta.description}
-            </p>
           </div>
 
           <div
             aria-label={`Explore page ${activeMeta.num} of 05`}
-            className="flex items-center gap-2 shrink-0 self-start sm:self-end"
+            className="flex items-center gap-1.5 shrink-0 self-start sm:self-end"
           >
-            <span className="font-mono-tabular text-lg font-semibold text-[#F5EFE2]">
+            <span className="font-mono-tabular text-base font-semibold text-[#F5EFE2]">
               {activeMeta.num}
             </span>
             <span className="font-mono-tabular text-xs text-[#C6B7E2]">/ 05</span>
@@ -106,23 +103,23 @@ export function ExploreProgressHeader({
         </div>
 
         {/* Continuous Progress Track */}
-        <div className="h-1 w-full overflow-hidden bg-[#143025]">
+        <div className="h-0.5 w-full overflow-hidden bg-[#143025]">
           <motion.div
             initial={false}
             animate={{ width: `${progressPct}%` }}
             transition={
               prefersReduced
                 ? { duration: 0 }
-                : { duration: 0.35, ease: [0.16, 1, 0.3, 1] }
+                : { duration: 0.3, ease: [0.16, 1, 0.3, 1] }
             }
             className="h-full bg-[#D8FF4B]"
           />
         </div>
 
-        {/* Interactive 5-Page Chapter Switcher */}
+        {/* Interactive Segmented Chapter Switcher */}
         <nav
           aria-label="Explore discovery chapters"
-          className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1"
+          className="no-scrollbar flex items-center gap-2 overflow-x-auto pt-1 pb-1"
         >
           {EXPLORE_PAGES.map((item) => {
             const isActive = item.page === currentPage;
@@ -132,16 +129,23 @@ export function ExploreProgressHeader({
                 type="button"
                 onClick={() => onSelectPage(item.page)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`inline-flex min-h-[38px] items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B] ${
+                className={`relative inline-flex min-h-[36px] items-center gap-2 rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B] ${
                   isActive
-                    ? 'border-[#D8FF4B] bg-[#1B3D30] text-[#D8FF4B]'
-                    : 'border-[#F5EFE2]/12 bg-[#143025] text-[#C6B7E2] hover:border-[#F5EFE2]/30 hover:text-[#F5EFE2]'
+                    ? 'border-[#D8FF4B]/60 bg-[#143025] text-[#D8FF4B]'
+                    : 'border-[#F5EFE2]/10 bg-[#0E231B] text-[#C6B7E2] hover:border-[#F5EFE2]/25 hover:text-[#F5EFE2]'
                 }`}
               >
-                <span className="font-mono-tabular text-[11px] opacity-85">
+                <span className="font-mono-tabular text-[11px] opacity-80">
                   {item.num}
                 </span>
                 <span>{item.shortLabel}</span>
+                {isActive && !prefersReduced && (
+                  <motion.span
+                    layoutId="explore-chapter-ink"
+                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                    className="absolute inset-x-0 -bottom-[1px] h-0.5 bg-[#D8FF4B] rounded-full"
+                  />
+                )}
               </button>
             );
           })}
