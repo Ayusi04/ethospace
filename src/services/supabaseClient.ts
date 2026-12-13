@@ -1,11 +1,30 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL ?? '';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY ?? '';
+const getEnv = (key: string): string => {
+  try {
+    if (typeof import.meta !== 'undefined' && (import.meta as any).env) {
+      return (import.meta as any).env[key] ?? '';
+    }
+  } catch {
+    // ignore
+  }
+  try {
+    const globalProcess = (globalThis as any).process;
+    if (globalProcess && globalProcess.env) {
+      return globalProcess.env[key] ?? '';
+    }
+  } catch {
+    // ignore
+  }
+  return '';
+};
 
-if (!supabaseUrl || !supabaseAnonKey) {
+const supabaseUrl = getEnv('VITE_SUPABASE_URL');
+const supabaseAnonKey = getEnv('VITE_SUPABASE_ANON_KEY');
+
+if (!supabaseUrl || !supabaseAnonKey || supabaseUrl.includes('placeholder')) {
   console.warn(
-    '[Ethospace Supabase] VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are not fully configured in environment variables. Supabase features will operate in safe fallback mode until configured.'
+    '[Ethospace Supabase] VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are not configured in environment variables. Supabase features will operate in safe fallback mode until configured.'
   );
 }
 
