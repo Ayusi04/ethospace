@@ -43,20 +43,11 @@ export function TopNav({
           data-cursor="Home"
           className="font-display flex items-center gap-2.5 text-lg font-semibold tracking-tight text-[#F5EFE2] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B] rounded-sm"
         >
-          <motion.svg
-            whileHover={{ rotate: 45 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="h-5 w-5 text-[#D8FF4B] shrink-0"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-          >
-            <circle cx="12" cy="12" r="8.5" className="opacity-55" />
-            <circle cx="12" cy="12" r="3" className="text-[#C6B7E2]" stroke="currentColor" />
-            <path d="M12 1.5v3.5M12 19v3.5M1.5 12H5M19 12h3.5" strokeLinecap="round" />
-          </motion.svg>
+          <img
+            src="/assets/aistudio/image_d28f62e3.png"
+            alt="Ethospace Logo"
+            className="h-7 w-7 rounded-lg object-cover shadow-sm ring-1 ring-[#D8FF4B]/40"
+          />
           <span>ETHOSPACE</span>
         </button>
 
