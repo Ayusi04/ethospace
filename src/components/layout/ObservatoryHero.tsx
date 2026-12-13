@@ -8,7 +8,7 @@ import {
 } from 'framer-motion';
 import { ArrowDownRight, Compass, Navigation } from 'lucide-react';
 import { MouseEvent, useRef } from 'react';
-import heroLandscape from '../../assets/images/hero_atmospheric_landscape_1796912946040.jpg';
+import heroLandscape from '../../assets/images/hero_atmospheric_landscape_1796912946040.webp';
 import { VERIFIED_HIDDEN_CORNERS } from '../../data/hiddenCornersData';
 import { ATLAS_LANDMARK_WIKI_TITLES } from '../../data/landmarkWikiTitles';
 import { WEST_BENGAL_PLACES } from '../../data/westBengalPlaces';
