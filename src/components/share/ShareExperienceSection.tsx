@@ -318,7 +318,10 @@ export function ShareExperienceSection({
                     {rating} out of 5 stars
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div aria-live="polite" className="sr-only">
+                  {`Current rating set to ${rating} out of 5 stars`}
+                </div>
+                <div className="flex items-center gap-2" role="group" aria-label="Experience rating selector">
                   {[1, 2, 3, 4, 5].map((starValue) => {
                     const isFilled =
                       hoverRating > 0 ? starValue <= hoverRating : starValue <= rating;

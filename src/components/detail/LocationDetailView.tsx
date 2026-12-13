@@ -513,67 +513,67 @@ export function LocationDetailView({
       </div>
 
       {/* Spatial Metrics Row */}
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <div className="border border-[#F5EFE2]/12 bg-[#143025] p-4">
-          <div className="flex items-center gap-2 text-xs text-[#C6B7E2]">
-            <Accessibility className="h-4 w-4 text-[#D8FF4B]" aria-hidden="true" />
-            <span>Accessibility Rating</span>
+      <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="border border-[#F5EFE2]/12 bg-[#143025] p-3.5 sm:p-4 min-w-0 overflow-hidden">
+          <div className="flex items-center gap-2 text-[11px] sm:text-xs text-[#C6B7E2] truncate">
+            <Accessibility className="h-4 w-4 shrink-0 text-[#D8FF4B]" aria-hidden="true" />
+            <span className="truncate">Accessibility Rating</span>
           </div>
-          <p className="mt-2 font-mono-tabular text-2xl font-semibold text-[#F5EFE2]">
+          <p className="mt-2 font-mono-tabular text-xl sm:text-2xl font-semibold text-[#F5EFE2] truncate">
             {formatRating(place.metrics.accessibilityRating)}{' '}
-            <span className="text-xs text-[#C6B7E2]/60">/ 5.0</span>
+            <span className="text-[11px] sm:text-xs text-[#C6B7E2]/60">/ 5.0</span>
           </p>
-          <p className="mt-1 text-xs text-[#C6B7E2]">
+          <p className="mt-1 text-[11px] sm:text-xs text-[#C6B7E2] truncate">
             {getAccessibilityLabel(place.metrics.accessibilityRating)}
           </p>
         </div>
 
-        <div className="border border-[#F5EFE2]/12 bg-[#143025] p-4">
-          <div className="flex items-center gap-2 text-xs text-[#C6B7E2]">
-            <Building2 className="h-4 w-4 text-[#D8FF4B]" aria-hidden="true" />
-            <span>Infrastructure Rating</span>
+        <div className="border border-[#F5EFE2]/12 bg-[#143025] p-3.5 sm:p-4 min-w-0 overflow-hidden">
+          <div className="flex items-center gap-2 text-[11px] sm:text-xs text-[#C6B7E2] truncate">
+            <Building2 className="h-4 w-4 shrink-0 text-[#D8FF4B]" aria-hidden="true" />
+            <span className="truncate">Infrastructure Rating</span>
           </div>
-          <p className="mt-2 font-mono-tabular text-2xl font-semibold text-[#F5EFE2]">
+          <p className="mt-2 font-mono-tabular text-xl sm:text-2xl font-semibold text-[#F5EFE2] truncate">
             {formatRating(place.metrics.infrastructureRating)}{' '}
-            <span className="text-xs text-[#C6B7E2]/60">/ 5.0</span>
+            <span className="text-[11px] sm:text-xs text-[#C6B7E2]/60">/ 5.0</span>
           </p>
-          <p className="mt-1 text-xs text-[#C6B7E2]">Seating, lighting &amp; shelter</p>
+          <p className="mt-1 text-[11px] sm:text-xs text-[#C6B7E2] truncate">Seating, lighting &amp; shelter</p>
         </div>
 
-        <div className="border border-[#F5EFE2]/12 bg-[#143025] p-4">
-          <div className="flex items-center gap-2 text-xs text-[#C6B7E2]">
-            <Navigation className="h-4 w-4 text-[#D8FF4B]" aria-hidden="true" />
-            <span>Navigation Clarity</span>
+        <div className="border border-[#F5EFE2]/12 bg-[#143025] p-3.5 sm:p-4 min-w-0 overflow-hidden">
+          <div className="flex items-center gap-2 text-[11px] sm:text-xs text-[#C6B7E2] truncate">
+            <Navigation className="h-4 w-4 shrink-0 text-[#D8FF4B]" aria-hidden="true" />
+            <span className="truncate">Navigation Clarity</span>
           </div>
-          <p className="mt-2 font-mono-tabular text-2xl font-semibold text-[#F5EFE2]">
+          <p className="mt-2 font-mono-tabular text-xl sm:text-2xl font-semibold text-[#F5EFE2] truncate">
             {formatRating(place.metrics.navigationRating)}{' '}
-            <span className="text-xs text-[#C6B7E2]/60">/ 5.0</span>
+            <span className="text-[11px] sm:text-xs text-[#C6B7E2]/60">/ 5.0</span>
           </p>
-          <p className="mt-1 text-xs text-[#C6B7E2]">Wayfinding &amp; legibility</p>
+          <p className="mt-1 text-[11px] sm:text-xs text-[#C6B7E2] truncate">Wayfinding &amp; legibility</p>
         </div>
 
-        <div className="border border-[#F5EFE2]/12 bg-[#143025] p-4">
-          <div className="flex items-center gap-2 text-xs text-[#C6B7E2]">
-            <Volume2 className="h-4 w-4 text-[#D8FF4B]" aria-hidden="true" />
-            <span>Sensory Comfort</span>
+        <div className="border border-[#F5EFE2]/12 bg-[#143025] p-3.5 sm:p-4 min-w-0 overflow-hidden">
+          <div className="flex items-center gap-2 text-[11px] sm:text-xs text-[#C6B7E2] truncate">
+            <Volume2 className="h-4 w-4 shrink-0 text-[#D8FF4B]" aria-hidden="true" />
+            <span className="truncate">Sensory Comfort</span>
           </div>
-          <p className="mt-2 font-mono-tabular text-2xl font-semibold text-[#F5EFE2]">
+          <p className="mt-2 font-mono-tabular text-xl sm:text-2xl font-semibold text-[#F5EFE2] truncate">
             {formatRating(place.metrics.sensoryComfort)}{' '}
-            <span className="text-xs text-[#C6B7E2]/60">/ 5.0</span>
+            <span className="text-[11px] sm:text-xs text-[#C6B7E2]/60">/ 5.0</span>
           </p>
-          <p className="mt-1 text-xs text-[#C6B7E2]">Noise, thermal &amp; crowd load</p>
+          <p className="mt-1 text-[11px] sm:text-xs text-[#C6B7E2] truncate">Noise, thermal &amp; crowd load</p>
         </div>
 
-        <div className="border border-[#F5EFE2]/12 bg-[#143025] p-4">
-          <div className="flex items-center gap-2 text-xs text-[#C6B7E2]">
-            <ShieldCheck className="h-4 w-4 text-[#9BE0B8]" aria-hidden="true" />
-            <span>Safety Perception</span>
+        <div className="border border-[#F5EFE2]/12 bg-[#143025] p-3.5 sm:p-4 min-w-0 overflow-hidden">
+          <div className="flex items-center gap-2 text-[11px] sm:text-xs text-[#C6B7E2] truncate">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[#9BE0B8]" aria-hidden="true" />
+            <span className="truncate">Safety Perception</span>
           </div>
-          <p className="mt-2 font-mono-tabular text-2xl font-semibold text-[#F5EFE2]">
+          <p className="mt-2 font-mono-tabular text-xl sm:text-2xl font-semibold text-[#F5EFE2] truncate">
             {formatRating(place.metrics.safetyPerception)}{' '}
-            <span className="text-xs text-[#C6B7E2]/60">/ 5.0</span>
+            <span className="text-[11px] sm:text-xs text-[#C6B7E2]/60">/ 5.0</span>
           </p>
-          <p className="mt-1 text-xs text-[#C6B7E2]">Perceived comfort &amp; visibility</p>
+          <p className="mt-1 text-[11px] sm:text-xs text-[#C6B7E2] truncate">Perceived comfort &amp; visibility</p>
         </div>
       </div>
 
@@ -998,7 +998,10 @@ export function LocationDetailView({
 
                 <div className="space-y-1.5">
                   <span className="block text-xs text-[#C6B7E2]">Rating (1 to 5 stars)</span>
-                  <div className="flex items-center gap-1.5">
+                  <div aria-live="polite" className="sr-only">
+                    {`Selected rating: ${newRating} out of 5 stars`}
+                  </div>
+                  <div className="flex items-center gap-1.5" role="group" aria-label="Review rating selector">
                     {[1, 2, 3, 4, 5].map((s) => {
                       const isFilled =
                         newHoverRating > 0 ? s <= newHoverRating : s <= newRating;
@@ -1133,7 +1136,10 @@ export function LocationDetailView({
 
                         <div className="space-y-1">
                           <span className="block text-xs text-[#C6B7E2]">Rating</span>
-                          <div className="flex items-center gap-1">
+                          <div aria-live="polite" className="sr-only">
+                            {`Selected edit rating: ${editRating} out of 5 stars`}
+                          </div>
+                          <div className="flex items-center gap-1" role="group" aria-label="Edit review rating selector">
                             {[1, 2, 3, 4, 5].map((s) => (
                               <button
                                 key={s}
@@ -1141,7 +1147,8 @@ export function LocationDetailView({
                                 onClick={() => setEditRating(s)}
                                 onMouseEnter={() => setEditHoverRating(s)}
                                 onMouseLeave={() => setEditHoverRating(0)}
-                                className="p-1 hover:scale-110"
+                                aria-label={`Rate ${s} stars`}
+                                className="p-1 rounded hover:scale-110 focus:outline-none focus:ring-2 focus:ring-[#D8FF4B]"
                               >
                                 <Star
                                   className={`h-5 w-5 ${

@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActiveSection } from '../../types/place';
 import { MagneticButton } from '../motion/MagneticButton';
 
@@ -29,6 +29,29 @@ export function TopNav({
   onOpenShare,
 }: TopNavProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
 
   const handleNav = (section: ActiveSection) => {
     setMobileMenuOpen(false);
@@ -119,31 +142,41 @@ export function TopNav({
         </div>
       </div>
 
-      {/* Compact Mobile Drawer */}
+      {/* Compact Mobile Drawer & Backdrop */}
       {mobileMenuOpen && (
-        <div className="border-t border-[#F5EFE2]/10 bg-[#0E231B] px-4 py-3 md:hidden">
-          <div className="flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNav(item.id)}
-                className={`flex items-center justify-between rounded-md px-3 py-2.5 text-left text-sm font-medium ${
-                  activeSection === item.id
-                    ? 'bg-[#143025] text-[#D8FF4B]'
-                    : 'text-[#F5EFE2]'
-                }`}
-              >
-                <span>{item.label}</span>
-                {item.id === 'saved' && savedCount > 0 && (
-                  <span className="font-mono-tabular text-xs text-[#C6B7E2]">
-                    {savedCount}
-                  </span>
-                )}
-              </button>
-            ))}
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs md:hidden"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="absolute top-full left-0 right-0 z-50 border-b border-[#F5EFE2]/15 bg-[#0E231B] px-4 py-4 shadow-xl md:hidden">
+            <div className="flex flex-col gap-1.5">
+              {NAV_ITEMS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNav(item.id)}
+                  className={`flex items-center justify-between rounded-md px-3.5 py-3 text-left text-sm font-medium transition-colors ${
+                    activeSection === item.id
+                      ? 'bg-[#143025] text-[#D8FF4B]'
+                      : 'text-[#F5EFE2] hover:bg-[#143025]/60'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {item.id === 'saved' && savedCount > 0 && (
+                    <span className="font-mono-tabular text-xs text-[#C6B7E2]">
+                      ({savedCount})
+                    </span>
+                  )}
+                  {item.id === 'profile' && isAuthenticated && (
+                    <span className="inline-block h-2 w-2 rounded-full bg-[#9BE0B8]" />
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </header>
   );
