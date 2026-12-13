@@ -85,6 +85,46 @@ export async function fetchPlacePhotos(placeId: string): Promise<DatabasePlacePh
 }
 
 /**
+ * Test querying place_photos table separately with a limit (up to 5 records).
+ */
+export async function fetchAllPlacePhotosSample(limit = 5): Promise<{
+  photos: DatabasePlacePhoto[];
+  error: string | null;
+  isEmpty: boolean;
+}> {
+  if (!isSupabaseConfigured()) {
+    return {
+      photos: [],
+      error: 'Supabase URL and Anon Key are not configured in environment variables.',
+      isEmpty: true,
+    };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('place_photos')
+      .select('*')
+      .limit(limit);
+
+    if (error) {
+      console.error('[Ethospace Supabase] Error fetching place_photos sample:', error.message);
+      return { photos: [], error: error.message, isEmpty: true };
+    }
+
+    const photos = (data as DatabasePlacePhoto[]) ?? [];
+    return {
+      photos,
+      error: null,
+      isEmpty: photos.length === 0,
+    };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[Ethospace Supabase] Unexpected error fetching place_photos sample:', message);
+    return { photos: [], error: message, isEmpty: true };
+  }
+}
+
+/**
  * Fetch favourites for a given user ID.
  */
 export async function fetchFavourites(userId: string): Promise<DatabaseFavourite[]> {
