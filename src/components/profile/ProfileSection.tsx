@@ -1,20 +1,25 @@
 import { User as SupabaseUser } from '@supabase/supabase-js';
 import {
+  AlertCircle,
   BookOpen,
   Bookmark,
   Check,
   Compass,
   Feather,
+  Loader2,
   MapPin,
   PlusCircle,
+  Sliders,
+  Sparkles,
   User,
 } from 'lucide-react';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import {
   AuthActionResult,
   ProfileUpdateInput,
   SignInInput,
   SignUpInput,
+  UserPreferencesUpdateInput,
 } from '../../hooks/useSupabaseAuth';
 import { StoredContribution } from '../../services/placeAnalyticsService';
 import {
@@ -26,12 +31,46 @@ import {
   PlaceRecord,
   ProfileSubTab,
 } from '../../types/place';
-import { DatabaseProfile } from '../../types/supabase';
+import {
+  DatabaseProfile,
+  DatabaseUserPreference,
+  UserBudgetPreference,
+} from '../../types/supabase';
 import { CommunityCornerForm } from '../hiddenCorners/CommunityCornerForm';
 import { ShareExperienceSection } from '../share/ShareExperienceSection';
 import { AccountAuthPanel } from './AccountAuthPanel';
 
 const PROFILE_PREFS_KEY = 'ethospace_explorer_profile_v1';
+const LOCAL_TRAVEL_PREFS_KEY = 'ethospace_user_preferences_v1';
+
+const AVAILABLE_VIBES = [
+  'Peaceful',
+  'Nostalgic',
+  'Lively',
+  'Melancholic',
+  'Mystical',
+  'Contemplative',
+  'Majestic',
+  'Cozy',
+  'Creative',
+];
+
+const AVAILABLE_CATEGORIES = [
+  'Heritage & Culture',
+  'Cafés & Restaurants',
+  'Nature & Parks',
+  'Spiritual & Sacred',
+  'Photography Spots',
+  'Books & Quietude',
+  'Art & Craft',
+];
+
+const BUDGET_OPTIONS: { label: string; value: UserBudgetPreference }[] = [
+  { label: 'Any / Flexible', value: 'Flexible' },
+  { label: 'Low (Budget-conscious)', value: 'Low' },
+  { label: 'Medium (Moderate)', value: 'Medium' },
+  { label: 'High (Premium / Fine dining)', value: 'High' },
+];
 
 interface ExplorerPrefs {
   alias: string;
@@ -49,6 +88,31 @@ function loadProfilePrefs(): ExplorerPrefs {
     };
   } catch {
     return { alias: 'Field Observer', homeCity: 'Kolkata' };
+  }
+}
+
+interface GuestTravelPrefs {
+  preferredVibes: string[];
+  preferredCategories: string[];
+  budget: UserBudgetPreference;
+}
+
+function loadGuestTravelPrefs(): GuestTravelPrefs {
+  try {
+    const raw = window.localStorage.getItem(LOCAL_TRAVEL_PREFS_KEY);
+    if (!raw) return { preferredVibes: [], preferredCategories: [], budget: null };
+    const parsed = JSON.parse(raw);
+    return {
+      preferredVibes: Array.isArray(parsed.preferredVibes) ? parsed.preferredVibes : [],
+      preferredCategories: Array.isArray(parsed.preferredCategories)
+        ? parsed.preferredCategories
+        : [],
+      budget: ['Low', 'Medium', 'High', 'Flexible'].includes(parsed.budget)
+        ? parsed.budget
+        : null,
+    };
+  } catch {
+    return { preferredVibes: [], preferredCategories: [], budget: null };
   }
 }
 
@@ -70,6 +134,12 @@ interface ProfileSectionProps {
   onOpenMethodology: () => void;
   authUser: SupabaseUser | null;
   authProfile: DatabaseProfile | null;
+  userPreferences?: DatabaseUserPreference | null;
+  isPreferencesLoading?: boolean;
+  isPreferencesSaving?: boolean;
+  preferencesError?: string | null;
+  preferencesNotice?: string | null;
+  onSaveUserPreferences?: (input: UserPreferencesUpdateInput) => Promise<boolean>;
   isAuthInitializing: boolean;
   isAuthenticating: boolean;
   isProfileLoading: boolean;
@@ -103,6 +173,12 @@ export function ProfileSection({
   onOpenMethodology,
   authUser,
   authProfile,
+  userPreferences,
+  isPreferencesLoading,
+  isPreferencesSaving,
+  preferencesError,
+  preferencesNotice,
+  onSaveUserPreferences,
   isAuthInitializing,
   isAuthenticating,
   isProfileLoading,
@@ -123,6 +199,68 @@ export function ProfileSection({
   const [aliasInput, setAliasInput] = useState(prefs.alias);
   const [cityInput, setCityInput] = useState(prefs.homeCity);
   const [savedToast, setSavedToast] = useState(false);
+
+  // Travel & Atmosphere Preferences State (public.user_preferences)
+  const [selectedVibes, setSelectedVibes] = useState<string[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedBudget, setSelectedBudget] = useState<UserBudgetPreference>(null);
+  const [travelSavedToast, setTravelSavedToast] = useState(false);
+
+  useEffect(() => {
+    if (authUser && userPreferences) {
+      setSelectedVibes(userPreferences.preferred_vibes || []);
+      setSelectedCategories(userPreferences.preferred_categories || []);
+      setSelectedBudget(userPreferences.budget || null);
+    } else if (!authUser) {
+      const guest = loadGuestTravelPrefs();
+      setSelectedVibes(guest.preferredVibes);
+      setSelectedCategories(guest.preferredCategories);
+      setSelectedBudget(guest.budget);
+    }
+  }, [authUser, userPreferences]);
+
+  const toggleVibe = (vibe: string) => {
+    setSelectedVibes((prev) =>
+      prev.includes(vibe) ? prev.filter((v) => v !== vibe) : [...prev, vibe]
+    );
+  };
+
+  const toggleCategory = (cat: string) => {
+    setSelectedCategories((prev) =>
+      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
+    );
+  };
+
+  const handleSaveTravelPrefs = async (e: FormEvent) => {
+    e.preventDefault();
+    if (authUser && onSaveUserPreferences) {
+      const ok = await onSaveUserPreferences({
+        preferredVibes: selectedVibes,
+        preferredCategories: selectedCategories,
+        budget: selectedBudget,
+      });
+      if (ok) {
+        setTravelSavedToast(true);
+        window.setTimeout(() => setTravelSavedToast(false), 2400);
+      }
+    } else {
+      const guestPayload: GuestTravelPrefs = {
+        preferredVibes: selectedVibes,
+        preferredCategories: selectedCategories,
+        budget: selectedBudget,
+      };
+      try {
+        window.localStorage.setItem(
+          LOCAL_TRAVEL_PREFS_KEY,
+          JSON.stringify(guestPayload)
+        );
+      } catch {
+        // ignore
+      }
+      setTravelSavedToast(true);
+      window.setTimeout(() => setTravelSavedToast(false), 2400);
+    }
+  };
 
   const headerTitle = authUser
     ? authProfile?.full_name ||
@@ -453,6 +591,176 @@ export function ProfileSection({
               )}
             </div>
           </div>
+
+          {/* Travel & Atmosphere Preferences (public.user_preferences) */}
+          <form
+            onSubmit={handleSaveTravelPrefs}
+            className="border border-[#F5EFE2]/12 bg-[#143025] p-6 sm:p-7 space-y-6"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F5EFE2]/10 pb-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <Sliders className="h-4 w-4 text-[#D8FF4B]" aria-hidden="true" />
+                  <h2 className="font-display text-xl font-normal text-[#F5EFE2]">
+                    Travel &amp; Atmosphere Preferences
+                  </h2>
+                  {authUser && (
+                    <span className="font-mono-tabular text-[10px] text-[#D8FF4B] bg-[#0E231B] border border-[#D8FF4B]/35 px-2 py-0.5 rounded">
+                      Synced with Supabase Account
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-xs text-[#C6B7E2]">
+                  Customize your personal discovery algorithm. Preferences help match you with spaces matching your desired emotional resonances.
+                </p>
+              </div>
+
+              {authUser && isPreferencesLoading && (
+                <span className="inline-flex items-center gap-1.5 text-xs text-[#C6B7E2] font-mono-tabular">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#D8FF4B]" />
+                  <span>Loading preferences...</span>
+                </span>
+              )}
+            </div>
+
+            {preferencesNotice && (
+              <div className="rounded-md border border-[#D8FF4B]/40 bg-[#0E231B] p-3 text-xs text-[#D8FF4B]">
+                {preferencesNotice}
+              </div>
+            )}
+
+            {preferencesError && (
+              <div className="rounded-md border border-[#F09B8C]/40 bg-[#0E231B] p-3 text-xs text-[#F09B8C] flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{preferencesError}</span>
+              </div>
+            )}
+
+            {/* Preferred Emotional Vibes */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-medium uppercase tracking-wider text-[#C6B7E2]">
+                  Preferred Atmosphere &amp; Emotional Resonances
+                </label>
+                <span className="text-[11px] text-[#C6B7E2]/70 font-mono-tabular">
+                  {selectedVibes.length} selected
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {AVAILABLE_VIBES.map((vibe) => {
+                  const active = selectedVibes.includes(vibe);
+                  return (
+                    <button
+                      key={vibe}
+                      type="button"
+                      onClick={() => toggleVibe(vibe)}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                        active
+                          ? 'bg-[#D8FF4B] text-[#0E231B]'
+                          : 'border border-[#F5EFE2]/16 bg-[#0E231B] text-[#F5EFE2] hover:border-[#D8FF4B]/50'
+                      }`}
+                    >
+                      <span>{vibe}</span>
+                      {active && <Check className="h-3 w-3 stroke-[3]" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Preferred Categories */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-medium uppercase tracking-wider text-[#C6B7E2]">
+                  Preferred Destination Types &amp; Categories
+                </label>
+                <span className="text-[11px] text-[#C6B7E2]/70 font-mono-tabular">
+                  {selectedCategories.length} selected
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {AVAILABLE_CATEGORIES.map((cat) => {
+                  const active = selectedCategories.includes(cat);
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => toggleCategory(cat)}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                        active
+                          ? 'bg-[#9BE0B8] text-[#0E231B]'
+                          : 'border border-[#F5EFE2]/16 bg-[#0E231B] text-[#F5EFE2] hover:border-[#9BE0B8]/50'
+                      }`}
+                    >
+                      <span>{cat}</span>
+                      {active && <Check className="h-3 w-3 stroke-[3]" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Budget Comfort Preference */}
+            <div className="space-y-2.5">
+              <label className="block text-xs font-medium uppercase tracking-wider text-[#C6B7E2]">
+                Budget Comfort
+              </label>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {BUDGET_OPTIONS.map((opt) => {
+                  const active = selectedBudget === opt.value;
+                  return (
+                    <button
+                      key={opt.label}
+                      type="button"
+                      onClick={() => setSelectedBudget(opt.value)}
+                      className={`rounded-md border p-3 text-left transition-colors ${
+                        active
+                          ? 'border-[#D8FF4B] bg-[#1B3D30]'
+                          : 'border-[#F5EFE2]/14 bg-[#0E231B] hover:border-[#F5EFE2]/35'
+                      }`}
+                    >
+                      <span className="block text-xs font-semibold text-[#F5EFE2]">
+                        {opt.value ?? 'Any'}
+                      </span>
+                      <span className="block text-[11px] text-[#C6B7E2] mt-0.5">
+                        {opt.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#F5EFE2]/10 pt-5">
+              <span className="text-xs text-[#C6B7E2]">
+                {authUser
+                  ? 'Persists in your Supabase user_preferences record across all devices.'
+                  : 'Saved to browser storage · Sign in to sync across devices.'}
+              </span>
+              <button
+                type="submit"
+                disabled={isPreferencesSaving}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-[#D8FF4B] px-5 py-2 text-xs font-semibold text-[#0E231B] hover:bg-[#e5ff78] transition-colors disabled:opacity-60"
+              >
+                {isPreferencesSaving ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <span>Saving...</span>
+                  </>
+                ) : travelSavedToast ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    <span>Saved Preferences</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>Save Travel Preferences</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
@@ -462,6 +770,7 @@ export function ProfileSection({
           presetPlaceId={sharePresetPlaceId}
           onSubmitExperience={onSubmitExperience}
           onInspectPlace={onInspectPlace}
+          authUser={authUser}
         />
       )}
 

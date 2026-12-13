@@ -3,7 +3,10 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 const getEnv = (key: string): string => {
   try {
     if (typeof import.meta !== 'undefined' && (import.meta as any).env) {
-      return (import.meta as any).env[key] ?? '';
+      const val = (import.meta as any).env[key];
+      if (typeof val === 'string' && val.trim().length > 0) {
+        return val;
+      }
     }
   } catch {
     // ignore

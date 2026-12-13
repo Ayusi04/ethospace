@@ -5,8 +5,14 @@ import {
   ensureOwnProfile,
   fetchOwnProfile,
   updateOwnProfile,
+  fetchUserPreferences,
+  upsertUserPreferences,
 } from '../services/supabaseService';
-import { DatabaseProfile } from '../types/supabase';
+import {
+  DatabaseProfile,
+  DatabaseUserPreference,
+  UserBudgetPreference,
+} from '../types/supabase';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -26,6 +32,12 @@ export interface ProfileUpdateInput {
   username: string;
   fullName: string;
   avatarUrl: string;
+}
+
+export interface UserPreferencesUpdateInput {
+  preferredVibes?: string[];
+  preferredCategories?: string[];
+  budget?: UserBudgetPreference;
 }
 
 export interface AuthActionResult {
@@ -55,11 +67,14 @@ export function useSupabaseAuth() {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<DatabaseProfile | null>(null);
+  const [preferences, setPreferences] = useState<DatabaseUserPreference | null>(null);
 
   const [isAuthInitializing, setIsAuthInitializing] = useState<boolean>(true);
   const [isAuthenticating, setIsAuthenticating] = useState<boolean>(false);
   const [isProfileLoading, setIsProfileLoading] = useState<boolean>(false);
   const [isProfileSaving, setIsProfileSaving] = useState<boolean>(false);
+  const [isPreferencesLoading, setIsPreferencesLoading] = useState<boolean>(false);
+  const [isPreferencesSaving, setIsPreferencesSaving] = useState<boolean>(false);
 
   const [authError, setAuthError] = useState<string | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
@@ -68,6 +83,8 @@ export function useSupabaseAuth() {
   );
   const [profileError, setProfileError] = useState<string | null>(null);
   const [profileNotice, setProfileNotice] = useState<string | null>(null);
+  const [preferencesError, setPreferencesError] = useState<string | null>(null);
+  const [preferencesNotice, setPreferencesNotice] = useState<string | null>(null);
 
   const inFlightAuthRef = useRef(false);
   const inFlightProfileSaveRef = useRef(false);
@@ -110,6 +127,9 @@ export function useSupabaseAuth() {
         setProfile(null);
         setProfileError(null);
         setProfileNotice(null);
+        setPreferences(null);
+        setPreferencesError(null);
+        setPreferencesNotice(null);
       } else if (event === 'SIGNED_IN') {
         setPendingVerificationEmail(null);
         setAuthError(null);
@@ -128,12 +148,16 @@ export function useSupabaseAuth() {
     if (!activeUserId) {
       setProfile(null);
       setIsProfileLoading(false);
+      setPreferences(null);
+      setIsPreferencesLoading(false);
       return;
     }
 
     let cancelled = false;
     setIsProfileLoading(true);
     setProfileError(null);
+    setIsPreferencesLoading(true);
+    setPreferencesError(null);
 
     const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
     const metaFullName =
@@ -172,6 +196,25 @@ export function useSupabaseAuth() {
       .finally(() => {
         if (!cancelled) {
           setIsProfileLoading(false);
+        }
+      });
+
+    fetchUserPreferences(activeUserId)
+      .then((res) => {
+        if (cancelled) return;
+        if (res.error) {
+          setPreferencesError(res.error);
+        } else {
+          setPreferences(res.preferences);
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setPreferencesError(err instanceof Error ? err.message : String(err));
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsPreferencesLoading(false);
         }
       });
 
@@ -401,12 +444,15 @@ export function useSupabaseAuth() {
         return { ok: false, message: msg };
       }
 
-      // Immediately clear authenticated session and profile memory while keeping guest localStorage intact
+      // Immediately clear authenticated session, profile and preferences memory while keeping guest localStorage intact
       setSession(null);
       setUser(null);
       setProfile(null);
       setProfileError(null);
       setProfileNotice(null);
+      setPreferences(null);
+      setPreferencesError(null);
+      setPreferencesNotice(null);
       setPendingVerificationEmail(null);
       setAuthNotice('Signed out. Guest browsing and local bookmarks remain preserved.');
       return { ok: true };
@@ -464,20 +510,54 @@ export function useSupabaseAuth() {
     [user?.id]
   );
 
+  const savePreferences = useCallback(
+    async (input: UserPreferencesUpdateInput): Promise<boolean> => {
+      if (!user?.id) return false;
+      setIsPreferencesSaving(true);
+      setPreferencesError(null);
+      setPreferencesNotice(null);
+
+      try {
+        const res = await upsertUserPreferences({
+          preferred_vibes: input.preferredVibes,
+          preferred_categories: input.preferredCategories,
+          budget: input.budget,
+        });
+
+        if (res.error) {
+          setPreferencesError(res.error);
+          return false;
+        }
+
+        setPreferences(res.preferences);
+        setPreferencesNotice('Preferences saved to your account.');
+        return true;
+      } finally {
+        setIsPreferencesSaving(false);
+      }
+    },
+    [user?.id]
+  );
+
   return {
     session,
     user,
     profile,
+    preferences,
     isAuthenticated: Boolean(user),
     isAuthInitializing,
     isAuthenticating,
     isProfileLoading,
     isProfileSaving,
+    isPreferencesLoading,
+    isPreferencesSaving,
     authError,
     authNotice,
     pendingVerificationEmail,
     profileError,
     profileNotice,
+    preferencesError,
+    preferencesNotice,
     clearAuthMessages,
     signUp,
     signIn,
@@ -485,5 +565,6 @@ export function useSupabaseAuth() {
     signOut,
     refreshProfile,
     saveProfile,
+    savePreferences,
   };
 }

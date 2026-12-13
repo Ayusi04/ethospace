@@ -233,6 +233,7 @@ export function App() {
                   onBack={closePlaceDetail}
                   onOpenOnMap={handleLocateOnMap}
                   onShareForPlace={openShareForPlace}
+                  authUser={auth.user}
                 />
               </Suspense>
             ) : (
@@ -332,6 +333,12 @@ export function App() {
                       onOpenMethodology={() => setIsMethodologyOpen(true)}
                       authUser={auth.user}
                       authProfile={auth.profile}
+                      userPreferences={auth.preferences}
+                      isPreferencesLoading={auth.isPreferencesLoading}
+                      isPreferencesSaving={auth.isPreferencesSaving}
+                      preferencesError={auth.preferencesError}
+                      preferencesNotice={auth.preferencesNotice}
+                      onSaveUserPreferences={auth.savePreferences}
                       isAuthInitializing={auth.isAuthInitializing}
                       isAuthenticating={auth.isAuthenticating}
                       isProfileLoading={auth.isProfileLoading}

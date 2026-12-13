@@ -1,19 +1,27 @@
+import { User as SupabaseUser } from '@supabase/supabase-js';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   Accessibility,
+  AlertCircle,
   ArrowLeft,
   Building2,
   Clock,
   Compass,
+  Edit3,
   ExternalLink,
   Feather,
   Globe,
+  Loader2,
   MapPin,
+  MessageSquare,
   Navigation,
+  RefreshCw,
   ShieldCheck,
   Star,
+  Trash2,
   Volume2,
 } from 'lucide-react';
+import { FormEvent, useCallback, useEffect, useState } from 'react';
 import {
   Area,
   AreaChart,
@@ -42,7 +50,15 @@ import {
   getPlaceEmotionMeta,
   getSentimentProfile,
 } from '../../services/placeAnalyticsService';
+import {
+  createReview,
+  deleteReview,
+  fetchReviews,
+  resolveSupabasePlaceUuid,
+  updateReview,
+} from '../../services/supabaseService';
 import { PlaceRecord } from '../../types/place';
+import { DatabaseReview } from '../../types/supabase';
 import {
   formatCoordinates,
   formatCount,
@@ -57,6 +73,7 @@ interface LocationDetailViewProps {
   onBack: () => void;
   onOpenOnMap: (placeId: string) => void;
   onShareForPlace: (placeId: string) => void;
+  authUser?: SupabaseUser | null;
 }
 
 export function LocationDetailView({
@@ -64,6 +81,7 @@ export function LocationDetailView({
   onBack,
   onOpenOnMap,
   onShareForPlace,
+  authUser,
 }: LocationDetailViewProps) {
   const shouldReduceMotion = useReducedMotion();
   const sentiment = getSentimentProfile(place.metrics.peiScore);
@@ -86,6 +104,137 @@ export function LocationDetailView({
     sanitizeExternalUrl(details?.googleMapsUri) ??
     `https://www.openstreetmap.org/directions?to=${place.coordinates.lat}%2C${place.coordinates.lng}`;
   const safeWebsiteUri = sanitizeExternalUrl(details?.websiteUri);
+
+  // Supabase Community Reviews integration
+  const supabasePlaceId = resolveSupabasePlaceUuid(place);
+  const [communityReviews, setCommunityReviews] = useState<DatabaseReview[]>([]);
+  const [isLoadingReviews, setIsLoadingReviews] = useState(false);
+  const [reviewsError, setReviewsError] = useState<string | null>(null);
+  const [reviewNotice, setReviewNotice] = useState<string | null>(null);
+
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newRating, setNewRating] = useState(5);
+  const [newHoverRating, setNewHoverRating] = useState(0);
+  const [newComment, setNewComment] = useState('');
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+
+  const [editingReviewId, setEditingReviewId] = useState<string | null>(null);
+  const [editRating, setEditRating] = useState(5);
+  const [editHoverRating, setEditHoverRating] = useState(0);
+  const [editComment, setEditComment] = useState('');
+  const [isUpdatingReview, setIsUpdatingReview] = useState(false);
+  const [deletingReviewId, setDeletingReviewId] = useState<string | null>(null);
+
+  const loadCommunityReviews = useCallback(async () => {
+    if (!supabasePlaceId) {
+      setCommunityReviews([]);
+      return;
+    }
+    setIsLoadingReviews(true);
+    setReviewsError(null);
+    try {
+      const res = await fetchReviews(supabasePlaceId);
+      if (res.error) {
+        setReviewsError(res.error);
+      } else {
+        setCommunityReviews(res.reviews);
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setReviewsError(msg);
+    } finally {
+      setIsLoadingReviews(false);
+    }
+  }, [supabasePlaceId]);
+
+  useEffect(() => {
+    loadCommunityReviews();
+  }, [loadCommunityReviews]);
+
+  const userOwnReview = authUser
+    ? communityReviews.find((r) => r.user_id === authUser.id)
+    : null;
+
+  const averageCommunityRating =
+    communityReviews.length > 0
+      ? (
+          communityReviews.reduce((sum, r) => sum + r.rating, 0) /
+          communityReviews.length
+        ).toFixed(1)
+      : null;
+
+  const handleCreateReview = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!supabasePlaceId || !authUser) return;
+    setIsSubmittingReview(true);
+    setReviewNotice(null);
+    setReviewsError(null);
+    try {
+      const res = await createReview(supabasePlaceId, newRating, newComment);
+      if (res.error) {
+        setReviewsError(res.error);
+      } else if (res.review) {
+        setCommunityReviews((prev) => [
+          res.review!,
+          ...prev.filter((r) => r.id !== res.review!.id),
+        ]);
+        setShowAddForm(false);
+        setNewComment('');
+        setNewRating(5);
+        setReviewNotice('Your review has been published.');
+      }
+    } finally {
+      setIsSubmittingReview(false);
+    }
+  };
+
+  const handleStartEdit = (rev: DatabaseReview) => {
+    setEditingReviewId(rev.id);
+    setEditRating(rev.rating);
+    setEditComment(rev.comment ?? '');
+    setReviewNotice(null);
+    setReviewsError(null);
+  };
+
+  const handleSaveEdit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!editingReviewId || !authUser) return;
+    setIsUpdatingReview(true);
+    setReviewNotice(null);
+    setReviewsError(null);
+    try {
+      const res = await updateReview(editingReviewId, editRating, editComment);
+      if (res.error) {
+        setReviewsError(res.error);
+      } else if (res.review) {
+        setCommunityReviews((prev) =>
+          prev.map((r) => (r.id === res.review!.id ? res.review! : r))
+        );
+        setEditingReviewId(null);
+        setReviewNotice('Your review has been updated.');
+      }
+    } finally {
+      setIsUpdatingReview(false);
+    }
+  };
+
+  const handleDeleteReview = async (reviewId: string) => {
+    if (!authUser) return;
+    setDeletingReviewId(reviewId);
+    setReviewNotice(null);
+    setReviewsError(null);
+    try {
+      const res = await deleteReview(reviewId);
+      if (res.error) {
+        setReviewsError(res.error);
+      } else {
+        setCommunityReviews((prev) => prev.filter((r) => r.id !== reviewId));
+        setReviewNotice('Your review has been removed.');
+      }
+    } finally {
+      setDeletingReviewId(null);
+    }
+  };
 
   const ringRadius = 48;
   const ringCircumference = 2 * Math.PI * ringRadius;
@@ -725,6 +874,423 @@ export function LocationDetailView({
           </div>
         </div>
       </div>
+
+      {/* Ethospace Community Reviews (Supabase Backend) */}
+      <section className="mt-6 border border-[#F5EFE2]/12 bg-[#143025] p-5 sm:p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F5EFE2]/10 pb-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="font-display text-lg font-semibold text-[#F5EFE2]">
+                Ethospace Community Reviews
+              </h2>
+              {supabasePlaceId && (
+                <span className="font-mono-tabular text-[10px] text-[#D8FF4B] bg-[#0E231B] border border-[#D8FF4B]/35 px-2 py-0.5 rounded">
+                  Live Supabase
+                </span>
+              )}
+            </div>
+            <p className="mt-0.5 text-xs text-[#C6B7E2]">
+              Direct reflections and ratings from registered Ethospace explorers.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            {averageCommunityRating != null && (
+              <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#0E231B] px-3 py-1.5 text-xs font-medium text-[#D8FF4B]">
+                <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                <span className="font-mono-tabular font-semibold text-sm">
+                  {averageCommunityRating}
+                </span>
+                <span className="text-[#C6B7E2]">
+                  ({communityReviews.length}{' '}
+                  {communityReviews.length === 1 ? 'review' : 'reviews'})
+                </span>
+              </span>
+            )}
+
+            {supabasePlaceId && authUser && !userOwnReview && !showAddForm && (
+              <button
+                type="button"
+                onClick={() => setShowAddForm(true)}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#D8FF4B] px-3.5 py-1.5 text-xs font-semibold text-[#0E231B] hover:bg-[#e5ff78] transition-colors whitespace-nowrap shrink-0"
+              >
+                <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Write a Review</span>
+              </button>
+            )}
+
+            {supabasePlaceId && (
+              <button
+                type="button"
+                onClick={loadCommunityReviews}
+                disabled={isLoadingReviews}
+                aria-label="Refresh community reviews"
+                className="rounded-md border border-[#F5EFE2]/15 p-1.5 text-[#C6B7E2] hover:text-[#F5EFE2] hover:border-[#D8FF4B] transition-colors disabled:opacity-60"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${isLoadingReviews ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {reviewNotice && (
+          <div className="rounded-md border border-[#D8FF4B]/40 bg-[#0E231B] p-3 text-xs text-[#D8FF4B]">
+            {reviewNotice}
+          </div>
+        )}
+
+        {reviewsError && (
+          <div className="flex items-center justify-between rounded-md border border-[#F09B8C]/40 bg-[#0E231B] p-3 text-xs text-[#F09B8C]">
+            <span className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{reviewsError}</span>
+            </span>
+            <button
+              type="button"
+              onClick={loadCommunityReviews}
+              className="text-xs font-semibold underline underline-offset-2 hover:text-white"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+        {!supabasePlaceId ? (
+          <div className="rounded-md border border-[#F5EFE2]/10 bg-[#0E231B] p-4 text-xs leading-relaxed text-[#C6B7E2]">
+            This destination is currently part of the regional West Bengal offline/static atlas.
+            Live Supabase community reviews are enabled for catalogued landmarks with database IDs.
+            You can still contribute voluntary reflections via{' '}
+            <button
+              type="button"
+              onClick={() => onShareForPlace(place.id)}
+              className="font-medium text-[#D8FF4B] underline underline-offset-2"
+            >
+              Share Your Experience
+            </button>
+            .
+          </div>
+        ) : (
+          <>
+            {/* Add Review Inline Form */}
+            {showAddForm && authUser && !userOwnReview && (
+              <form
+                onSubmit={handleCreateReview}
+                className="rounded-md border border-[#D8FF4B]/30 bg-[#0E231B] p-4 sm:p-5 space-y-4"
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-medium uppercase tracking-wider text-[#D8FF4B]">
+                    Leave Your Community Review
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAddForm(false);
+                      setNewComment('');
+                    }}
+                    className="text-xs text-[#C6B7E2] hover:text-[#F5EFE2]"
+                  >
+                    Cancel
+                  </button>
+                </div>
+
+                <div className="space-y-1.5">
+                  <span className="block text-xs text-[#C6B7E2]">Rating (1 to 5 stars)</span>
+                  <div className="flex items-center gap-1.5">
+                    {[1, 2, 3, 4, 5].map((s) => {
+                      const isFilled =
+                        newHoverRating > 0 ? s <= newHoverRating : s <= newRating;
+                      return (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={() => setNewRating(s)}
+                          onMouseEnter={() => setNewHoverRating(s)}
+                          onMouseLeave={() => setNewHoverRating(0)}
+                          aria-label={`Rate ${s} stars`}
+                          className="p-1 rounded hover:scale-110 transition-transform"
+                        >
+                          <Star
+                            className={`h-5 w-5 ${
+                              isFilled
+                                ? 'fill-[#D8FF4B] text-[#D8FF4B]'
+                                : 'fill-transparent text-[#F5EFE2]/25 hover:text-[#F5EFE2]/60'
+                            }`}
+                          />
+                        </button>
+                      );
+                    })}
+                    <span className="ml-2 font-mono-tabular text-xs text-[#D8FF4B]">
+                      {newRating} / 5
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="new-review-comment" className="block text-xs text-[#C6B7E2]">
+                    Review Comment (Optional)
+                  </label>
+                  <textarea
+                    id="new-review-comment"
+                    rows={3}
+                    maxLength={2000}
+                    value={newComment}
+                    onChange={(e) => setNewComment(e.target.value)}
+                    placeholder="Share specific experiential observations, crowd conditions, or highlights..."
+                    className="w-full rounded-md border border-[#F5EFE2]/16 bg-[#143025] px-3 py-2 text-xs text-[#F5EFE2] placeholder:text-[#C6B7E2]/50 focus:border-[#D8FF4B] focus:outline-none"
+                  />
+                  <div className="flex justify-end text-[10px] text-[#C6B7E2]/60 font-mono-tabular">
+                    {newComment.length} / 2000
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowAddForm(false)}
+                    className="rounded-md border border-[#F5EFE2]/20 px-3 py-1.5 text-xs text-[#F5EFE2] hover:border-[#F5EFE2]/40"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmittingReview}
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#D8FF4B] px-4 py-1.5 text-xs font-semibold text-[#0E231B] hover:bg-[#e5ff78] disabled:opacity-60"
+                  >
+                    {isSubmittingReview ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <span>Publishing...</span>
+                      </>
+                    ) : (
+                      <span>Publish Review</span>
+                    )}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {!authUser && (
+              <div className="flex items-center justify-between rounded-md border border-[#F5EFE2]/10 bg-[#0E231B] p-3 text-xs text-[#C6B7E2]">
+                <span>
+                  Sign in with your explorer account to leave or manage verified destination reviews.
+                </span>
+                <span className="font-mono-tabular text-[10px] text-[#D8FF4B] bg-[#143025] px-2 py-0.5 rounded border border-[#D8FF4B]/30">
+                  Guest Mode
+                </span>
+              </div>
+            )}
+
+            {/* Reviews List */}
+            {isLoadingReviews && communityReviews.length === 0 ? (
+              <div className="flex items-center justify-center py-8 text-xs text-[#C6B7E2] gap-2 font-mono-tabular">
+                <Loader2 className="h-4 w-4 animate-spin text-[#D8FF4B]" />
+                <span>Loading community reviews...</span>
+              </div>
+            ) : communityReviews.length === 0 ? (
+              <div className="rounded-md border border-[#F5EFE2]/10 bg-[#0E231B] p-6 text-center space-y-2">
+                <p className="text-xs text-[#C6B7E2]">
+                  No reviews recorded yet for this landmark.
+                </p>
+                {authUser && !showAddForm && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAddForm(true)}
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#D8FF4B] px-3.5 py-1.5 text-xs font-semibold text-[#0E231B] hover:bg-[#e5ff78]"
+                  >
+                    <Star className="h-3.5 w-3.5 fill-current" />
+                    <span>Be the first to review</span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {communityReviews.map((rev) => {
+                  const isOwn = authUser && rev.user_id === authUser.id;
+                  const isEditingThis = editingReviewId === rev.id;
+
+                  if (isEditingThis) {
+                    return (
+                      <form
+                        key={rev.id}
+                        onSubmit={handleSaveEdit}
+                        className="col-span-full rounded-md border border-[#D8FF4B]/40 bg-[#0E231B] p-4 space-y-3"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-medium uppercase tracking-wider text-[#D8FF4B]">
+                            Edit Your Review
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setEditingReviewId(null)}
+                            className="text-xs text-[#C6B7E2] hover:text-[#F5EFE2]"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+
+                        <div className="space-y-1">
+                          <span className="block text-xs text-[#C6B7E2]">Rating</span>
+                          <div className="flex items-center gap-1">
+                            {[1, 2, 3, 4, 5].map((s) => (
+                              <button
+                                key={s}
+                                type="button"
+                                onClick={() => setEditRating(s)}
+                                onMouseEnter={() => setEditHoverRating(s)}
+                                onMouseLeave={() => setEditHoverRating(0)}
+                                className="p-1 hover:scale-110"
+                              >
+                                <Star
+                                  className={`h-5 w-5 ${
+                                    (editHoverRating > 0 ? s <= editHoverRating : s <= editRating)
+                                      ? 'fill-[#D8FF4B] text-[#D8FF4B]'
+                                      : 'fill-transparent text-[#F5EFE2]/25'
+                                  }`}
+                                />
+                              </button>
+                            ))}
+                            <span className="ml-2 font-mono-tabular text-xs text-[#D8FF4B]">
+                              {editRating} / 5
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="space-y-1">
+                          <label htmlFor={`edit-comment-${rev.id}`} className="block text-xs text-[#C6B7E2]">
+                            Comment
+                          </label>
+                          <textarea
+                            id={`edit-comment-${rev.id}`}
+                            rows={3}
+                            maxLength={2000}
+                            value={editComment}
+                            onChange={(e) => setEditComment(e.target.value)}
+                            className="w-full rounded-md border border-[#F5EFE2]/16 bg-[#143025] px-3 py-2 text-xs text-[#F5EFE2] focus:border-[#D8FF4B] focus:outline-none"
+                          />
+                        </div>
+
+                        <div className="flex items-center justify-end gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setEditingReviewId(null)}
+                            className="rounded px-3 py-1 text-xs text-[#C6B7E2] hover:text-[#F5EFE2]"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="submit"
+                            disabled={isUpdatingReview}
+                            className="inline-flex items-center gap-1.5 rounded-md bg-[#D8FF4B] px-3.5 py-1 text-xs font-semibold text-[#0E231B] hover:bg-[#e5ff78] disabled:opacity-60"
+                          >
+                            {isUpdatingReview ? (
+                              <>
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                                <span>Saving...</span>
+                              </>
+                            ) : (
+                              <span>Save Changes</span>
+                            )}
+                          </button>
+                        </div>
+                      </form>
+                    );
+                  }
+
+                  const createdDate = rev.created_at
+                    ? new Date(rev.created_at).toLocaleDateString(undefined, {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                      })
+                    : null;
+                  const isUpdated =
+                    rev.updated_at && rev.created_at && rev.updated_at !== rev.created_at;
+
+                  return (
+                    <div
+                      key={rev.id}
+                      className={`border p-4 space-y-2 rounded-sm ${
+                        isOwn
+                          ? 'border-[#D8FF4B]/35 bg-[#122A20]'
+                          : 'border-[#F5EFE2]/10 bg-[#0E231B]'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-0.5">
+                            {[1, 2, 3, 4, 5].map((s) => (
+                              <Star
+                                key={s}
+                                className={`h-3.5 w-3.5 ${
+                                  s <= rev.rating
+                                    ? 'fill-[#D8FF4B] text-[#D8FF4B]'
+                                    : 'fill-transparent text-[#F5EFE2]/20'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <span className="font-mono-tabular font-medium text-[#D8FF4B]">
+                            {rev.rating}.0
+                          </span>
+                          {isOwn && (
+                            <span className="font-mono-tabular text-[10px] text-[#0E231B] bg-[#D8FF4B] px-1.5 py-0.5 rounded font-semibold">
+                              Your Review
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2 text-[11px] text-[#C6B7E2]">
+                          {createdDate && <span>{createdDate}</span>}
+                          {isUpdated && <span className="italic">(edited)</span>}
+                        </div>
+                      </div>
+
+                      {rev.comment ? (
+                        <p className="text-xs leading-relaxed text-[#F5EFE2]/90">
+                          {rev.comment}
+                        </p>
+                      ) : (
+                        <p className="text-[11px] italic text-[#C6B7E2]/60">
+                          No written comment provided.
+                        </p>
+                      )}
+
+                      {isOwn && (
+                        <div className="flex items-center justify-end gap-2 border-t border-[#F5EFE2]/10 pt-2 text-xs">
+                          <button
+                            type="button"
+                            onClick={() => handleStartEdit(rev)}
+                            className="inline-flex items-center gap-1 text-[#C6B7E2] hover:text-[#D8FF4B] transition-colors"
+                          >
+                            <Edit3 className="h-3 w-3" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteReview(rev.id)}
+                            disabled={deletingReviewId === rev.id}
+                            className="inline-flex items-center gap-1 text-[#F09B8C] hover:text-white transition-colors disabled:opacity-60"
+                          >
+                            {deletingReviewId === rev.id ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <Trash2 className="h-3 w-3" />
+                            )}
+                            <span>Delete</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </>
+        )}
+      </section>
 
       {/* Google Maps Visitor Reviews (when available) */}
       {details?.reviews && details.reviews.length > 0 && (

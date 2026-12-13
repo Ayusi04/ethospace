@@ -8,6 +8,7 @@ import {
   DatabaseFavourite,
   DatabaseReview,
   DatabaseUserPreference,
+  UserBudgetPreference,
 } from '../types/supabase';
 import { sanitizeExternalUrl } from '../utils/security';
 
@@ -725,36 +726,343 @@ export async function syncFavourites(
 }
 
 /**
- * Fetch reviews for a given place ID.
+ * Fetch reviews for a given destination place UUID.
  */
-export async function fetchReviews(placeId: string): Promise<DatabaseReview[]> {
-  if (!isSupabaseConfigured() || !placeId) return [];
-  const { data, error } = await supabase
-    .from('reviews')
-    .select('*')
-    .eq('place_id', placeId);
-  if (error) {
-    console.error('[Ethospace Supabase] fetchReviews error:', error.message);
-    return [];
+export async function fetchReviews(placeId: string): Promise<{
+  reviews: DatabaseReview[];
+  error: string | null;
+}> {
+  if (!isSupabaseConfigured()) {
+    return { reviews: [], error: 'Supabase is not configured.' };
   }
-  return (data as DatabaseReview[]) ?? [];
+  if (!isUuid(placeId)) {
+    return { reviews: [], error: 'Invalid destination UUID.' };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('reviews')
+      .select('id, user_id, place_id, rating, comment, created_at, updated_at')
+      .eq('place_id', placeId.trim())
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('[Ethospace Supabase] fetchReviews error:', error.message);
+      return { reviews: [], error: error.message };
+    }
+
+    return { reviews: (data as DatabaseReview[]) ?? [], error: null };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[Ethospace Supabase] Unexpected fetchReviews error:', message);
+    return { reviews: [], error: message };
+  }
 }
 
 /**
- * Fetch user preferences for a given user ID.
+ * Creates a review for a destination by the currently authenticated user.
  */
-export async function fetchUserPreferences(
-  userId: string
-): Promise<DatabaseUserPreference | null> {
-  if (!isSupabaseConfigured() || !userId) return null;
-  const { data, error } = await supabase
-    .from('user_preferences')
-    .select('*')
-    .eq('user_id', userId)
-    .single();
-  if (error) {
-    console.error('[Ethospace Supabase] fetchUserPreferences error:', error.message);
-    return null;
+export async function createReview(
+  placeId: string,
+  rating: number,
+  comment?: string | null
+): Promise<{
+  review: DatabaseReview | null;
+  error: string | null;
+  isDuplicate?: boolean;
+}> {
+  if (!isSupabaseConfigured()) {
+    return { review: null, error: 'Supabase is not configured.' };
   }
-  return (data as DatabaseUserPreference) ?? null;
+  if (!isUuid(placeId)) {
+    return {
+      review: null,
+      error: 'Reviews can only be submitted for destinations with a valid Supabase database ID.',
+    };
+  }
+
+  const intRating = Math.round(rating);
+  if (!Number.isInteger(intRating) || intRating < 1 || intRating > 5) {
+    return { review: null, error: 'Rating must be an integer between 1 and 5 stars.' };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user || !isUuid(user.id)) {
+    return { review: null, error: 'You must be signed in to submit a review.' };
+  }
+
+  const cleanComment = typeof comment === 'string' ? comment.trim() : null;
+  if (cleanComment && cleanComment.length > 2000) {
+    return { review: null, error: 'Comment must be 2000 characters or fewer.' };
+  }
+
+  const now = new Date().toISOString();
+
+  try {
+    const { data, error } = await supabase
+      .from('reviews')
+      .insert({
+        user_id: user.id,
+        place_id: placeId.trim(),
+        rating: intRating,
+        comment: cleanComment || null,
+        created_at: now,
+        updated_at: now,
+      })
+      .select('id, user_id, place_id, rating, comment, created_at, updated_at')
+      .single();
+
+    if (error) {
+      if (
+        error.code === '23505' ||
+        error.message.toLowerCase().includes('duplicate') ||
+        error.message.toLowerCase().includes('unique')
+      ) {
+        return {
+          review: null,
+          error:
+            'You have already submitted a review for this destination. You can update your existing review.',
+          isDuplicate: true,
+        };
+      }
+      console.error('[Ethospace Supabase] createReview error:', error.message);
+      return { review: null, error: error.message };
+    }
+
+    return { review: (data as DatabaseReview) ?? null, error: null };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[Ethospace Supabase] Unexpected createReview error:', message);
+    return { review: null, error: message };
+  }
+}
+
+/**
+ * Updates an existing review owned by the currently authenticated user.
+ */
+export async function updateReview(
+  reviewId: string,
+  rating: number,
+  comment?: string | null
+): Promise<{
+  review: DatabaseReview | null;
+  error: string | null;
+}> {
+  if (!isSupabaseConfigured()) {
+    return { review: null, error: 'Supabase is not configured.' };
+  }
+  if (!isUuid(reviewId)) {
+    return { review: null, error: 'Invalid review ID.' };
+  }
+
+  const intRating = Math.round(rating);
+  if (!Number.isInteger(intRating) || intRating < 1 || intRating > 5) {
+    return { review: null, error: 'Rating must be an integer between 1 and 5 stars.' };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user || !isUuid(user.id)) {
+    return { review: null, error: 'You must be signed in to edit your review.' };
+  }
+
+  const cleanComment = typeof comment === 'string' ? comment.trim() : null;
+  if (cleanComment && cleanComment.length > 2000) {
+    return { review: null, error: 'Comment must be 2000 characters or fewer.' };
+  }
+
+  const now = new Date().toISOString();
+
+  try {
+    const { data, error } = await supabase
+      .from('reviews')
+      .update({
+        rating: intRating,
+        comment: cleanComment || null,
+        updated_at: now,
+      })
+      .eq('id', reviewId.trim())
+      .eq('user_id', user.id) // Defense in depth: user can only update their own review
+      .select('id, user_id, place_id, rating, comment, created_at, updated_at')
+      .single();
+
+    if (error) {
+      console.error('[Ethospace Supabase] updateReview error:', error.message);
+      return { review: null, error: error.message };
+    }
+
+    return { review: (data as DatabaseReview) ?? null, error: null };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[Ethospace Supabase] Unexpected updateReview error:', message);
+    return { review: null, error: message };
+  }
+}
+
+/**
+ * Deletes an existing review owned by the currently authenticated user.
+ */
+export async function deleteReview(reviewId: string): Promise<{ error: string | null }> {
+  if (!isSupabaseConfigured()) {
+    return { error: 'Supabase is not configured.' };
+  }
+  if (!isUuid(reviewId)) {
+    return { error: 'Invalid review ID.' };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user || !isUuid(user.id)) {
+    return { error: 'You must be signed in to delete your review.' };
+  }
+
+  try {
+    const { error } = await supabase
+      .from('reviews')
+      .delete()
+      .eq('id', reviewId.trim())
+      .eq('user_id', user.id); // Defense in depth: user can only delete their own review
+
+    if (error) {
+      console.error('[Ethospace Supabase] deleteReview error:', error.message);
+      return { error: error.message };
+    }
+
+    return { error: null };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[Ethospace Supabase] Unexpected deleteReview error:', message);
+    return { error: message };
+  }
+}
+
+/**
+ * Fetch authenticated user's own preferences from public.user_preferences.
+ * Uses maybeSingle() instead of single() so users without a preferences row don't error.
+ */
+export async function fetchUserPreferences(userId: string): Promise<{
+  preferences: DatabaseUserPreference | null;
+  error: string | null;
+}> {
+  if (!isSupabaseConfigured()) {
+    return { preferences: null, error: 'Supabase is not configured.' };
+  }
+  if (!isUuid(userId)) {
+    return { preferences: null, error: 'Invalid user ID.' };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user || user.id !== userId) {
+    return {
+      preferences: null,
+      error: 'Unauthorized: You can only view your own preferences.',
+    };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('user_preferences')
+      .select('id, user_id, preferred_vibes, preferred_categories, budget, created_at, updated_at')
+      .eq('user_id', userId.trim())
+      .maybeSingle();
+
+    if (error) {
+      console.error('[Ethospace Supabase] fetchUserPreferences error:', error.message);
+      return { preferences: null, error: error.message };
+    }
+
+    return { preferences: (data as DatabaseUserPreference | null) ?? null, error: null };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[Ethospace Supabase] Unexpected fetchUserPreferences error:', message);
+    return { preferences: null, error: message };
+  }
+}
+
+/**
+ * Upserts the authenticated user's preferences into public.user_preferences.
+ * There is NO client-side DELETE on user_preferences.
+ */
+export async function upsertUserPreferences(input: {
+  preferred_vibes?: string[];
+  preferred_categories?: string[];
+  budget?: UserBudgetPreference;
+}): Promise<{
+  preferences: DatabaseUserPreference | null;
+  error: string | null;
+}> {
+  if (!isSupabaseConfigured()) {
+    return { preferences: null, error: 'Supabase is not configured.' };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user || !isUuid(user.id)) {
+    return { preferences: null, error: 'You must be signed in to save preferences.' };
+  }
+
+  const rawBudget = input.budget ?? null;
+  const validBudgets: UserBudgetPreference[] = ['Low', 'Medium', 'High', 'Flexible', null];
+  if (rawBudget !== null && !['Low', 'Medium', 'High', 'Flexible'].includes(rawBudget)) {
+    return {
+      preferences: null,
+      error: 'Budget must be Low, Medium, High, Flexible, or null.',
+    };
+  }
+
+  const preferredVibes = Array.isArray(input.preferred_vibes)
+    ? Array.from(
+        new Set(
+          input.preferred_vibes.map((v) => String(v).trim()).filter((v) => v.length > 0)
+        )
+      )
+    : [];
+
+  const preferredCategories = Array.isArray(input.preferred_categories)
+    ? Array.from(
+        new Set(
+          input.preferred_categories.map((c) => String(c).trim()).filter((c) => c.length > 0)
+        )
+      )
+    : [];
+
+  const now = new Date().toISOString();
+  const payload = {
+    user_id: user.id,
+    preferred_vibes: preferredVibes,
+    preferred_categories: preferredCategories,
+    budget: rawBudget,
+    updated_at: now,
+  };
+
+  try {
+    const { data, error } = await supabase
+      .from('user_preferences')
+      .upsert(payload, { onConflict: 'user_id' })
+      .select('id, user_id, preferred_vibes, preferred_categories, budget, created_at, updated_at')
+      .single();
+
+    if (error) {
+      console.error('[Ethospace Supabase] upsertUserPreferences error:', error.message);
+      return { preferences: null, error: error.message };
+    }
+
+    return { preferences: (data as DatabaseUserPreference) ?? null, error: null };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[Ethospace Supabase] Unexpected upsertUserPreferences error:', message);
+    return { preferences: null, error: message };
+  }
 }

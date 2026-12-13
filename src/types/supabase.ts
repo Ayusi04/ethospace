@@ -48,21 +48,23 @@ export interface DatabaseFavourite {
 
 export interface DatabaseReview {
   id: string;
-  place_id: string;
-  user_id?: string | null;
-  author_name?: string | null;
-  rating?: number | null;
-  reflection?: string | null;
-  atmosphere_felt?: string | null;
-  created_at?: string;
-}
-
-export interface DatabaseUserPreference {
-  id: string;
   user_id: string;
-  selected_moods?: string[] | null;
-  discovery_radius?: number | null;
-  theme_mode?: string | null;
+  place_id: string;
+  rating: number;
+  comment: string | null;
   created_at?: string;
   updated_at?: string;
 }
+
+export type UserBudgetPreference = 'Low' | 'Medium' | 'High' | 'Flexible' | null;
+
+export interface DatabaseUserPreference {
+  id?: string;
+  user_id: string;
+  preferred_vibes: string[];
+  preferred_categories: string[];
+  budget: UserBudgetPreference;
+  created_at?: string;
+  updated_at?: string;
+}
+
