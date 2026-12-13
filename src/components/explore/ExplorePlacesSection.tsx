@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Compass } from 'lucide-react';
 import {
   EmotionCategory,
@@ -6,11 +7,16 @@ import {
   PlaceRecord,
   SortOption,
 } from '../../types/place';
-import { EmotionalIntelligencePanel } from '../charts/EmotionalIntelligencePanel';
 import { DiscoveryUniverse } from './DiscoveryUniverse';
 import { MoodConstellation } from './MoodConstellation';
 import { PlaceCard } from './PlaceCard';
 import { SearchAndFilterBar } from './SearchAndFilterBar';
+
+const EmotionalIntelligencePanel = lazy(() =>
+  import('../charts/EmotionalIntelligencePanel').then((m) => ({
+    default: m.EmotionalIntelligencePanel,
+  }))
+);
 
 interface ExplorePlacesSectionProps {
   allPlaces: PlaceRecord[];
@@ -140,14 +146,16 @@ export function ExplorePlacesSection({
         onLocateOnMap={onLocateOnMap}
       />
 
-      <EmotionalIntelligencePanel
-        places={places}
-        summary={summary}
-        activeEmotion={selectedEmotion}
-        onSelectEmotion={onEmotionChange}
-        onSelectPlace={onSelectPlace}
-        onLocateOnMap={onLocateOnMap}
-      />
+      <Suspense fallback={null}>
+        <EmotionalIntelligencePanel
+          places={places}
+          summary={summary}
+          activeEmotion={selectedEmotion}
+          onSelectEmotion={onEmotionChange}
+          onSelectPlace={onSelectPlace}
+          onLocateOnMap={onLocateOnMap}
+        />
+      </Suspense>
     </section>
   );
 }

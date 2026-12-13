@@ -17,7 +17,7 @@ export default defineConfig({
             if (id.includes('recharts') || id.includes('d3-')) {
               return 'vendor-charts';
             }
-            if (id.includes('leaflet')) {
+            if (id.includes('leaflet') || id.includes('@vis.gl') || id.includes('google-maps')) {
               return 'vendor-maps';
             }
             if (id.includes('framer-motion')) {
