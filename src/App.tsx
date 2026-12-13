@@ -10,6 +10,7 @@ import { TopNav } from './components/layout/TopNav';
 import { CustomCursor } from './components/motion/CustomCursor';
 import { useHiddenCorners } from './hooks/useHiddenCorners';
 import { usePlaceExplorer } from './hooks/usePlaceExplorer';
+import { useSupabaseAuth } from './hooks/useSupabaseAuth';
 import { useVibeRadar } from './hooks/useVibeRadar';
 import { EmotionCategory } from './types/place';
 
@@ -55,6 +56,8 @@ function ViewLoadingFallback() {
 }
 
 export function App() {
+  const auth = useSupabaseAuth();
+
   const {
     allPlaces,
     globalSummary,
@@ -81,12 +84,14 @@ export function App() {
     savedAtlasIds,
     savedAtlasPlaces,
     toggleSaveAtlasPlace,
+    isSyncingFavourites,
+    favouritesError,
     isMethodologyOpen,
     setIsMethodologyOpen,
     isLoadingSupabase,
     supabaseError,
     retrySupabaseLoad,
-  } = usePlaceExplorer();
+  } = usePlaceExplorer(auth.user?.id ?? null);
 
   const vibeRadar = useVibeRadar();
   const hiddenCorners = useHiddenCorners();
@@ -172,6 +177,7 @@ export function App() {
           activeSection={activeSection}
           hasActiveDetail={Boolean(detailPlace)}
           savedCount={totalSavedCount}
+          isAuthenticated={auth.isAuthenticated}
           onNavigate={navigateToSection}
           onOpenShare={() => openShareForPlace()}
         />
@@ -301,6 +307,9 @@ export function App() {
                       onInspectAtlasPlace={openPlaceDetail}
                       onInspectCorner={handleOpenHiddenCorner}
                       onOpenExplorePage={openExplorePage}
+                      isAuthenticated={auth.isAuthenticated}
+                      isSyncingFavourites={isSyncingFavourites}
+                      favouritesError={favouritesError}
                     />
                   </Suspense>
                 )}
@@ -321,6 +330,23 @@ export function App() {
                       onInspectCorner={handleOpenHiddenCorner}
                       onOpenSaved={() => navigateToSection('saved')}
                       onOpenMethodology={() => setIsMethodologyOpen(true)}
+                      authUser={auth.user}
+                      authProfile={auth.profile}
+                      isAuthInitializing={auth.isAuthInitializing}
+                      isAuthenticating={auth.isAuthenticating}
+                      isProfileLoading={auth.isProfileLoading}
+                      isProfileSaving={auth.isProfileSaving}
+                      authError={auth.authError}
+                      authNotice={auth.authNotice}
+                      pendingVerificationEmail={auth.pendingVerificationEmail}
+                      profileError={auth.profileError}
+                      profileNotice={auth.profileNotice}
+                      onClearAuthMessages={auth.clearAuthMessages}
+                      onSignIn={auth.signIn}
+                      onSignUp={auth.signUp}
+                      onResendVerification={auth.resendVerificationEmail}
+                      onSignOut={auth.signOut}
+                      onSaveAccountProfile={auth.saveProfile}
                     />
                   </Suspense>
                 )}

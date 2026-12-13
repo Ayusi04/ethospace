@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from './supabaseClient';
 import { PlacePhotoAsset } from '../types/placeMedia';
+import { PlaceRecord } from '../types/place';
 import {
   DatabasePlace,
   DatabasePlacePhoto,
@@ -8,6 +9,7 @@ import {
   DatabaseReview,
   DatabaseUserPreference,
 } from '../types/supabase';
+import { sanitizeExternalUrl } from '../utils/security';
 
 export interface SupabaseQueryResult<T> {
   data: T | null;
@@ -21,6 +23,18 @@ const UUID_REGEX =
 
 export function isUuid(value: string | null | undefined): value is string {
   return typeof value === 'string' && UUID_REGEX.test(value.trim());
+}
+
+/**
+ * Resolves the canonical public.places UUID for a destination when eligible,
+ * returning null for non-Supabase destinations (e.g., static wb-* slugs, OSM corners, radar items).
+ */
+export function resolveSupabasePlaceUuid(
+  place: Pick<PlaceRecord, 'id' | 'supabasePlaceId'> | null | undefined
+): string | null {
+  if (!place) return null;
+  const candidate = place.supabasePlaceId ?? (isUuid(place.id) ? place.id : null);
+  return isUuid(candidate) ? candidate.trim() : null;
 }
 
 /**
@@ -199,17 +213,234 @@ export async function fetchPlacesSample(limit = 5): Promise<{
   }
 }
 
+const PROFILE_SELECT_COLUMNS =
+  'id, username, full_name, avatar_url, created_at, updated_at';
+
+function normalizeUsername(raw: string | null | undefined): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+  return trimmed.length > 0 ? trimmed.slice(0, 32) : null;
+}
+
+function normalizeFullName(raw: string | null | undefined): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed.slice(0, 80) : null;
+}
+
+function isUniqueViolation(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  return (
+    error.code === '23505' ||
+    Boolean(error.message && error.message.toLowerCase().includes('duplicate key'))
+  );
+}
+
 /**
- * Fetch profiles table records.
+ * Fetch only the authenticated user's own profile from public.profiles.
  */
-export async function fetchProfiles(limit = 20): Promise<DatabaseProfile[]> {
-  if (!isSupabaseConfigured()) return [];
-  const { data, error } = await supabase.from('profiles').select('*').limit(limit);
-  if (error) {
-    console.error('[Ethospace Supabase] fetchProfiles error:', error.message);
-    return [];
+export async function fetchOwnProfile(userId: string): Promise<{
+  profile: DatabaseProfile | null;
+  error: string | null;
+}> {
+  if (!isSupabaseConfigured()) {
+    return {
+      profile: null,
+      error: 'Supabase URL and Anon Key are not configured in environment variables.',
+    };
   }
-  return (data as DatabaseProfile[]) ?? [];
+  if (!isUuid(userId)) {
+    return { profile: null, error: 'Invalid user ID.' };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select(PROFILE_SELECT_COLUMNS)
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (error) {
+      console.error('[Ethospace Supabase] fetchOwnProfile error:', error.message);
+      return { profile: null, error: error.message };
+    }
+
+    return { profile: (data as DatabaseProfile | null) ?? null, error: null };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[Ethospace Supabase] Unexpected fetchOwnProfile error:', message);
+    return { profile: null, error: message };
+  }
+}
+
+/**
+ * Ensures the authenticated user has a profile row in public.profiles.
+ * Creates one if missing without assuming a database trigger exists.
+ */
+export async function ensureOwnProfile(input: {
+  userId: string;
+  fullName?: string | null;
+  username?: string | null;
+  avatarUrl?: string | null;
+}): Promise<{
+  profile: DatabaseProfile | null;
+  created: boolean;
+  error: string | null;
+  usernameConflictFallback?: boolean;
+}> {
+  if (!isSupabaseConfigured()) {
+    return {
+      profile: null,
+      created: false,
+      error: 'Supabase URL and Anon Key are not configured.',
+    };
+  }
+  if (!isUuid(input.userId)) {
+    return { profile: null, created: false, error: 'Invalid authenticated user ID.' };
+  }
+
+  const existing = await fetchOwnProfile(input.userId);
+  if (existing.error) {
+    return { profile: null, created: false, error: existing.error };
+  }
+  if (existing.profile) {
+    return { profile: existing.profile, created: false, error: null };
+  }
+
+  const cleanUsername = normalizeUsername(input.username);
+  const cleanFullName = normalizeFullName(input.fullName);
+  const cleanAvatarUrl = sanitizeExternalUrl(input.avatarUrl);
+
+  const attemptInsert = async (usernameValue: string | null) => {
+    return supabase
+      .from('profiles')
+      .insert({
+        id: input.userId,
+        username: usernameValue,
+        full_name: cleanFullName,
+        avatar_url: cleanAvatarUrl,
+      })
+      .select(PROFILE_SELECT_COLUMNS)
+      .single();
+  };
+
+  let { data, error } = await attemptInsert(cleanUsername);
+  let usernameConflictFallback = false;
+
+  if (error && isUniqueViolation(error) && cleanUsername) {
+    usernameConflictFallback = true;
+    const retry = await attemptInsert(null);
+    data = retry.data;
+    error = retry.error;
+  }
+
+  if (error) {
+    // Handle possible concurrent creation gracefully by re-fetching own row
+    if (isUniqueViolation(error)) {
+      const refetched = await fetchOwnProfile(input.userId);
+      if (refetched.profile) {
+        return {
+          profile: refetched.profile,
+          created: false,
+          error: null,
+          usernameConflictFallback,
+        };
+      }
+    }
+    console.error('[Ethospace Supabase] ensureOwnProfile insert error:', error.message);
+    return {
+      profile: null,
+      created: false,
+      error: error.message,
+      usernameConflictFallback,
+    };
+  }
+
+  return {
+    profile: (data as DatabaseProfile) ?? null,
+    created: true,
+    error: null,
+    usernameConflictFallback,
+  };
+}
+
+/**
+ * Updates the authenticated user's own profile in public.profiles.
+ */
+export async function updateOwnProfile(
+  userId: string,
+  updates: {
+    username?: string | null;
+    full_name?: string | null;
+    avatar_url?: string | null;
+  }
+): Promise<{
+  profile: DatabaseProfile | null;
+  error: string | null;
+  isUsernameConflict?: boolean;
+}> {
+  if (!isSupabaseConfigured()) {
+    return {
+      profile: null,
+      error: 'Supabase URL and Anon Key are not configured.',
+    };
+  }
+  if (!isUuid(userId)) {
+    return { profile: null, error: 'Invalid authenticated user ID.' };
+  }
+
+  const rawUsername = updates.username?.trim() ?? '';
+  const normalizedUsername = normalizeUsername(rawUsername);
+  if (rawUsername.length > 0 && (!normalizedUsername || normalizedUsername.length < 3)) {
+    return {
+      profile: null,
+      error:
+        'Username must be at least 3 characters using letters, numbers, dots, underscores, or hyphens.',
+    };
+  }
+
+  const rawAvatar = updates.avatar_url?.trim() ?? '';
+  const normalizedAvatar = rawAvatar ? sanitizeExternalUrl(rawAvatar) : null;
+  if (rawAvatar && !normalizedAvatar) {
+    return {
+      profile: null,
+      error: 'Avatar URL must be a valid http:// or https:// web address.',
+    };
+  }
+
+  const payload = {
+    id: userId,
+    username: normalizedUsername,
+    full_name: normalizeFullName(updates.full_name),
+    avatar_url: normalizedAvatar,
+    updated_at: new Date().toISOString(),
+  };
+
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .upsert(payload, { onConflict: 'id' })
+      .select(PROFILE_SELECT_COLUMNS)
+      .single();
+
+    if (error) {
+      if (isUniqueViolation(error)) {
+        return {
+          profile: null,
+          error: 'That username is already taken. Please choose another.',
+          isUsernameConflict: true,
+        };
+      }
+      console.error('[Ethospace Supabase] updateOwnProfile error:', error.message);
+      return { profile: null, error: error.message };
+    }
+
+    return { profile: (data as DatabaseProfile) ?? null, error: null };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[Ethospace Supabase] Unexpected updateOwnProfile error:', message);
+    return { profile: null, error: message };
+  }
 }
 
 /**
@@ -335,19 +566,162 @@ export async function fetchAllPlacePhotosSample(limit = 5): Promise<{
 }
 
 /**
- * Fetch favourites for a given user ID.
+ * Fetch authenticated user's own favourites from public.favourites.
  */
-export async function fetchFavourites(userId: string): Promise<DatabaseFavourite[]> {
-  if (!isSupabaseConfigured() || !userId) return [];
-  const { data, error } = await supabase
-    .from('favourites')
-    .select('*')
-    .eq('user_id', userId);
-  if (error) {
-    console.error('[Ethospace Supabase] fetchFavourites error:', error.message);
-    return [];
+export async function fetchFavourites(userId: string): Promise<{
+  favourites: DatabaseFavourite[];
+  error: string | null;
+}> {
+  if (!isSupabaseConfigured()) {
+    return { favourites: [], error: 'Supabase is not configured.' };
   }
-  return (data as DatabaseFavourite[]) ?? [];
+  if (!isUuid(userId)) {
+    return { favourites: [], error: 'Invalid authenticated user ID.' };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('favourites')
+      .select('id, user_id, place_id')
+      .eq('user_id', userId);
+
+    if (error) {
+      console.error('[Ethospace Supabase] fetchFavourites error:', error.message);
+      return { favourites: [], error: error.message };
+    }
+
+    return { favourites: (data as DatabaseFavourite[]) ?? [], error: null };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[Ethospace Supabase] Unexpected fetchFavourites error:', message);
+    return { favourites: [], error: message };
+  }
+}
+
+/**
+ * Add a favourite place for the authenticated user (strictly UUID-validated, duplicate-safe).
+ */
+export async function addFavourite(
+  userId: string,
+  placeId: string
+): Promise<{
+  favourite: DatabaseFavourite | null;
+  error: string | null;
+}> {
+  if (!isSupabaseConfigured()) {
+    return { favourite: null, error: 'Supabase is not configured.' };
+  }
+  if (!isUuid(userId) || !isUuid(placeId)) {
+    return {
+      favourite: null,
+      error: 'Only valid Supabase destination UUIDs can be saved to account favourites.',
+    };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('favourites')
+      .upsert(
+        { user_id: userId, place_id: placeId.trim() },
+        { onConflict: 'user_id,place_id', ignoreDuplicates: true }
+      )
+      .select('id, user_id, place_id')
+      .maybeSingle();
+
+    if (error) {
+      console.error('[Ethospace Supabase] addFavourite error:', error.message);
+      return { favourite: null, error: error.message };
+    }
+
+    return { favourite: (data as DatabaseFavourite | null) ?? null, error: null };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[Ethospace Supabase] Unexpected addFavourite error:', message);
+    return { favourite: null, error: message };
+  }
+}
+
+/**
+ * Remove a favourite place for the authenticated user.
+ */
+export async function removeFavourite(
+  userId: string,
+  placeId: string
+): Promise<{ error: string | null }> {
+  if (!isSupabaseConfigured()) {
+    return { error: 'Supabase is not configured.' };
+  }
+  if (!isUuid(userId) || !isUuid(placeId)) {
+    return { error: 'Invalid user or place UUID.' };
+  }
+
+  try {
+    const { error } = await supabase
+      .from('favourites')
+      .delete()
+      .eq('user_id', userId)
+      .eq('place_id', placeId.trim());
+
+    if (error) {
+      console.error('[Ethospace Supabase] removeFavourite error:', error.message);
+      return { error: error.message };
+    }
+
+    return { error: null };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[Ethospace Supabase] Unexpected removeFavourite error:', message);
+    return { error: message };
+  }
+}
+
+/**
+ * Batch-sync eligible guest destination UUIDs into public.favourites on login.
+ */
+export async function syncFavourites(
+  userId: string,
+  placeIds: string[]
+): Promise<{ syncedCount: number; error: string | null }> {
+  if (!isSupabaseConfigured()) {
+    return { syncedCount: 0, error: 'Supabase is not configured.' };
+  }
+  if (!isUuid(userId)) {
+    return { syncedCount: 0, error: 'Invalid authenticated user ID.' };
+  }
+
+  const validPlaceIds = Array.from(
+    new Set(
+      placeIds
+        .map((id) => (typeof id === 'string' ? id.trim() : ''))
+        .filter((id) => isUuid(id))
+    )
+  );
+
+  if (validPlaceIds.length === 0) {
+    return { syncedCount: 0, error: null };
+  }
+
+  try {
+    const rows = validPlaceIds.map((placeId) => ({
+      user_id: userId,
+      place_id: placeId,
+    }));
+
+    const { error } = await supabase
+      .from('favourites')
+      .upsert(rows, { onConflict: 'user_id,place_id', ignoreDuplicates: true });
+
+    if (error) {
+      console.error('[Ethospace Supabase] syncFavourites error:', error.message);
+      return { syncedCount: 0, error: error.message };
+    }
+
+    return { syncedCount: validPlaceIds.length, error: null };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[Ethospace Supabase] Unexpected syncFavourites error:', message);
+    return { syncedCount: 0, error: message };
+  }
 }
 
 /**

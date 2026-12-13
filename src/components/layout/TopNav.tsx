@@ -8,6 +8,7 @@ interface TopNavProps {
   activeSection: ActiveSection;
   hasActiveDetail: boolean;
   savedCount: number;
+  isAuthenticated?: boolean;
   onNavigate: (section: ActiveSection) => void;
   onOpenShare: () => void;
 }
@@ -23,6 +24,7 @@ export function TopNav({
   activeSection,
   hasActiveDetail,
   savedCount,
+  isAuthenticated = false,
   onNavigate,
   onOpenShare,
 }: TopNavProps) {
@@ -68,6 +70,13 @@ export function TopNav({
                 }`}
               >
                 <span>{item.label}</span>
+                {item.id === 'profile' && isAuthenticated && (
+                  <span
+                    title="Signed in"
+                    aria-label="Signed in"
+                    className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#9BE0B8] align-middle"
+                  />
+                )}
                 {item.id === 'saved' && savedCount > 0 && (
                   <span className="ml-1.5 font-mono-tabular text-[11px] opacity-80">
                     ({savedCount})

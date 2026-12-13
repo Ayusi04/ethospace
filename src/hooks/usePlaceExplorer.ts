@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { WEST_BENGAL_PLACES } from '../data/westBengalPlaces';
 import { seedSupabasePhotosInSession } from '../services/googlePlacesService';
 import {
@@ -10,7 +10,16 @@ import {
   StoredContribution,
 } from '../services/placeAnalyticsService';
 import { mergeSupabasePlacesWithAtlas } from '../services/supabasePlaceMapper';
-import { fetchAllPlacePhotos, fetchPlaces } from '../services/supabaseService';
+import {
+  addFavourite,
+  fetchAllPlacePhotos,
+  fetchFavourites,
+  fetchPlaces,
+  isUuid,
+  removeFavourite,
+  resolveSupabasePlaceUuid,
+  syncFavourites,
+} from '../services/supabaseService';
 import { DatabasePlace } from '../types/supabase';
 import {
   ActiveSection,
@@ -44,7 +53,7 @@ function persistSavedAtlasIds(ids: string[]): void {
   }
 }
 
-export function usePlaceExplorer() {
+export function usePlaceExplorer(authUserId: string | null = null) {
   const [activeSection, setActiveSection] = useState<ActiveSection>('home');
   const [explorePage, setExplorePage] = useState<ExplorePageNumber>(1);
   const [profileSubTab, setProfileSubTab] = useState<ProfileSubTab>('overview');
@@ -68,9 +77,18 @@ export function usePlaceExplorer() {
     loadStoredContributions()
   );
 
-  const [savedAtlasIds, setSavedAtlasIds] = useState<string[]>(() =>
+  // Guest localStorage bookmarks — always preserved across login and logout
+  const [guestSavedAtlasIds, setGuestSavedAtlasIds] = useState<string[]>(() =>
     loadSavedAtlasIds()
   );
+  // Authenticated user's public.favourites place_ids (strictly UUIDs, memory-only per session)
+  const [dbFavouritePlaceIds, setDbFavouritePlaceIds] = useState<string[]>([]);
+  const [isSyncingFavourites, setIsSyncingFavourites] = useState<boolean>(false);
+  const [favouritesError, setFavouritesError] = useState<string | null>(null);
+
+  const migratedUuidsByUserRef = useRef<Map<string, Set<string>>>(new Map());
+  const loadedFavouritesForUserRef = useRef<string | null>(null);
+  const pendingFavToggleRef = useRef<Set<string>>(new Set());
 
   const [supabasePlaces, setSupabasePlaces] = useState<DatabasePlace[]>([]);
   const [isLoadingSupabase, setIsLoadingSupabase] = useState<boolean>(true);
@@ -181,19 +199,185 @@ export function usePlaceExplorer() {
     return allPlaces.find((p) => p.id === selectedDetailPlaceId) ?? null;
   }, [allPlaces, selectedDetailPlaceId]);
 
+  // Sync eligible guest bookmarks to Supabase and load authenticated favourites on login;
+  // clear authenticated DB favourites from memory on logout without deleting guest localStorage.
+  useEffect(() => {
+    if (!authUserId || !isUuid(authUserId)) {
+      setDbFavouritePlaceIds([]);
+      setFavouritesError(null);
+      setIsSyncingFavourites(false);
+      loadedFavouritesForUserRef.current = null;
+      return;
+    }
+
+    if (isLoadingSupabase) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const eligibleGuestUuids = Array.from(
+      new Set(
+        guestSavedAtlasIds
+          .map((savedId) => {
+            const matchedPlace = allPlaces.find((p) => p.id === savedId);
+            if (matchedPlace) {
+              return resolveSupabasePlaceUuid(matchedPlace);
+            }
+            return isUuid(savedId) ? savedId : null;
+          })
+          .filter((uuid): uuid is string => Boolean(uuid && isUuid(uuid)))
+      )
+    );
+
+    const alreadyMigrated =
+      migratedUuidsByUserRef.current.get(authUserId) ?? new Set<string>();
+    const toMigrate = eligibleGuestUuids.filter((uuid) => !alreadyMigrated.has(uuid));
+    const needsInitialLoad = loadedFavouritesForUserRef.current !== authUserId;
+
+    if (needsInitialLoad) {
+      setDbFavouritePlaceIds([]);
+    }
+
+    if (toMigrate.length === 0 && !needsInitialLoad) {
+      return;
+    }
+
+    async function reconcileFavourites() {
+      setIsSyncingFavourites(true);
+      setFavouritesError(null);
+
+      try {
+        if (toMigrate.length > 0) {
+          const syncRes = await syncFavourites(authUserId!, toMigrate);
+          if (cancelled) return;
+          if (syncRes.error) {
+            setFavouritesError(syncRes.error);
+          } else {
+            const nextSet = new Set(alreadyMigrated);
+            for (const uuid of toMigrate) nextSet.add(uuid);
+            migratedUuidsByUserRef.current.set(authUserId!, nextSet);
+          }
+        }
+
+        const favRes = await fetchFavourites(authUserId!);
+        if (cancelled) return;
+
+        if (favRes.error) {
+          setFavouritesError(favRes.error);
+        } else {
+          const validUuids = Array.from(
+            new Set(
+              favRes.favourites
+                .map((row) => row.place_id)
+                .filter((id): id is string => isUuid(id))
+            )
+          );
+          setDbFavouritePlaceIds(validUuids);
+          loadedFavouritesForUserRef.current = authUserId!;
+        }
+      } finally {
+        if (!cancelled) {
+          setIsSyncingFavourites(false);
+        }
+      }
+    }
+
+    reconcileFavourites();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authUserId, isLoadingSupabase, allPlaces, guestSavedAtlasIds]);
+
+  const savedAtlasIds = useMemo(() => {
+    if (!authUserId) {
+      return guestSavedAtlasIds;
+    }
+
+    const mappedDbIds = dbFavouritePlaceIds.map((uuid) => {
+      const matched = allPlaces.find(
+        (p) => p.supabasePlaceId === uuid || p.id === uuid
+      );
+      return matched ? matched.id : uuid;
+    });
+
+    // Keep non-Supabase guest Atlas bookmarks (e.g., static wb-* items) locally visible
+    const nonSupabaseGuestIds = guestSavedAtlasIds.filter((savedId) => {
+      const matched = allPlaces.find((p) => p.id === savedId);
+      if (matched) {
+        return resolveSupabasePlaceUuid(matched) === null;
+      }
+      return !isUuid(savedId);
+    });
+
+    return Array.from(new Set([...mappedDbIds, ...nonSupabaseGuestIds]));
+  }, [authUserId, guestSavedAtlasIds, dbFavouritePlaceIds, allPlaces]);
+
   const savedAtlasPlaces = useMemo(
     () => allPlaces.filter((p) => savedAtlasIds.includes(p.id)),
     [allPlaces, savedAtlasIds]
   );
 
-  const toggleSaveAtlasPlace = useCallback((placeId: string) => {
-    setSavedAtlasIds((prev) => {
-      const exists = prev.includes(placeId);
-      const next = exists ? prev.filter((id) => id !== placeId) : [placeId, ...prev];
-      persistSavedAtlasIds(next);
-      return next;
-    });
-  }, []);
+  const toggleSaveAtlasPlace = useCallback(
+    async (placeId: string) => {
+      const targetPlace = allPlaces.find((p) => p.id === placeId);
+      const supabaseUuid = resolveSupabasePlaceUuid(
+        targetPlace ?? (isUuid(placeId) ? { id: placeId } : null)
+      );
+
+      // Guest mode or non-Supabase destination: store in localStorage only
+      if (!authUserId || !supabaseUuid) {
+        setGuestSavedAtlasIds((prev) => {
+          const exists = prev.includes(placeId);
+          const next = exists
+            ? prev.filter((id) => id !== placeId)
+            : [placeId, ...prev];
+          persistSavedAtlasIds(next);
+          return next;
+        });
+        return;
+      }
+
+      if (pendingFavToggleRef.current.has(supabaseUuid)) {
+        return;
+      }
+      pendingFavToggleRef.current.add(supabaseUuid);
+      setFavouritesError(null);
+
+      const currentlySaved = dbFavouritePlaceIds.includes(supabaseUuid);
+
+      // Optimistic UI update
+      setDbFavouritePlaceIds((prev) =>
+        currentlySaved
+          ? prev.filter((id) => id !== supabaseUuid)
+          : [supabaseUuid, ...prev]
+      );
+
+      try {
+        if (currentlySaved) {
+          const res = await removeFavourite(authUserId, supabaseUuid);
+          if (res.error) {
+            setDbFavouritePlaceIds((prev) =>
+              prev.includes(supabaseUuid) ? prev : [supabaseUuid, ...prev]
+            );
+            setFavouritesError(res.error);
+          }
+        } else {
+          const res = await addFavourite(authUserId, supabaseUuid);
+          if (res.error) {
+            setDbFavouritePlaceIds((prev) =>
+              prev.filter((id) => id !== supabaseUuid)
+            );
+            setFavouritesError(res.error);
+          }
+        }
+      } finally {
+        pendingFavToggleRef.current.delete(supabaseUuid);
+      }
+    },
+    [authUserId, allPlaces, dbFavouritePlaceIds]
+  );
 
   const openPlaceDetail = useCallback((placeId: string) => {
     setSelectedDetailPlaceId(placeId);
@@ -278,6 +462,8 @@ export function usePlaceExplorer() {
     savedAtlasIds,
     savedAtlasPlaces,
     toggleSaveAtlasPlace,
+    isSyncingFavourites,
+    favouritesError,
     resetFilters,
     isMethodologyOpen,
     setIsMethodologyOpen,

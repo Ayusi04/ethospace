@@ -1,8 +1,10 @@
 import {
+  AlertCircle,
   ArrowRight,
   Bookmark,
   Compass,
   ExternalLink,
+  Loader2,
   MapPin,
   Trash2,
 } from 'lucide-react';
@@ -26,6 +28,9 @@ interface SavedSectionProps {
   onInspectAtlasPlace: (placeId: string) => void;
   onInspectCorner: (cornerId: string) => void;
   onOpenExplorePage: (page: ExplorePageNumber) => void;
+  isAuthenticated?: boolean;
+  isSyncingFavourites?: boolean;
+  favouritesError?: string | null;
 }
 
 type SavedTab = 'all' | 'atlas' | 'corners' | 'radar';
@@ -40,6 +45,9 @@ export function SavedSection({
   onInspectAtlasPlace,
   onInspectCorner,
   onOpenExplorePage,
+  isAuthenticated = false,
+  isSyncingFavourites = false,
+  favouritesError = null,
 }: SavedSectionProps) {
   const [activeTab, setActiveTab] = useState<SavedTab>('all');
 
@@ -57,8 +65,9 @@ export function SavedSection({
             Saved Places ({totalSaved})
           </h1>
           <p className="mt-1 text-sm text-[#C6B7E2]">
-            Everything you bookmarked across Moods, Around You, Hidden Corners, and
-            Categories—stored locally in your browser.
+            {isAuthenticated
+              ? 'Eligible destination bookmarks sync with your account; local corners and radar stops remain stored on this device.'
+              : 'Everything you bookmarked across Moods, Around You, Hidden Corners, and Categories—stored locally in your browser.'}
           </p>
         </div>
 
@@ -71,6 +80,27 @@ export function SavedSection({
           <span>Continue Exploring</span>
         </button>
       </div>
+
+      {isSyncingFavourites && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-2 rounded-md border border-[#F5EFE2]/12 bg-[#143025] px-4 py-2.5 text-xs text-[#C6B7E2]"
+        >
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#D8FF4B]" aria-hidden="true" />
+          <span>Syncing your account favourites...</span>
+        </div>
+      )}
+
+      {favouritesError && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-md border border-[#F09B8C]/40 bg-[#143025] px-4 py-2.5 text-xs text-[#F09B8C]"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>Unable to sync favourites: {favouritesError}</span>
+        </div>
+      )}
 
       {/* Category Switcher */}
       <div

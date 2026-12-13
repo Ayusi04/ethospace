@@ -1,8 +1,8 @@
 export interface DatabaseProfile {
   id: string;
-  email?: string | null;
-  full_name?: string | null;
-  avatar_url?: string | null;
+  username: string | null;
+  full_name: string | null;
+  avatar_url: string | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -44,8 +44,6 @@ export interface DatabaseFavourite {
   id: string;
   user_id: string;
   place_id: string;
-  collection_type?: string | null;
-  created_at?: string;
 }
 
 export interface DatabaseReview {

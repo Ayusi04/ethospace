@@ -1,3 +1,4 @@
+import { User as SupabaseUser } from '@supabase/supabase-js';
 import {
   BookOpen,
   Bookmark,
@@ -9,6 +10,12 @@ import {
   User,
 } from 'lucide-react';
 import { FormEvent, useState } from 'react';
+import {
+  AuthActionResult,
+  ProfileUpdateInput,
+  SignInInput,
+  SignUpInput,
+} from '../../hooks/useSupabaseAuth';
 import { StoredContribution } from '../../services/placeAnalyticsService';
 import {
   HiddenCornerPlace,
@@ -19,8 +26,10 @@ import {
   PlaceRecord,
   ProfileSubTab,
 } from '../../types/place';
+import { DatabaseProfile } from '../../types/supabase';
 import { CommunityCornerForm } from '../hiddenCorners/CommunityCornerForm';
 import { ShareExperienceSection } from '../share/ShareExperienceSection';
+import { AccountAuthPanel } from './AccountAuthPanel';
 
 const PROFILE_PREFS_KEY = 'ethospace_explorer_profile_v1';
 
@@ -59,6 +68,23 @@ interface ProfileSectionProps {
   onInspectCorner: (cornerId: string) => void;
   onOpenSaved: () => void;
   onOpenMethodology: () => void;
+  authUser: SupabaseUser | null;
+  authProfile: DatabaseProfile | null;
+  isAuthInitializing: boolean;
+  isAuthenticating: boolean;
+  isProfileLoading: boolean;
+  isProfileSaving: boolean;
+  authError: string | null;
+  authNotice: string | null;
+  pendingVerificationEmail: string | null;
+  profileError: string | null;
+  profileNotice: string | null;
+  onClearAuthMessages: () => void;
+  onSignIn: (input: SignInInput) => Promise<AuthActionResult>;
+  onSignUp: (input: SignUpInput) => Promise<AuthActionResult>;
+  onResendVerification: (email?: string) => Promise<AuthActionResult>;
+  onSignOut: () => Promise<AuthActionResult>;
+  onSaveAccountProfile: (input: ProfileUpdateInput) => Promise<boolean>;
 }
 
 export function ProfileSection({
@@ -75,11 +101,35 @@ export function ProfileSection({
   onInspectCorner,
   onOpenSaved,
   onOpenMethodology,
+  authUser,
+  authProfile,
+  isAuthInitializing,
+  isAuthenticating,
+  isProfileLoading,
+  isProfileSaving,
+  authError,
+  authNotice,
+  pendingVerificationEmail,
+  profileError,
+  profileNotice,
+  onClearAuthMessages,
+  onSignIn,
+  onSignUp,
+  onResendVerification,
+  onSignOut,
+  onSaveAccountProfile,
 }: ProfileSectionProps) {
   const [prefs, setPrefs] = useState<ExplorerPrefs>(() => loadProfilePrefs());
   const [aliasInput, setAliasInput] = useState(prefs.alias);
   const [cityInput, setCityInput] = useState(prefs.homeCity);
   const [savedToast, setSavedToast] = useState(false);
+
+  const headerTitle = authUser
+    ? authProfile?.full_name ||
+      (authProfile?.username ? `@${authProfile.username}` : null) ||
+      authUser.email ||
+      prefs.alias
+    : prefs.alias;
 
   const handleSaveProfile = (e: FormEvent) => {
     e.preventDefault();
@@ -107,14 +157,17 @@ export function ProfileSection({
           </div>
           <div>
             <p className="font-mono-tabular text-[11px] uppercase tracking-[0.2em] text-[#D8FF4B]">
-              Local Explorer Journal
+              {authUser ? 'Synced Explorer Account' : 'Local Explorer Journal'}
             </p>
             <h1 className="mt-1 font-display text-3xl font-normal text-[#F5EFE2]">
-              {prefs.alias}
+              {headerTitle}
             </h1>
             <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-[#C6B7E2]">
               <MapPin className="h-3.5 w-3.5 text-[#D8FF4B]" aria-hidden="true" />
-              <span>Anchored in {prefs.homeCity} · Browser-local privacy</span>
+              <span>
+                Anchored in {prefs.homeCity} ·{' '}
+                {authUser ? 'Account session active' : 'Guest mode (browser-local)'}
+              </span>
             </p>
           </div>
         </div>
@@ -165,6 +218,26 @@ export function ProfileSection({
 
       {activeSubTab === 'overview' && (
         <div className="space-y-8">
+          <AccountAuthPanel
+            user={authUser}
+            profile={authProfile}
+            isAuthInitializing={isAuthInitializing}
+            isAuthenticating={isAuthenticating}
+            isProfileLoading={isProfileLoading}
+            isProfileSaving={isProfileSaving}
+            authError={authError}
+            authNotice={authNotice}
+            pendingVerificationEmail={pendingVerificationEmail}
+            profileError={profileError}
+            profileNotice={profileNotice}
+            onClearAuthMessages={onClearAuthMessages}
+            onSignIn={onSignIn}
+            onSignUp={onSignUp}
+            onResendVerification={onResendVerification}
+            onSignOut={onSignOut}
+            onSaveProfile={onSaveAccountProfile}
+          />
+
           {/* Activity Summary Row */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <button
@@ -224,11 +297,11 @@ export function ProfileSection({
               className="lg:col-span-5 border border-[#F5EFE2]/12 bg-[#143025] p-6 space-y-4 self-start"
             >
               <h2 className="font-display text-xl font-normal text-[#F5EFE2]">
-                Explorer Preferences
+                Local Explorer Preferences
               </h2>
               <p className="text-xs leading-relaxed text-[#C6B7E2]">
-                Customize your local journal label. No accounts, passwords, or
-                external servers are involved.
+                Stored only on this device for guest browsing and regional anchor
+                context.
               </p>
 
               <div className="space-y-1.5">
