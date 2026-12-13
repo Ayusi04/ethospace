@@ -3,6 +3,7 @@ import {
   fetchPlaceFullDetails,
   getCachedPlaceMediaSummary,
   resolvePlaceMediaSummary,
+  subscribeSupabasePhotosSeeded,
 } from '../services/googlePlacesService';
 import {
   PlaceFullDetails,
@@ -114,8 +115,18 @@ export function usePlaceMedia(
         }
       });
 
+    const unsubscribe = subscribeSupabasePhotosSeeded(() => {
+      if (cancelled) return;
+      const updated = getCachedPlaceMediaSummary(placeKey);
+      if (updated && updated.resolvedFrom === 'supabase' && updated.photos.length > 0) {
+        setSummary(updated);
+        setIsLoading(false);
+      }
+    });
+
     return () => {
       cancelled = true;
+      unsubscribe();
     };
   }, [
     enabled,
@@ -192,8 +203,31 @@ export function usePlaceFullDetails(target: PlaceLookupTarget | null) {
         }
       });
 
+    const unsubscribe = subscribeSupabasePhotosSeeded(() => {
+      if (cancelled) return;
+      const updated = getCachedPlaceMediaSummary(placeKey);
+      if (updated && updated.resolvedFrom === 'supabase' && updated.photos.length > 0) {
+        setDetails((prev) =>
+          prev
+            ? {
+                ...prev,
+                photos: updated.photos,
+                resolvedFrom: 'supabase',
+              }
+            : {
+                ...updated,
+                editorialSummary: null,
+                websiteUri: null,
+                reviews: [],
+              }
+        );
+        setIsLoading(false);
+      }
+    });
+
     return () => {
       cancelled = true;
+      unsubscribe();
     };
   }, [
     placeKey,

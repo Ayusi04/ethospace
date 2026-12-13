@@ -35,6 +35,14 @@ const supabasePhotosByKey: Record<string, PlacePhotoAsset[]> = {};
 const inFlightSummaryRequests: Record<string, Promise<PlaceMediaSummary>> = {};
 const inFlightDetailRequests: Record<string, Promise<PlaceFullDetails>> = {};
 const failedLookupLatch: Record<string, true> = {};
+const supabaseSeedListeners = new Set<() => void>();
+
+export function subscribeSupabasePhotosSeeded(listener: () => void): () => void {
+  supabaseSeedListeners.add(listener);
+  return () => {
+    supabaseSeedListeners.delete(listener);
+  };
+}
 
 let quotaExceededLatch = false;
 let placesUnavailableLatch = false;
@@ -696,6 +704,12 @@ export function seedSupabasePhotosInSession(
       photos: assets,
       resolvedFrom: 'supabase',
     };
+    if (
+      fullDetailsMemoryCache[placeId] &&
+      fullDetailsMemoryCache[placeId].resolvedFrom !== 'supabase'
+    ) {
+      delete fullDetailsMemoryCache[placeId];
+    }
 
     for (const aliasKey of aliasPlaceKeysBySupabaseId[placeId] ?? []) {
       supabasePhotosByKey[aliasKey] = assets;
@@ -705,7 +719,17 @@ export function seedSupabasePhotosInSession(
         photos: assets,
         resolvedFrom: 'supabase',
       };
+      if (
+        fullDetailsMemoryCache[aliasKey] &&
+        fullDetailsMemoryCache[aliasKey].resolvedFrom !== 'supabase'
+      ) {
+        delete fullDetailsMemoryCache[aliasKey];
+      }
     }
+  }
+
+  for (const listener of supabaseSeedListeners) {
+    listener();
   }
 }
 
@@ -877,12 +901,35 @@ export async function resolvePlaceMediaSummary(
       }
     }
 
+    const getLateSeededSupabaseSummary = (): PlaceMediaSummary | null => {
+      const lateAssets =
+        supabasePhotosByKey[target.placeKey] ??
+        (supabaseLookupId ? supabasePhotosByKey[supabaseLookupId] : undefined);
+      if (!lateAssets || lateAssets.length === 0) return null;
+      const seededSummary: PlaceMediaSummary = {
+        ...(googleSummary ?? {
+          placeKey: target.placeKey,
+          googlePlaceId: target.googlePlaceId,
+        }),
+        supabasePlaceId: supabaseLookupId ?? summaryMemoryCache[target.placeKey]?.supabasePlaceId,
+        photos: lateAssets,
+        resolvedFrom: 'supabase',
+      };
+      summaryMemoryCache[target.placeKey] = seededSummary;
+      return seededSummary;
+    };
+
     if (googleSummary && googleSummary.photos.length >= 2) {
+      const lateSeeded = getLateSeededSupabaseSummary();
+      if (lateSeeded) return lateSeeded;
       summaryMemoryCache[target.placeKey] = googleSummary;
       return googleSummary;
     }
 
     const wikiPhotos = await fetchVerifiedWikipediaPhotos(target, 3);
+    const lateSeededAfterWiki = getLateSeededSupabaseSummary();
+    if (lateSeededAfterWiki) return lateSeededAfterWiki;
+
     const mergedRealPhotos = [...(googleSummary?.photos ?? [])];
     for (const wp of wikiPhotos) {
       if (mergedRealPhotos.length >= 3) break;
@@ -928,16 +975,24 @@ export async function resolvePlaceMediaSummary(
 export async function fetchPlaceFullDetails(
   target: PlaceLookupTarget
 ): Promise<PlaceFullDetails> {
+  const hasSupabaseId = Boolean(
+    target.supabasePlaceId || isUuid(target.placeKey)
+  );
   const cached = fullDetailsMemoryCache[target.placeKey];
-  if (cached) return cached;
+  if (cached && (cached.resolvedFrom === 'supabase' || !hasSupabaseId)) {
+    return cached;
+  }
 
   const inflight = inFlightDetailRequests[target.placeKey];
   if (inflight) return inflight;
 
   const promise = (async (): Promise<PlaceFullDetails> => {
+    const existingSummary = summaryMemoryCache[target.placeKey];
     const summary =
-      summaryMemoryCache[target.placeKey] ??
-      (await resolvePlaceMediaSummary(target));
+      existingSummary &&
+      (existingSummary.resolvedFrom === 'supabase' || !hasSupabaseId)
+        ? existingSummary
+        : await resolvePlaceMediaSummary(target);
 
     return enqueuePlacesTask(async (): Promise<PlaceFullDetails> => {
       const placeId = target.googlePlaceId ?? summary.googlePlaceId;

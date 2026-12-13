@@ -61,6 +61,7 @@ export function PlacePhoto({
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [brokenUris, setBrokenUris] = useState<Record<string, true>>({});
+  const [brokenThumbUris, setBrokenThumbUris] = useState<Record<string, true>>({});
   const touchStartXRef = useRef<number | null>(null);
   const swipedRecentlyRef = useRef(false);
 
@@ -68,6 +69,7 @@ export function PlacePhoto({
     setPrevPlaceKey(placeKey);
     setActiveIndex(0);
     setBrokenUris({});
+    setBrokenThumbUris({});
   }
 
   const { elementRef, summary, isLoading } = usePlaceMedia(
@@ -345,12 +347,26 @@ export function PlacePhoto({
               className="group/thumb relative h-12 sm:h-13 w-full overflow-hidden rounded-lg border border-[#F5EFE2]/12 bg-[#143025] hover:border-[#D8FF4B]/70 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D8FF4B]"
             >
               <img
-                src={photo.thumbUri ?? photo.uri}
+                src={
+                  photo.thumbUri && !brokenThumbUris[photo.thumbUri]
+                    ? photo.thumbUri
+                    : photo.uri
+                }
                 alt={`${name} preview ${idx + 1}`}
                 loading="lazy"
                 decoding="async"
                 referrerPolicy="strict-origin-when-cross-origin"
-                onError={() => handleBrokenUri(photo.uri)}
+                onError={() => {
+                  if (photo.thumbUri && !brokenThumbUris[photo.thumbUri]) {
+                    const failedThumb = photo.thumbUri;
+                    setBrokenThumbUris((prev) => ({
+                      ...prev,
+                      [failedThumb]: true,
+                    }));
+                  } else {
+                    handleBrokenUri(photo.uri);
+                  }
+                }}
                 className="h-full w-full object-cover opacity-88 transition-all duration-300 group-hover/thumb:scale-105 group-hover/thumb:opacity-100"
               />
               <span className="pointer-events-none absolute bottom-1 right-1 rounded bg-[#0E231B]/80 px-1 py-0.5 font-mono-tabular text-[9px] text-[#F5EFE2]/90 backdrop-blur-sm">
@@ -405,12 +421,14 @@ export function PlacePhotoGallery({
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [brokenUris, setBrokenUris] = useState<Record<string, true>>({});
+  const [brokenThumbUris, setBrokenThumbUris] = useState<Record<string, true>>({});
   const touchStartXRef = useRef<number | null>(null);
 
   if (prevPlaceName !== placeName) {
     setPrevPlaceName(placeName);
     setSelectedIndex(0);
     setBrokenUris({});
+    setBrokenThumbUris({});
   }
 
   const primaryPhotos = photos.filter((p) => !brokenUris[p.uri]);
@@ -612,12 +630,26 @@ export function PlacePhotoGallery({
                 }`}
               >
                 <img
-                  src={photo.thumbUri ?? photo.uri}
+                  src={
+                    photo.thumbUri && !brokenThumbUris[photo.thumbUri]
+                      ? photo.thumbUri
+                      : photo.uri
+                  }
                   alt=""
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="strict-origin-when-cross-origin"
-                  onError={() => handleBrokenUri(photo.uri)}
+                  onError={() => {
+                    if (photo.thumbUri && !brokenThumbUris[photo.thumbUri]) {
+                      const failedThumb = photo.thumbUri;
+                      setBrokenThumbUris((prev) => ({
+                        ...prev,
+                        [failedThumb]: true,
+                      }));
+                    } else {
+                      handleBrokenUri(photo.uri);
+                    }
+                  }}
                   className="h-full w-full object-cover"
                 />
               </button>

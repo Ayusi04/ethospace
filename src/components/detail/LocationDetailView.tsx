@@ -281,7 +281,7 @@ export function LocationDetailView({
             photos={details?.photos ?? []}
             isLoading={isLoadingMedia}
             coordinates={place.coordinates}
-            categoryHint={place.category}
+            categoryHint={place.supabaseCategory ?? place.category}
           />
         </div>
 
