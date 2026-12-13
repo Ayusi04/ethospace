@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from 'react';
 import { HiddenCornerPlace } from '../../types/hiddenCorners';
 import { Coordinates } from '../../types/place';
 import { formatCoordinates } from '../../utils/formatters';
+import { escapeHtml, sanitizeExternalUrl } from '../../utils/security';
 import { PlacePhoto } from '../common/PlacePhoto';
 import { HiddenCornerCard } from './HiddenCornerCard';
 
@@ -57,7 +58,7 @@ export function HiddenCornersMap({
       center: [center.lat, center.lng],
       zoom: 13,
       zoomControl: false,
-      scrollWheelZoom: true,
+      scrollWheelZoom: false,
     });
 
     L.control.zoom({ position: 'topright' }).addTo(map);
@@ -124,7 +125,7 @@ export function HiddenCornersMap({
         className: 'etho-marker-wrapper',
         html: `<div class="etho-marker ${
           isVerified ? 'etho-marker--peaceful' : 'etho-marker--nostalgic'
-        } ${isActive ? 'etho-marker--active' : ''}" aria-label="${place.name}">
+        } ${isActive ? 'etho-marker--active' : ''}" aria-label="${escapeHtml(place.name)}">
           <span class="etho-marker-score">${isVerified ? '✦' : '◇'}</span>
         </div>`,
         iconSize: [38, 38],
@@ -287,7 +288,7 @@ export function HiddenCornersMap({
                           ? 'Remove from My Hidden Places'
                           : 'Save to My Hidden Places'
                       }
-                      className={`absolute right-3 top-3 z-20 rounded-md border p-2 backdrop-blur-sm transition-colors ${
+                      className={`absolute right-3 top-3 z-20 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border p-2 backdrop-blur-sm transition-colors ${
                         savedIds.includes(activePlace.id)
                           ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
                           : 'border-[#F5EFE2]/25 bg-[#0E231B]/80 text-[#F5EFE2] hover:border-[#D8FF4B]'
@@ -336,7 +337,7 @@ export function HiddenCornersMap({
                     <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2">
                       <a
                         href={
-                          activePlace.googleMapsUri ??
+                          sanitizeExternalUrl(activePlace.googleMapsUri) ??
                           `https://www.openstreetmap.org/directions?to=${activePlace.coordinates.lat}%2C${activePlace.coordinates.lng}`
                         }
                         target="_blank"

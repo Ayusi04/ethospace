@@ -17,6 +17,7 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import { usePlaceFullDetails } from '../../hooks/usePlaceMedia';
 import { HiddenCornerPlace } from '../../types/hiddenCorners';
 import { formatCoordinates } from '../../utils/formatters';
+import { sanitizeExternalUrl } from '../../utils/security';
 import { DigitalPassportStamp } from '../common/DigitalPassportStamp';
 import { PlacePhotoGallery } from '../common/PlacePhoto';
 
@@ -99,9 +100,10 @@ export function HiddenCornerDetailView({
   });
 
   const directionsHref =
-    details?.googleMapsUri ??
-    place.googleMapsUri ??
+    sanitizeExternalUrl(details?.googleMapsUri) ??
+    sanitizeExternalUrl(place.googleMapsUri) ??
     `https://www.openstreetmap.org/directions?to=${place.coordinates.lat}%2C${place.coordinates.lng}`;
+  const safeWebsiteUri = sanitizeExternalUrl(details?.websiteUri);
   const weekdayHours = details?.weekdayDescriptions ?? [];
 
   return (
@@ -141,7 +143,7 @@ export function HiddenCornerDetailView({
             type="button"
             onClick={() => onToggleSave(place.id)}
             aria-pressed={isSaved}
-            className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex min-h-[40px] items-center gap-2 rounded-md px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               isSaved
                 ? 'bg-[#D8FF4B] text-[#0E231B]'
                 : 'border border-[#F5EFE2]/20 bg-[#143025] text-[#F5EFE2] hover:border-[#D8FF4B]'
@@ -236,9 +238,9 @@ export function HiddenCornerDetailView({
                 </span>
               ))}
             </div>
-            {details?.websiteUri && (
+            {safeWebsiteUri && (
               <a
-                href={details.websiteUri}
+                href={safeWebsiteUri}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-[#D8FF4B] hover:underline"
@@ -401,15 +403,17 @@ export function HiddenCornerDetailView({
                   )}
                 </div>
                 <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
-                  {details.reviews.map((rev, idx) => (
+                  {details.reviews.map((rev, idx) => {
+                    const safeAuthorUri = sanitizeExternalUrl(rev.authorUri);
+                    return (
                     <div
                       key={`${rev.authorName}-${idx}`}
                       className="border border-[#F5EFE2]/10 bg-[#0E231B] p-3.5 space-y-1.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        {rev.authorUri ? (
+                        {safeAuthorUri ? (
                           <a
-                            href={rev.authorUri}
+                            href={safeAuthorUri}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 font-medium text-[#F5EFE2] hover:text-[#D8FF4B]"
@@ -438,7 +442,8 @@ export function HiddenCornerDetailView({
                         </p>
                       )}
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}

@@ -18,6 +18,7 @@ import { formatDistance } from '../../services/vibeRadarService';
 import { Coordinates } from '../../types/place';
 import { RadarPlaceRecord } from '../../types/vibeRadar';
 import { formatCoordinates } from '../../utils/formatters';
+import { sanitizeExternalUrl } from '../../utils/security';
 import { PlacePhotoGallery } from '../common/PlacePhoto';
 
 interface VibeRadarDetailModalProps {
@@ -67,10 +68,13 @@ export function VibeRadarDetailModal({
     (details?.weekdayDescriptions && details.weekdayDescriptions.length > 0
       ? details.weekdayDescriptions
       : place?.weekdayDescriptions) ?? [];
-  const websiteHref = details?.websiteUri || place?.website || null;
+  const websiteHref =
+    sanitizeExternalUrl(details?.websiteUri) ||
+    sanitizeExternalUrl(place?.website) ||
+    null;
   const directionsHref = place
-    ? details?.googleMapsUri ||
-      place.googleMapsUri ||
+    ? sanitizeExternalUrl(details?.googleMapsUri) ||
+      sanitizeExternalUrl(place.googleMapsUri) ||
       (anchorCoordinates
         ? `https://www.openstreetmap.org/directions?from=${anchorCoordinates.lat}%2C${anchorCoordinates.lng}&to=${place.coordinates.lat}%2C${place.coordinates.lng}`
         : `https://www.openstreetmap.org/directions?to=${place.coordinates.lat}%2C${place.coordinates.lng}`)
@@ -265,15 +269,17 @@ export function VibeRadarDetailModal({
                     Google Maps Reviews
                   </p>
                   <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                    {details.reviews.map((rev, idx) => (
+                    {details.reviews.map((rev, idx) => {
+                      const safeAuthorUri = sanitizeExternalUrl(rev.authorUri);
+                      return (
                       <div
                         key={`${rev.authorName}-${idx}`}
                         className="border border-[#F5EFE2]/10 bg-[#0E231B] p-3 space-y-1"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                          {rev.authorUri ? (
+                          {safeAuthorUri ? (
                             <a
-                              href={rev.authorUri}
+                              href={safeAuthorUri}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 font-medium text-[#F5EFE2] hover:text-[#D8FF4B]"
@@ -302,7 +308,8 @@ export function VibeRadarDetailModal({
                           </p>
                         )}
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}

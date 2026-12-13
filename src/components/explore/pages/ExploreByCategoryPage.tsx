@@ -12,7 +12,7 @@ import {
   Trees,
   X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { HiddenCornerPlace } from '../../../types/hiddenCorners';
 import { PlaceRecord, SortOption } from '../../../types/place';
 import { HiddenCornerCard } from '../../hiddenCorners/HiddenCornerCard';
@@ -88,10 +88,33 @@ function placeMatchesCategory(
   if (categoryId === 'all') return true;
   const dbCat = (place.supabaseCategory ?? '').toLowerCase();
   const vibeText = (place.vibes ?? []).join(' ').toLowerCase();
+  const impressionText = [
+    place.overview,
+    ...place.relatedImpressions,
+  ]
+    .join(' ')
+    .toLowerCase();
 
   switch (categoryId) {
     case 'cafes-restaurants':
-      return false; // handled via independent cafés & bakeries below
+      return (
+        dbCat.includes('cafe') ||
+        dbCat.includes('café') ||
+        dbCat.includes('coffee') ||
+        dbCat.includes('restaurant') ||
+        dbCat.includes('bakery') ||
+        dbCat.includes('food') ||
+        dbCat.includes('dining') ||
+        vibeText.includes('cafe') ||
+        vibeText.includes('café') ||
+        vibeText.includes('coffee') ||
+        vibeText.includes('restaurant') ||
+        vibeText.includes('bakery') ||
+        vibeText.includes('food') ||
+        vibeText.includes('dining') ||
+        impressionText.includes('coffee house') ||
+        impressionText.includes('bakery')
+      );
     case 'nature-outdoors':
       return (
         place.category === 'Parks' ||
@@ -116,12 +139,18 @@ function placeMatchesCategory(
       );
     case 'photography-spots':
       return (
+        place.category === 'Parks' ||
         place.id === 'wb-victoria-memorial' ||
         place.id === 'wb-darjeeling-chowrasta' ||
         place.id === 'wb-howrah-junction' ||
-        place.id === 'wb-rabindra-sarobar' ||
         place.id === 'wb-presidency-university' ||
-        vibeText.includes('photography')
+        dbCat.includes('architecture') ||
+        dbCat.includes('hill') ||
+        dbCat.includes('heritage') ||
+        dbCat.includes('wildlife') ||
+        vibeText.includes('photography') ||
+        vibeText.includes('architecture') ||
+        vibeText.includes('scenic')
       );
     case 'shopping-markets':
       return place.category === 'Markets';
@@ -146,6 +175,7 @@ function cornerMatchesCategory(
   categoryId: ExploreCategoryId
 ): boolean {
   if (categoryId === 'all') return true;
+  const tagsLower = corner.atmosphereTags.map((t) => t.toLowerCase());
   switch (categoryId) {
     case 'cafes-restaurants':
       return true;
@@ -157,13 +187,20 @@ function cornerMatchesCategory(
         corner.placeKind === 'Bookstore Café'
       );
     case 'photography-spots':
-      return corner.categories.includes('Window Stories');
+      return (
+        corner.categories.includes('Window Stories') ||
+        tagsLower.some((t) =>
+          ['window', 'view', 'heritage', 'garden', 'greenery', 'aesthetic'].some((kw) =>
+            t.includes(kw)
+          )
+        )
+      );
     case 'shopping-markets':
       return corner.placeKind === 'Bakery' || corner.placeKind === 'Bookstore Café';
     case 'historical-places':
       return (
-        corner.atmosphereTags.includes('heritage') ||
-        corner.atmosphereTags.includes('nostalgic')
+        tagsLower.includes('heritage') ||
+        tagsLower.includes('nostalgic')
       );
   }
 }
@@ -209,6 +246,15 @@ export function ExploreByCategoryPage({
   const [mapActiveId, setMapActiveId] = useState<string | null>(
     mapActivePlaceId ?? allPlaces[0]?.id ?? null
   );
+  const [mapActiveCornerId, setMapActiveCornerId] = useState<string | null>(
+    allCorners[0]?.id ?? null
+  );
+
+  useEffect(() => {
+    if (mapActivePlaceId) {
+      setMapActiveId(mapActivePlaceId);
+    }
+  }, [mapActivePlaceId]);
 
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -220,8 +266,12 @@ export function ExploreByCategoryPage({
         place.name,
         place.city,
         place.location,
+        place.district,
         place.category,
+        place.supabaseCategory ?? '',
+        ...(place.vibes ?? []),
         place.primaryEmotion,
+        place.secondaryEmotion,
         ...place.relatedImpressions,
       ]
         .join(' ')
@@ -256,6 +306,22 @@ export function ExploreByCategoryPage({
   }, [allCorners, selectedCategoryId, normalizedQuery]);
 
   const totalMatches = matchingPlaces.length + matchingCorners.length;
+
+  const effectiveMapActivePlaceId = useMemo(() => {
+    if (matchingPlaces.length === 0) return null;
+    if (mapActiveId && matchingPlaces.some((p) => p.id === mapActiveId)) {
+      return mapActiveId;
+    }
+    return matchingPlaces[0].id;
+  }, [matchingPlaces, mapActiveId]);
+
+  const effectiveMapActiveCornerId = useMemo(() => {
+    if (matchingCorners.length === 0) return null;
+    if (mapActiveCornerId && matchingCorners.some((c) => c.id === mapActiveCornerId)) {
+      return mapActiveCornerId;
+    }
+    return matchingCorners[0].id;
+  }, [matchingCorners, mapActiveCornerId]);
 
   return (
     <div className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6 lg:px-8 space-y-8">
@@ -429,27 +495,51 @@ export function ExploreByCategoryPage({
             Reset Category Filters
           </button>
         </div>
-      ) : viewMode === 'map' && matchingPlaces.length > 0 ? (
+      ) : viewMode === 'map' && (matchingPlaces.length > 0 || matchingCorners.length > 0) ? (
         <div className="space-y-4">
           <LeafletExperienceMap
             places={matchingPlaces}
-            activePlaceId={mapActiveId}
+            corners={matchingCorners}
+            activePlaceId={effectiveMapActivePlaceId}
+            activeCornerId={effectiveMapActiveCornerId}
             onSelectMarker={(id) => {
               setMapActiveId(id);
             }}
+            onSelectCornerMarker={(cornerId) => {
+              setMapActiveCornerId(cornerId);
+            }}
           />
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#C6B7E2]">
-            <span>
-              Showing {matchingPlaces.length} mapped West Bengal landmarks
-            </span>
-            {mapActiveId && (
-              <button
-                type="button"
-                onClick={() => onInspectPlace(mapActiveId)}
-                className="font-semibold text-[#D8FF4B] hover:underline underline-offset-4"
-              >
-                Open Selected Place Dossier →
-              </button>
+            {matchingPlaces.length > 0 ? (
+              <>
+                <span>
+                  Showing {matchingPlaces.length} mapped West Bengal landmarks
+                </span>
+                {effectiveMapActivePlaceId && (
+                  <button
+                    type="button"
+                    onClick={() => onInspectPlace(effectiveMapActivePlaceId)}
+                    className="font-semibold text-[#D8FF4B] hover:underline underline-offset-4"
+                  >
+                    Open Selected Place Dossier →
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <span>
+                  Showing {matchingCorners.length} mapped cafés &amp; hidden corners
+                </span>
+                {effectiveMapActiveCornerId && (
+                  <button
+                    type="button"
+                    onClick={() => onInspectCorner(effectiveMapActiveCornerId)}
+                    className="font-semibold text-[#D8FF4B] hover:underline underline-offset-4"
+                  >
+                    Open Selected Corner →
+                  </button>
+                )}
+              </>
             )}
           </div>
         </div>

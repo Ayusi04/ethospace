@@ -15,6 +15,7 @@ import { RADAR_CATEGORY_META } from '../../data/vibeRadarConfig';
 import { formatDistance } from '../../services/vibeRadarService';
 import { RadarAnchor, RadarPlaceRecord } from '../../types/vibeRadar';
 import { formatCoordinates } from '../../utils/formatters';
+import { escapeHtml, sanitizeExternalUrl } from '../../utils/security';
 import { PlacePhoto } from '../common/PlacePhoto';
 import { VibeRadarCard } from './VibeRadarCard';
 
@@ -60,7 +61,7 @@ export function VibeRadarMap({
       center: [anchor.coordinates.lat, anchor.coordinates.lng],
       zoom: radiusKm <= 2 ? 14 : radiusKm <= 6 ? 13 : 12,
       zoomControl: false,
-      scrollWheelZoom: true,
+      scrollWheelZoom: false,
     });
 
     L.control.zoom({ position: 'topright' }).addTo(map);
@@ -170,7 +171,7 @@ export function VibeRadarMap({
         className: 'etho-marker-wrapper',
         html: `<div class="radar-marker ${catMeta.markerClass} ${
           isActive ? 'radar-marker--active' : ''
-        }" style="animation-delay:${delayMs}ms" aria-label="${place.name}">
+        }" style="animation-delay:${delayMs}ms" aria-label="${escapeHtml(place.name)}">
           <span class="text-xs leading-none">${catMeta.glyph}</span>
         </div>`,
         iconSize: [34, 34],
@@ -345,7 +346,7 @@ export function VibeRadarMap({
                           ? 'Remove from My Collection'
                           : 'Save to My Collection'
                       }
-                      className={`absolute right-3 top-3 z-20 min-h-[38px] min-w-[38px] flex items-center justify-center rounded-md border p-2 backdrop-blur-sm transition-colors ${
+                      className={`absolute right-3 top-3 z-20 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-md border p-2 backdrop-blur-sm transition-colors ${
                         savedIds.includes(activePlace.id)
                           ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
                           : 'border-[#F5EFE2]/25 bg-[#0E231B]/80 text-[#F5EFE2] hover:border-[#D8FF4B]'
@@ -396,7 +397,7 @@ export function VibeRadarMap({
                     <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2">
                       <a
                         href={
-                          activePlace.googleMapsUri ??
+                          sanitizeExternalUrl(activePlace.googleMapsUri) ??
                           `https://www.openstreetmap.org/directions?from=${anchor.coordinates.lat}%2C${anchor.coordinates.lng}&to=${activePlace.coordinates.lat}%2C${activePlace.coordinates.lng}`
                         }
                         target="_blank"

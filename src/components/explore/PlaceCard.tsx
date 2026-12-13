@@ -260,7 +260,7 @@ export function PlaceCard({
               onClick={() => onToggleSave(place.id)}
               aria-label={isSaved ? `Remove ${place.name} from Saved` : `Save ${place.name}`}
               aria-pressed={isSaved}
-              className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
+              className={`flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-md border transition-colors ${
                 isSaved
                   ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
                   : 'border-[#F5EFE2]/18 bg-[#0E231B] text-[#F5EFE2] hover:border-[#D8FF4B]'

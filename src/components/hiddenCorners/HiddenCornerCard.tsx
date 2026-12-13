@@ -144,7 +144,7 @@ export function HiddenCornerCard({
                 : `Save ${place.name} to My Hidden Places`
             }
             aria-pressed={isSaved}
-            className={`absolute right-3 top-3 z-20 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-md border p-2 backdrop-blur-sm transition-colors ${
+            className={`absolute right-3 top-3 z-20 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-md border p-2 backdrop-blur-sm transition-colors ${
               isSaved
                 ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
                 : 'border-[#F5EFE2]/25 bg-[#0E231B]/75 text-[#F5EFE2] hover:border-[#D8FF4B]'

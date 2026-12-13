@@ -6,14 +6,17 @@ import {
   Sparkles,
   Stars,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { VERIFIED_HIDDEN_CORNERS } from '../../../data/hiddenCornersData';
 import { ATLAS_LANDMARK_WIKI_TITLES } from '../../../data/landmarkWikiTitles';
 import { getPlaceEmotionMeta } from '../../../services/placeAnalyticsService';
 import { HiddenCornerPlace } from '../../../types/hiddenCorners';
 import { EmotionCategory, PlaceRecord } from '../../../types/place';
 import { PlacePhoto } from '../../common/PlacePhoto';
-import { MoodConstellation } from '../MoodConstellation';
+
+const MoodConstellation = lazy(() =>
+  import('../MoodConstellation').then((m) => ({ default: m.MoodConstellation }))
+);
 
 export type VibeDiscoveryId =
   | 'dreamy'
@@ -152,6 +155,16 @@ export function ExploreByVibePage({
     );
     return matched?.id ?? 'dreamy';
   });
+
+  useEffect(() => {
+    if (selectedEmotion === 'All') return;
+    const matched =
+      DISCOVERY_VIBES.find((v) => v.emotionMatch === selectedEmotion) ??
+      DISCOVERY_VIBES.find((v) => v.secondaryEmotionMatch === selectedEmotion);
+    if (matched) {
+      setSelectedVibeId(matched.id);
+    }
+  }, [selectedEmotion]);
   const [hoveredVibeId, setHoveredVibeId] = useState<VibeDiscoveryId | null>(null);
   const [showConstellation, setShowConstellation] = useState(false);
   const [sourceFilter, setSourceFilter] = useState<'all' | 'landmarks' | 'corners'>(
@@ -335,13 +348,21 @@ export function ExploreByVibePage({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
           >
-            <MoodConstellation
-              places={allPlaces}
-              activeEmotion={selectedEmotion}
-              onSelectEmotion={onSelectEmotion}
-              onSelectPlace={onInspectPlace}
-              onLocateOnMap={onLocateOnMap}
-            />
+            <Suspense
+              fallback={
+                <div className="border border-[#F5EFE2]/12 bg-[#143025] p-8 text-center text-xs text-[#C6B7E2]">
+                  Loading mood constellation...
+                </div>
+              }
+            >
+              <MoodConstellation
+                places={allPlaces}
+                activeEmotion={selectedEmotion}
+                onSelectEmotion={onSelectEmotion}
+                onSelectPlace={onInspectPlace}
+                onLocateOnMap={onLocateOnMap}
+              />
+            </Suspense>
           </motion.div>
         )}
       </AnimatePresence>
@@ -434,7 +455,7 @@ export function ExploreByVibePage({
                               : `Save ${place.name}`
                           }
                           aria-pressed={isSaved}
-                          className={`absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
+                          className={`absolute right-3 top-3 z-20 flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-md border transition-colors ${
                             isSaved
                               ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
                               : 'border-[#F5EFE2]/25 bg-[#0E231B]/80 text-[#F5EFE2] hover:border-[#D8FF4B]'
@@ -532,7 +553,7 @@ export function ExploreByVibePage({
                             isSaved ? `Unsave ${corner.name}` : `Save ${corner.name}`
                           }
                           aria-pressed={isSaved}
-                          className={`absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
+                          className={`absolute right-3 top-3 z-20 flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-md border transition-colors ${
                             isSaved
                               ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
                               : 'border-[#F5EFE2]/25 bg-[#0E231B]/80 text-[#F5EFE2] hover:border-[#D8FF4B]'

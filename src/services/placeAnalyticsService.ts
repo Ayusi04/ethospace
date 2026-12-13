@@ -237,6 +237,8 @@ export function filterAndSortPlaces(
       place.city,
       place.district,
       place.category,
+      place.supabaseCategory ?? '',
+      ...(place.vibes ?? []),
       place.primaryEmotion,
       place.secondaryEmotion,
       ...place.relatedImpressions,

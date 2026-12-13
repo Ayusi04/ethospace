@@ -73,40 +73,68 @@ export function usePlaceExplorer() {
   );
 
   const [supabasePlaces, setSupabasePlaces] = useState<DatabasePlace[]>([]);
+  const [isLoadingSupabase, setIsLoadingSupabase] = useState<boolean>(true);
+  const [supabaseError, setSupabaseError] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
+
+  const retrySupabaseLoad = useCallback(() => {
+    setReloadToken((prev) => prev + 1);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
 
     async function loadLivePlacesAndPhotos() {
-      const [{ places, error: placesError }, { photos, error: photosError }] =
-        await Promise.all([fetchPlaces(false), fetchAllPlacePhotos()]);
+      setIsLoadingSupabase(true);
+      setSupabaseError(null);
+      try {
+        const [{ places, error: placesError }, { photos, error: photosError }] =
+          await Promise.all([fetchPlaces(false), fetchAllPlacePhotos()]);
 
-      if (cancelled) return;
+        if (cancelled) return;
 
-      if (placesError) {
-        console.error('[Ethospace Supabase] Places load failed:', placesError);
-      }
-      if (photosError) {
-        console.error('[Ethospace Supabase] Place photos load failed:', photosError);
-      }
-
-      if (places.length > 0) {
-        const merged = mergeSupabasePlacesWithAtlas(WEST_BENGAL_PLACES, places);
-        const aliasMap: Record<string, string[]> = {};
-        for (const p of merged) {
-          if (p.supabasePlaceId && p.id !== p.supabasePlaceId) {
-            aliasMap[p.supabasePlaceId] = [
-              ...(aliasMap[p.supabasePlaceId] ?? []),
-              p.id,
-            ];
+        if (placesError || photosError) {
+          if (placesError) {
+            console.error('[Ethospace Supabase] Places load failed:', placesError);
           }
+          if (photosError) {
+            console.error('[Ethospace Supabase] Place photos load failed:', photosError);
+          }
+          setSupabaseError(
+            placesError ??
+              photosError ??
+              'Unable to load live destinations from the database.'
+          );
         }
-        if (photos.length > 0) {
-          seedSupabasePhotosInSession(photos, aliasMap);
+
+        if (places.length > 0) {
+          const merged = mergeSupabasePlacesWithAtlas(WEST_BENGAL_PLACES, places);
+          const aliasMap: Record<string, string[]> = {};
+          for (const p of merged) {
+            if (p.supabasePlaceId && p.id !== p.supabasePlaceId) {
+              aliasMap[p.supabasePlaceId] = [
+                ...(aliasMap[p.supabasePlaceId] ?? []),
+                p.id,
+              ];
+            }
+          }
+          if (photos.length > 0) {
+            seedSupabasePhotosInSession(photos, aliasMap);
+          }
+          setSupabasePlaces(places);
+        } else if (photos.length > 0) {
+          seedSupabasePhotosInSession(photos);
         }
-        setSupabasePlaces(places);
-      } else if (photos.length > 0) {
-        seedSupabasePhotosInSession(photos);
+      } catch (err) {
+        if (!cancelled) {
+          const message = err instanceof Error ? err.message : String(err);
+          console.error('[Ethospace Supabase] Unexpected load failure:', message);
+          setSupabaseError(message);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoadingSupabase(false);
+        }
       }
     }
 
@@ -114,7 +142,7 @@ export function usePlaceExplorer() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadToken]);
 
   const basePlaces = useMemo(
     () => mergeSupabasePlacesWithAtlas(WEST_BENGAL_PLACES, supabasePlaces),
@@ -253,5 +281,8 @@ export function usePlaceExplorer() {
     resetFilters,
     isMethodologyOpen,
     setIsMethodologyOpen,
+    isLoadingSupabase,
+    supabaseError,
+    retrySupabaseLoad,
   };
 }

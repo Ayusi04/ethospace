@@ -13,6 +13,7 @@ import { usePlaceMedia } from '../../hooks/usePlaceMedia';
 import { getResolvedCategoryFallbacks } from '../../services/googlePlacesService';
 import { Coordinates } from '../../types/place';
 import { PlacePhotoAsset } from '../../types/placeMedia';
+import { sanitizeExternalUrl } from '../../utils/security';
 
 interface PlacePhotoProps {
   placeKey: string;
@@ -109,6 +110,7 @@ export function PlacePhoto({
     validPhotos.length > 0 ? activeIndex % validPhotos.length : 0;
   const activePhoto = validPhotos[safeIndex];
   const primaryAttr = activePhoto?.attributions[0];
+  const primaryAttrUri = sanitizeExternalUrl(primaryAttr?.uri);
 
   const secondaryThumbnails =
     variant === 'preview' && validPhotos.length > 1
@@ -274,9 +276,9 @@ export function PlacePhoto({
               </span>
             ) : (
               primaryAttr &&
-              (primaryAttr.uri ? (
+              (primaryAttrUri ? (
                 <a
-                  href={primaryAttr.uri}
+                  href={primaryAttrUri}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
@@ -446,6 +448,7 @@ export function PlacePhotoGallery({
     validPhotos.length > 0 ? selectedIndex % validPhotos.length : 0;
   const activePhoto = validPhotos[safeIndex];
   const activeAttribution = activePhoto?.attributions[0];
+  const activeAttributionUri = sanitizeExternalUrl(activeAttribution?.uri);
 
   const handleBrokenUri = (uri: string) => {
     setBrokenUris((prev) => ({ ...prev, [uri]: true }));
@@ -590,9 +593,9 @@ export function PlacePhotoGallery({
               {activePhoto.isFallback ? 'Fallback ' : 'Photo '}
               {safeIndex + 1} of {validPhotos.length}
             </span>
-            {activeAttribution.uri ? (
+            {activeAttributionUri ? (
               <a
-                href={activeAttribution.uri}
+                href={activeAttributionUri}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 rounded-md bg-[#0E231B]/85 px-2.5 py-1 text-[#F5EFE2] hover:text-[#D8FF4B] backdrop-blur-sm"

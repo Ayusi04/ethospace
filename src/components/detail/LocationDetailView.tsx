@@ -49,6 +49,7 @@ import {
   formatRating,
   getAccessibilityLabel,
 } from '../../utils/formatters';
+import { sanitizeExternalUrl } from '../../utils/security';
 import { PlacePhotoGallery } from '../common/PlacePhoto';
 
 interface LocationDetailViewProps {
@@ -82,8 +83,9 @@ export function LocationDetailView({
   });
 
   const directionsHref =
-    details?.googleMapsUri ??
+    sanitizeExternalUrl(details?.googleMapsUri) ??
     `https://www.openstreetmap.org/directions?to=${place.coordinates.lat}%2C${place.coordinates.lng}`;
+  const safeWebsiteUri = sanitizeExternalUrl(details?.websiteUri);
 
   const ringRadius = 48;
   const ringCircumference = 2 * Math.PI * ringRadius;
@@ -290,7 +292,7 @@ export function LocationDetailView({
             <h2 className="font-display text-lg font-semibold text-[#F5EFE2]">
               Live Place Profile
             </h2>
-            {details?.rating != null && (
+            {details?.rating != null ? (
               <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#0E231B] px-2.5 py-1 text-xs font-medium text-[#D8FF4B]">
                 <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                 <span className="font-mono-tabular">{details.rating.toFixed(1)}</span>
@@ -300,7 +302,11 @@ export function LocationDetailView({
                   </span>
                 )}
               </span>
-            )}
+            ) : isLoadingMedia ? (
+              <span className="font-mono-tabular text-[11px] text-[#C6B7E2] animate-pulse">
+                Loading live details...
+              </span>
+            ) : null}
           </div>
 
           {details?.editorialSummary && (
@@ -342,9 +348,9 @@ export function LocationDetailView({
               <span>Navigate / Directions</span>
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
-            {details?.websiteUri && (
+            {safeWebsiteUri && (
               <a
-                href={details.websiteUri}
+                href={safeWebsiteUri}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-md border border-[#F5EFE2]/20 bg-[#0E231B] px-3.5 py-2 text-xs font-medium text-[#F5EFE2] hover:border-[#D8FF4B] transition-colors"
@@ -746,15 +752,17 @@ export function LocationDetailView({
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {details.reviews.map((rev, idx) => (
+            {details.reviews.map((rev, idx) => {
+              const safeAuthorUri = sanitizeExternalUrl(rev.authorUri);
+              return (
               <div
                 key={`${rev.authorName}-${idx}`}
                 className="border border-[#F5EFE2]/10 bg-[#0E231B] p-4 space-y-2"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  {rev.authorUri ? (
+                  {safeAuthorUri ? (
                     <a
-                      href={rev.authorUri}
+                      href={safeAuthorUri}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 font-medium text-[#F5EFE2] hover:text-[#D8FF4B]"
@@ -781,7 +789,8 @@ export function LocationDetailView({
                   </p>
                 )}
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}

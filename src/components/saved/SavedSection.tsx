@@ -12,6 +12,7 @@ import { getPlaceEmotionMeta } from '../../services/placeAnalyticsService';
 import { HiddenCornerPlace } from '../../types/hiddenCorners';
 import { ExplorePageNumber, PlaceRecord } from '../../types/place';
 import { SavedRadarPlace } from '../../types/vibeRadar';
+import { sanitizeExternalUrl } from '../../utils/security';
 import { PlacePhoto } from '../common/PlacePhoto';
 import { HiddenCornerCard } from '../hiddenCorners/HiddenCornerCard';
 
@@ -175,7 +176,7 @@ export function SavedSection({
                               type="button"
                               onClick={() => onToggleSaveAtlasPlace(place.id)}
                               aria-label={`Remove ${place.name} from saved`}
-                              className="absolute right-2.5 top-2.5 z-20 rounded-md border border-[#F5EFE2]/25 bg-[#0E231B]/80 p-2 text-[#C6B7E2] hover:border-[#F09B8C] hover:text-[#F09B8C] transition-colors"
+                              className="absolute right-2.5 top-2.5 z-20 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-[#F5EFE2]/25 bg-[#0E231B]/80 p-2 text-[#C6B7E2] hover:border-[#F09B8C] hover:text-[#F09B8C] transition-colors"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -240,7 +241,9 @@ export function SavedSection({
                   Nearby &amp; Around You Spots ({savedRadarPlaces.length})
                 </h2>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {savedRadarPlaces.map((item) => (
+                  {savedRadarPlaces.map((item) => {
+                    const safeGoogleMapsUri = sanitizeExternalUrl(item.googleMapsUri);
+                    return (
                     <article
                       key={item.id}
                       className="group flex flex-col justify-between overflow-hidden rounded-xl border border-[#F5EFE2]/12 bg-[#143025]"
@@ -269,7 +272,7 @@ export function SavedSection({
                             type="button"
                             onClick={() => onRemoveRadarItem(item.id)}
                             aria-label={`Remove ${item.name} from saved`}
-                            className="absolute right-2.5 top-2.5 z-20 rounded-md border border-[#F5EFE2]/25 bg-[#0E231B]/80 p-2 text-[#C6B7E2] hover:border-[#F09B8C] hover:text-[#F09B8C] transition-colors"
+                            className="absolute right-2.5 top-2.5 z-20 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-[#F5EFE2]/25 bg-[#0E231B]/80 p-2 text-[#C6B7E2] hover:border-[#F09B8C] hover:text-[#F09B8C] transition-colors"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -293,7 +296,7 @@ export function SavedSection({
                       <div className="mt-4 flex items-center justify-between border-t border-[#F5EFE2]/10 px-5 py-3.5 text-xs">
                         <a
                           href={
-                            item.googleMapsUri ??
+                            safeGoogleMapsUri ??
                             `https://www.openstreetmap.org/?mlat=${item.coordinates.lat}&mlon=${item.coordinates.lng}#map=17/${item.coordinates.lat}/${item.coordinates.lng}`
                           }
                           target="_blank"
@@ -301,7 +304,7 @@ export function SavedSection({
                           className="inline-flex items-center gap-1 text-[#C6B7E2] hover:text-[#D8FF4B]"
                         >
                           <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>{item.googleMapsUri ? 'Google Maps' : 'OpenStreetMap'}</span>
+                          <span>{safeGoogleMapsUri ? 'Google Maps' : 'OpenStreetMap'}</span>
                           <ExternalLink className="h-3 w-3" aria-hidden="true" />
                         </a>
                         <button
@@ -313,7 +316,8 @@ export function SavedSection({
                         </button>
                       </div>
                     </article>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}

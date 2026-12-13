@@ -10,6 +10,7 @@ import { RADAR_CATEGORY_META } from '../../data/vibeRadarConfig';
 import { formatDistance } from '../../services/vibeRadarService';
 import { Coordinates } from '../../types/place';
 import { RadarPlaceRecord } from '../../types/vibeRadar';
+import { sanitizeExternalUrl } from '../../utils/security';
 import { PlacePhoto } from '../common/PlacePhoto';
 
 interface SurpriseRecommendationCardProps {
@@ -125,7 +126,7 @@ export function SurpriseRecommendationCard({
               <button
                 type="button"
                 onClick={() => onToggleSave(place)}
-                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                   isSaved
                     ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
                     : 'border-[#F5EFE2]/20 bg-[#0E231B] text-[#F5EFE2] hover:border-[#D8FF4B]'
@@ -142,7 +143,7 @@ export function SurpriseRecommendationCard({
             <div className="flex flex-wrap items-center gap-2">
               <a
                 href={
-                  place.googleMapsUri ??
+                  sanitizeExternalUrl(place.googleMapsUri) ??
                   `https://www.openstreetmap.org/directions?from=${anchorCoordinates.lat}%2C${anchorCoordinates.lng}&to=${place.coordinates.lat}%2C${place.coordinates.lng}`
                 }
                 target="_blank"

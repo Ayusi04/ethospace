@@ -3,6 +3,7 @@ import { Bookmark, ExternalLink, Stamp, Trash2, X } from 'lucide-react';
 import { useEffect } from 'react';
 import { RADAR_CATEGORY_META } from '../../data/vibeRadarConfig';
 import { SavedRadarPlace } from '../../types/vibeRadar';
+import { sanitizeExternalUrl } from '../../utils/security';
 import { DigitalPassportStamp } from '../common/DigitalPassportStamp';
 import { PlacePhoto } from '../common/PlacePhoto';
 
@@ -146,7 +147,7 @@ export function VibeCollectionDrawer({
                           <div className="flex items-center justify-between pt-1.5">
                             <a
                               href={
-                                item.googleMapsUri ??
+                                sanitizeExternalUrl(item.googleMapsUri) ??
                                 `https://www.openstreetmap.org/directions?to=${item.coordinates.lat}%2C${item.coordinates.lng}`
                               }
                               target="_blank"

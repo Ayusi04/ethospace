@@ -1,6 +1,7 @@
 import { CheckCircle2, ImagePlus, Loader2, MapPin, Navigation, X } from 'lucide-react';
 import { ChangeEvent, FormEvent, useState } from 'react';
 import { DISCOVERY_CATEGORIES } from '../../data/hiddenCornersData';
+import { detectCurrentLocation } from '../../services/geolocationService';
 import { geocodeLocationViaNominatim } from '../../services/hiddenCornersService';
 import {
   DiscoveryCategory,
@@ -77,31 +78,28 @@ export function CommunityCornerForm({
     }
   };
 
-  const handleUseMyGps = () => {
+  const handleUseMyGps = async () => {
     setFormError(null);
     setGeoFeedback(null);
-    if (!('geolocation' in navigator)) {
-      setGeoFeedback('Geolocation is not supported by this browser.');
-      return;
-    }
     setIsGeocoding(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
+    try {
+      const outcome = await detectCurrentLocation();
+      if (outcome.ok) {
         setCoordinates({
-          lat: Number(pos.coords.latitude.toFixed(6)),
-          lng: Number(pos.coords.longitude.toFixed(6)),
+          lat: Number(outcome.coordinates.lat.toFixed(6)),
+          lng: Number(outcome.coordinates.lng.toFixed(6)),
         });
         setGeoFeedback('Using your browser GPS coordinates.');
-        setIsGeocoding(false);
-      },
-      () => {
+      } else {
         setGeoFeedback(
-          'Location permission declined. Use the OpenStreetMap street lookup above instead.'
+          outcome.permissionInstructions
+            ? `${outcome.message} ${outcome.permissionInstructions}`
+            : outcome.message
         );
-        setIsGeocoding(false);
-      },
-      { timeout: 8000 }
-    );
+      }
+    } finally {
+      setIsGeocoding(false);
+    }
   };
 
   const handlePhotoUpload = (e: ChangeEvent<HTMLInputElement>) => {

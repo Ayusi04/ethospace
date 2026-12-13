@@ -7,15 +7,20 @@ import {
   Heart,
   Sparkles,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { ATLAS_LANDMARK_WIKI_TITLES } from '../../../data/landmarkWikiTitles';
 import { getPlaceEmotionMeta } from '../../../services/placeAnalyticsService';
 import { HiddenCornerPlace } from '../../../types/hiddenCorners';
 import { ObservatoryAggregateSummary, PlaceRecord } from '../../../types/place';
 import { formatCount } from '../../../utils/formatters';
-import { EmotionalIntelligencePanel } from '../../charts/EmotionalIntelligencePanel';
 import { PlacePhoto } from '../../common/PlacePhoto';
 import { AutoDiscoveryGallery } from '../AutoDiscoveryGallery';
+
+const EmotionalIntelligencePanel = lazy(() =>
+  import('../../charts/EmotionalIntelligencePanel').then((m) => ({
+    default: m.EmotionalIntelligencePanel,
+  }))
+);
 
 type TrendingFilterTab =
   | 'all'
@@ -144,7 +149,7 @@ export function TrendingDiscoveriesPage({
               onClick={() => onToggleSaveAtlasPlace(place.id)}
               aria-label={isSaved ? `Unsave ${place.name}` : `Save ${place.name}`}
               aria-pressed={isSaved}
-              className={`absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
+              className={`absolute right-3 top-3 z-20 flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-md border transition-colors ${
                 isSaved
                   ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
                   : 'border-[#F5EFE2]/25 bg-[#0E231B]/80 text-[#F5EFE2] hover:border-[#D8FF4B]'
@@ -358,7 +363,7 @@ export function TrendingDiscoveriesPage({
                             isSaved ? `Unsave ${corner.name}` : `Save ${corner.name}`
                           }
                           aria-pressed={isSaved}
-                          className={`absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
+                          className={`absolute right-3 top-3 z-20 flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-md border transition-colors ${
                             isSaved
                               ? 'border-[#D8FF4B] bg-[#D8FF4B] text-[#0E231B]'
                               : 'border-[#F5EFE2]/25 bg-[#0E231B]/80 text-[#F5EFE2] hover:border-[#D8FF4B]'
@@ -405,14 +410,22 @@ export function TrendingDiscoveriesPage({
         )}
 
         {showInsights && (
-          <EmotionalIntelligencePanel
-            places={allPlaces}
-            summary={summary}
-            activeEmotion="All"
-            onSelectEmotion={() => {}}
-            onSelectPlace={onInspectPlace}
-            onLocateOnMap={onLocateOnMap}
-          />
+          <Suspense
+            fallback={
+              <div className="border border-[#F5EFE2]/12 bg-[#143025] p-8 text-center text-xs text-[#C6B7E2]">
+                Loading emotional analytics...
+              </div>
+            }
+          >
+            <EmotionalIntelligencePanel
+              places={allPlaces}
+              summary={summary}
+              activeEmotion="All"
+              onSelectEmotion={() => {}}
+              onSelectPlace={onInspectPlace}
+              onLocateOnMap={onLocateOnMap}
+            />
+          </Suspense>
         )}
       </div>
 
