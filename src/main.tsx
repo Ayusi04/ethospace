@@ -3,7 +3,20 @@ import { MotionConfig } from 'framer-motion';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { verifySupabaseConnection } from './services/supabaseClient';
 import './index.css';
+
+void verifySupabaseConnection().then((result) => {
+  if (result.ok) {
+    console.info('[Supabase] Connection verified.');
+    return;
+  }
+
+  console.error('[Supabase] Connection check failed.', {
+    reason: result.reason,
+    status: 'status' in result ? result.status : undefined,
+  });
+});
 
 if (typeof window !== 'undefined') {
   const gmpWin = window as unknown as {
