@@ -154,10 +154,14 @@ export function useSupabaseAuth() {
     }
 
     let cancelled = false;
-    setIsProfileLoading(true);
-    setProfileError(null);
+    setPreferences(null);
     setIsPreferencesLoading(true);
     setPreferencesError(null);
+    setPreferencesNotice(null);
+    setProfile(null);
+    setIsProfileLoading(true);
+    setProfileError(null);
+    setProfileNotice(null);
 
     const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
     const metaFullName =
